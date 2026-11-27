@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>隐私弹窗 · Figma Capture</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: #111; }
+    #frame {
+      width: 390px;
+      height: 844px;
+      margin: 0 auto;
+      overflow: hidden;
+      position: relative;
+      background: #fff;
+    }
+    .screen { display: none; width: 390px; height: 844px; }
+    .screen.on { display: block; }
+    .live-shot { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    .privacy-screen {
+      width: 390px; height: 844px;
+      background: #8E8E93;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .privacy-card.opt {
+      width: 343px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px 0 0;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .privacy-card.opt .ptitle {
+      text-align: center; font-size: 17px; font-weight: 600; color: #333; margin: 0 20px 16px;
+    }
+    .privacy-card.opt .pbullets {
+      list-style: none; margin: 0 20px 16px; padding: 0;
+    }
+    .privacy-card.opt .pbullets li {
+      position: relative; padding: 0 0 0 14px; margin: 0 0 10px;
+      font-size: 13px; line-height: 1.45; color: #555;
+    }
+    .privacy-card.opt .pbullets li::before {
+      content: ""; position: absolute; left: 0; top: 0.55em;
+      width: 5px; height: 5px; border-radius: 50%; background: #C5C5C5;
+    }
+    .privacy-card.opt .plink-row {
+      margin: 0 20px 4px; font-size: 12px; color: #888; line-height: 1.5;
+    }
+    .privacy-card.opt .plink-row a { color: #0091FF; text-decoration: none; }
+    .privacy-card.opt .pbtns {
+      display: flex; gap: 12px; align-items: center;
+      margin: 18px 20px 22px; height: 44px;
+    }
+    .privacy-card.opt .pbtns .btn {
+      flex: 1; height: 44px; border-radius: 22px; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .privacy-card.opt .pbtns .btn-cancel {
+      background: #fff; color: #3D3D3D; border: 1px solid #3D3D3D;
+    }
+    .privacy-card.opt .pbtns .btn-ok {
+      background: #3D3D3D; color: #fff; border: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="frame">
+    <div id="privacy-before" class="screen">
+      <img class="live-shot" src="assets/new-user-experience/privacy-dialog-live.png" alt="用户隐私政策概要" />
+    </div>
+    <div id="privacy-after" class="screen">
+      <div class="privacy-screen">
+        <div class="privacy-card opt">
+          <div class="ptitle">使用前须知</div>
+          <ul class="pbullets">
+            <li>使用需联网，流量费用以运营商为准</li>
+            <li>登录后可用开单、商品、客户等门店功能</li>
+            <li>仅在相关场景申请位置、相机、存储等权限</li>
+            <li>信息用于提供服务与保障账号、资金安全</li>
+            <li>完整条款可通过下方链接随时查看</li>
+          </ul>
+          <div class="plink-row">
+            前往查看<a href="javascript:void(0)">《用户协议》</a>和<a href="javascript:void(0)">《隐私政策》</a>、<a href="javascript:void(0)">《友盟政策》</a>
+          </div>
+          <div class="pbtns">
+            <div class="btn btn-cancel">取消</div>
+            <div class="btn btn-ok">同意并继续</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var cap = new URLSearchParams(location.search).get('capture') || 'privacy-before';
+    document.querySelectorAll('.screen').forEach(function (el) { el.classList.remove('on'); });
+    var target = document.getElementById(cap);
+    if (target) target.classList.add('on');
+    else document.getElementById('privacy-before').classList.add('on');
+  })();
+  </script>
+</body>
+</html>

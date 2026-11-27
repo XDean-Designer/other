@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>新增预约 · 剑琅联盟</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F7F7F7; --brand: #F32F41; --brand-soft: #FFF2F2;
+      --text-title: #333; --text-secondary: #929292; --border: #D7D7D5; --divider: #EDEDED;
+      --radius-input: 8px;
+      --font: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans SC", sans-serif;
+      --card-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font); background: #e8e8e8; color: var(--text-title);
+      -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; align-items: flex-start;
+      gap: 20px; padding: 24px 24px 48px; min-height: 100vh;
+    }
+    .demo-nav {
+      width: 160px; flex-shrink: 0; margin-top: 24px; max-height: calc(100vh - 48px);
+      overflow-y: auto; background: #fff; border-radius: 12px; padding: 12px 10px 16px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.08); scrollbar-width: thin;
+    }
+    .demo-nav .nav-group { margin-bottom: 14px; }
+    .demo-nav .nav-group:last-child { margin-bottom: 0; }
+    .demo-nav .nav-title {
+      font-size: 11px; font-weight: 600; color: #888; margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .demo-nav .nav-hint {
+      font-size: 10px; color: #A0A0A0; line-height: 1.4; margin: -2px 0 8px;
+    }
+    .demo-nav .nav-item {
+      width: 100%; border: 0; background: transparent; text-align: left;
+      padding: 8px 8px; border-radius: 8px; font-size: 12px; font-family: inherit;
+      color: #333; cursor: pointer; margin-bottom: 2px;
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .demo-nav .nav-item:hover { background: #F7F7F7; }
+    .demo-nav .nav-item.on {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+    }
+    .device {
+      width: 390px; height: 844px; position: relative; flex-shrink: 0;
+      background: #F2F2F2; overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+    .device-bg {
+      position: absolute; inset: 0; padding: 72px 24px 0;
+      font-size: 14px; color: #A0A0A0; text-align: center; line-height: 1.6;
+      pointer-events: none;
+    }
+    .page-scrim {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; z-index: 10;
+    }
+    .stage {
+      width: 100%; height: auto; max-height: 80%; background: #fff;
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      border-radius: 16px 16px 0 0;
+      transition: height .22s ease;
+      animation: sheetUp .3s ease;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-handle-top {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px;
+      margin: 8px auto 0; flex-shrink: 0;
+    }
+    .title-bar {
+      height: 44px; background: #fff; display: flex; align-items: center; position: relative; flex-shrink: 0;
+      box-shadow: 0 0.5px 0 var(--divider);
+    }
+    .title-bar .back { width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; }
+    .title-bar .back svg { width: 24px; height: 24px; stroke: #333; stroke-width: 2; fill: none; }
+    .title-bar .title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 500; bottom: 10px; }
+    .mode-tabs {
+      display: flex; gap: 0; padding: 0 16px 10px; background: #fff; flex-shrink: 0;
+      box-shadow: 0 0.5px 0 var(--divider);
+    }
+    .mode-tabs button {
+      flex: 1; height: 32px; border: 0; background: #F5F5F5; font-family: inherit;
+      font-size: 13px; color: #666; cursor: pointer;
+    }
+    .mode-tabs button:first-child { border-radius: 8px 0 0 8px; }
+    .mode-tabs button:last-child { border-radius: 0 8px 8px 0; }
+    .mode-tabs button.on {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+      box-shadow: inset 0 0 0 1.5px var(--brand);
+    }
+    .scroll {
+      flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; min-height: 0;
+      padding: 0 0 8px; background: #fff; -webkit-overflow-scrolling: touch;
+    }
+    .scroll.hidden { display: none; }
+    .block { position: relative; padding: 16px; overflow: visible; background: #fff; }
+    .block + .block::before {
+      content: ""; position: absolute; top: 0; left: 16px; right: 16px;
+      height: 0.5px; background: var(--divider); pointer-events: none;
+    }
+    .label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .label { font-size: 15px; font-weight: 600; color: #333; }
+    .label.weak { font-size: 14px; font-weight: 500; color: #666; }
+    .hint { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+    .link-btn {
+      border: 0; background: transparent; color: var(--brand); font-size: 14px;
+      font-family: inherit; cursor: pointer; padding: 0; white-space: nowrap; flex-shrink: 0;
+    }
+    .link-btn.with-icon {
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .link-btn.with-icon svg {
+      width: 16px; height: 16px; flex-shrink: 0; display: block;
+    }
+
+    .sel-card {
+      position: relative; border: 0; border-radius: 12px; background: #fff; color: #333;
+      font-family: inherit; cursor: pointer;
+      box-shadow: var(--card-shadow), inset 0 0 0 1px var(--border);
+      transition: background .14s ease, box-shadow .14s ease, color .14s ease, transform .1s ease;
+    }
+    .sel-card:active { transform: scale(0.98); }
+    .sel-card.active {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+      box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+    .plus-card {
+      flex: 0 0 40px; width: 40px; height: 40px; min-height: 40px; padding: 0;
+      display: grid; place-items: center; color: #999;
+    }
+    .plus-card svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+    .pick-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; align-items: center;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      cursor: grab; user-select: none; -webkit-user-select: none;
+    }
+    .pick-strip:active, .pick-strip.dragging { cursor: grabbing; }
+    .pick-strip::-webkit-scrollbar { display: none; }
+    .pick-card {
+      flex: 0 0 auto; min-height: 40px; padding: 9px 14px; font-size: 14px; white-space: nowrap;
+    }
+    .chip-strip .pick-card { min-height: 36px; padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+    .strip-more {
+      flex: 0 0 auto; align-self: center; border: 0; background: transparent;
+      padding: 0 10px; height: 40px; display: inline-flex; align-items: center;
+      color: var(--text-secondary); font-size: 13px; font-family: inherit;
+      text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .field-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      min-height: 40px;
+    }
+    .field-row .row-label { font-size: 15px; font-weight: 600; color: #333; flex-shrink: 0; }
+    .field-row .row-value {
+      flex: 1; min-width: 0; text-align: right; font-size: 14px; color: #333;
+      border: 0; background: transparent; font-family: inherit; outline: none;
+      padding: 0; cursor: pointer;
+    }
+    .field-row .row-value.muted { color: var(--text-secondary); }
+    /* 预约人 / 手机：同列右对齐，两输入框左缘对齐 */
+    .guest-grid {
+      display: grid;
+      grid-template-columns: auto max-content;
+      column-gap: 12px; row-gap: 12px;
+      align-items: center; justify-content: space-between;
+      width: 100%;
+    }
+    .guest-grid .row-label { font-size: 15px; font-weight: 600; color: #333; }
+    .guest-grid .row-label.soft { font-weight: 500; color: #666; }
+    .guest-grid .person-wrap {
+      display: flex; align-items: center; gap: 8px; flex: 0 0 auto; justify-content: flex-start;
+    }
+    .guest-grid .person-wrap .input {
+      flex: 0 0 auto; width: 120px; height: 36px;
+      border: 1px solid var(--border); border-radius: var(--radius-input);
+      padding: 0 10px; font-size: 14px; font-family: inherit; color: #333;
+      outline: none; background: #fff; text-align: right; box-sizing: border-box;
+    }
+    .guest-grid .person-wrap .input:focus { border-color: #A0A0A0; }
+    .guest-grid .inputish {
+      width: 100%; min-width: 0; max-width: none;
+      text-align: right; cursor: text;
+      height: 36px; border: 1px solid var(--border); border-radius: var(--radius-input);
+      padding: 0 10px; background: #fff; box-sizing: border-box;
+      font-size: 14px; font-family: inherit; color: #333; outline: none;
+    }
+    .guest-grid .inputish:focus { border-color: #A0A0A0; }
+    .chev-inline {
+      width: 16px; height: 16px; color: #C0C0C0; flex-shrink: 0; pointer-events: none;
+    }
+
+    .stepper { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .stepper button {
+      width: 28px; height: 28px; border-radius: 8px; border: 0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFAFB 100%);
+      font-family: inherit; cursor: pointer; color: #929292;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04), inset 0 0 0 1px rgba(0,0,0,0.08);
+      display: grid; place-items: center; padding: 0;
+    }
+    .stepper button svg {
+      width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2;
+      stroke-linecap: round;
+    }
+    .stepper button:active { color: #6E6E6E; background: #F5F5F6; }
+    .stepper .qty {
+      width: 36px; height: 28px; border: 0; border-radius: 6px; text-align: center;
+      font-size: 14px; font-family: inherit; background: #F5F5F5; outline: none;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 0 0 1px transparent;
+      transition: box-shadow .12s ease, background .12s ease;
+    }
+    .stepper .qty:focus {
+      background: #fff; box-shadow: inset 0 0 0 1.5px #A0A0A0;
+    }
+
+    .switch {
+      width: 46px; height: 28px; border-radius: 14px; border: 0; background: #E5E5EA;
+      position: relative; cursor: pointer; transition: background .2s ease; flex-shrink: 0;
+    }
+    .switch.on { background: var(--brand); }
+    .switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px;
+      border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+      transition: transform .2s ease;
+    }
+    .switch.on::after { transform: translateX(18px); }
+
+    .slot-block {
+      border-radius: 12px; background: #FAFAFA; padding: 12px;
+      box-shadow: inset 0 0 0 1px #EFEFEF;
+    }
+    .slot-block + .slot-block { margin-top: 12px; }
+    .slot-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; gap: 8px;
+    }
+    .slot-head .t { font-size: 14px; font-weight: 600; }
+    .slot-head .rm {
+      width: 28px; height: 28px; border: 0; background: transparent; color: #999;
+      display: grid; place-items: center; cursor: pointer; padding: 0; border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .slot-head .rm:active { background: #F0F0F0; color: #666; }
+    .slot-head .rm svg {
+      width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round;
+    }
+    .slot-sub {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 10px 0 8px; gap: 8px;
+    }
+    .slot-sub .sub-label { font-size: 13px; color: #666; font-weight: 500; }
+    .slot-sub .sub-label.dyn { font-weight: 400; color: #666; min-width: 28px; text-align: right; }
+
+    /* 透气锚点 A/O1：预计时间 · 居中起止加大触控与留白 */
+    .est-breath {
+      margin-top: 10px;
+      padding: 8px 0 4px;
+    }
+    .est-breath > .slot-sub,
+    .est-breath > .label-row {
+      margin-bottom: 10px;
+    }
+    .est-breath .sub-label,
+    .est-breath .label.weak {
+      font-size: 14px; font-weight: 600; color: #333;
+    }
+    .est-time {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      min-height: 68px; padding: 16px 20px; border-radius: 16px;
+      background: #F2F2F7;
+    }
+    .est-time-val {
+      border: 0; background: transparent; font-family: inherit;
+      font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em; color: #1C1C1E; padding: 10px 14px; border-radius: 10px;
+      cursor: pointer; line-height: 1.2; min-width: 80px; text-align: center;
+      transition: background .12s ease;
+    }
+    .est-time-val:active { background: rgba(0,0,0,0.06); }
+    .est-time-sep {
+      font-size: 20px; color: #8E8E93; font-weight: 400; line-height: 1; user-select: none;
+    }
+
+    .proj-caps {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;
+    }
+    .proj-cap {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 32px; padding: 0 8px 0 12px; border-radius: 16px;
+      background: var(--brand-soft); color: var(--brand); font-size: 13px;
+      box-shadow: inset 0 0 0 1px rgba(243,47,65,0.25);
+    }
+    .proj-cap .dur { color: rgba(243,47,65,0.75); font-size: 12px; }
+    .proj-cap .x {
+      width: 18px; height: 18px; border: 0; border-radius: 50%; background: transparent;
+      color: var(--brand); cursor: pointer; padding: 0;
+      display: grid; place-items: center;
+    }
+    .proj-cap .x svg {
+      width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2.4;
+      stroke-linecap: round;
+    }
+
+    .add-slot-below {
+      margin-top: 12px; display: flex; align-items: center; justify-content: center;
+    }
+    .add-slot-below .link-btn { font-size: 14px; }
+
+    .more-head {
+      width: 100%; border: 0; background: transparent; padding: 0;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-family: inherit;
+    }
+    .more-head .t { font-size: 15px; font-weight: 500; }
+    .more-head .chev { width: 16px; height: 16px; color: #929292; transition: transform .18s ease; }
+    .more-head.open .chev { transform: rotate(180deg); }
+    .more-body { display: none; padding-top: 14px; }
+    .more-body.open { display: block; }
+    .more-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-top: 0.5px solid var(--divider); font-size: 14px; gap: 12px;
+    }
+    .more-row.plain { border-top: 0; padding-top: 0; }
+    .textarea {
+      width: 100%; min-height: 56px; max-height: 96px; border: 1px solid var(--border); border-radius: var(--radius-input);
+      padding: 10px 12px; font-size: 14px; font-family: inherit; color: #333; outline: none;
+      resize: none; background: #fff; line-height: 1.45;
+    }
+    .textarea:focus { border-color: #A0A0A0; }
+
+
+    .bottom-bar { background: #fff; box-shadow: 0 -4px 8px -6px rgba(0,0,0,0.12); padding: 4px 16px 0; flex-shrink: 0; position: relative; z-index: 5; }
+    .bottom-bar .btn-primary {
+      width: 100%; height: 48px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-size: 16px; font-weight: 500;
+      font-family: inherit; cursor: pointer;
+    }
+    .safe-bottom { height: 34px; background: #fff; flex-shrink: 0; }
+    .toast {
+      position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+      background: rgba(51,51,51,0.92); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 8px;
+      display: none; z-index: 90; white-space: nowrap; max-width: 90%;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .sheet-mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-mask.open { display: flex; }
+    .sheet {
+      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+      padding: 0 16px 24px; max-height: 78%; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .sheet > .sheet-handle {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px; margin: 10px auto 14px; flex-shrink: 0;
+    }
+    .sheet-title { font-size: 16px; font-weight: 500; text-align: center; margin-bottom: 12px; flex-shrink: 0; }
+    .sheet-pane {
+      display: none; flex: 1; min-height: 0; min-width: 0; width: 100%;
+      overflow-x: hidden; overflow-y: auto; flex-direction: column;
+    }
+    .sheet-pane.show { display: flex; }
+    .sheet-list { margin: 0 -4px 12px; }
+    .sheet-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 8px; border-bottom: 0.5px solid var(--divider); cursor: pointer; gap: 10px;
+      font-size: 15px;
+    }
+    .sheet-row.on { color: var(--brand); font-weight: 500; }
+    .sheet-row .check {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      box-shadow: inset 0 0 0 1.5px var(--border); background: #fff;
+      display: grid; place-items: center;
+    }
+    .sheet-row.on .check { background: var(--brand); box-shadow: none; color: #fff; }
+    .sheet-row .check svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.4; display: none; }
+    .sheet-row.on .check svg { display: block; }
+    .sheet-foot { padding-top: 4px; flex-shrink: 0; }
+    .sheet-foot .btn-primary {
+      width: 100%; height: 44px; border: 0; border-radius: 8px; background: var(--brand);
+      color: #fff; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+
+    .date-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 0;
+    }
+    .date-chip {
+      position: relative; min-height: 52px; border: 0; border-radius: 10px; background: #fff;
+      font-family: inherit; cursor: pointer; padding: 6px 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      box-shadow: var(--card-shadow), inset 0 0 0 1px var(--border);
+    }
+    .date-chip .d { font-size: 15px; font-weight: 600; color: #333; }
+    .date-chip .w { font-size: 11px; color: var(--text-secondary); }
+    .date-chip.active {
+      background: var(--brand-soft);
+      box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+    .date-chip.active .d { color: var(--brand); }
+    .date-chip.active .w { color: rgba(243,47,65,0.75); }
+    .date-chip.custom { padding-top: 10px; }
+    .date-chip .x {
+      position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
+      border: 0; background: #333; color: #fff; cursor: pointer; padding: 0;
+      z-index: 2; display: grid; place-items: center;
+    }
+    .date-chip .x svg {
+      width: 10px; height: 10px; stroke: #fff; fill: none; stroke-width: 2.6;
+      stroke-linecap: round;
+    }
+    .date-plus {
+      min-height: 52px; border: 0; border-radius: 10px; background: #fff; color: #999;
+      font-family: inherit; cursor: pointer; padding: 0;
+      display: grid; place-items: center;
+      box-shadow: var(--card-shadow), inset 0 0 0 1px var(--border);
+    }
+    .date-plus:active { transform: scale(0.98); }
+    .date-plus svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+    .cal-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; gap: 8px;
+    }
+    .cal-nav .ym { font-size: 15px; font-weight: 500; }
+    .cal-nav button {
+      width: 32px; height: 32px; border: 0; border-radius: 8px; background: #F5F5F5;
+      font-family: inherit; color: #666; cursor: pointer;
+      display: grid; place-items: center; padding: 0;
+    }
+    .cal-nav button svg {
+      width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .cal-week {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 6px;
+      text-align: center; font-size: 11px; color: var(--text-secondary);
+    }
+    .cal-days {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px;
+    }
+    .cal-day {
+      aspect-ratio: 1; border: 0; border-radius: 8px; background: transparent;
+      font-family: inherit; font-size: 14px; color: #333; cursor: pointer; padding: 0;
+    }
+    .cal-day.muted { color: #C8C8C8; }
+    .cal-day.on {
+      background: var(--brand-soft); color: var(--brand); font-weight: 600;
+      box-shadow: inset 0 0 0 1.5px var(--brand);
+    }
+    .cal-day.today:not(.on) { color: var(--brand); font-weight: 500; }
+
+    .time-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .time-pick {
+      min-height: 40px; border: 0; border-radius: 10px; background: #fff;
+      font-family: inherit; font-size: 14px; color: #333; cursor: pointer;
+      box-shadow: var(--card-shadow), inset 0 0 0 1px var(--border);
+    }
+    .time-pick.on {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+      box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+
+    .cat-strip {
+      display: flex; align-items: flex-end; gap: 2px;
+      flex-shrink: 0; min-width: 0; width: 100%; box-sizing: border-box;
+      overflow-x: auto; overflow-y: visible;
+      margin: 0 0 12px; padding: 0;
+      box-shadow: inset 0 -0.5px 0 var(--divider);
+      scrollbar-width: none; -ms-overflow-style: none; cursor: grab;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .cat-chip {
+      position: relative; flex: 0 0 auto;
+      height: 44px; padding: 0 14px 12px; margin: 0; border: 0; border-radius: 0;
+      background: transparent; font-family: inherit; font-size: 14px; color: #666;
+      cursor: pointer; white-space: nowrap; line-height: 20px;
+      display: inline-flex; align-items: flex-start; justify-content: center;
+      box-shadow: none; -webkit-appearance: none; appearance: none;
+    }
+    .cat-chip.on {
+      background: transparent; color: var(--brand); font-weight: 600;
+      box-shadow: none;
+    }
+    .cat-chip.on::after {
+      content: ""; position: absolute; left: 14px; right: 14px; bottom: 0;
+      height: 2px; border-radius: 1px; background: var(--brand);
+    }
+    .proj-sheet-list {
+      flex: 1; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto;
+      margin: 0 -4px 8px;
+    }
+    .proj-sheet-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 8px; border-bottom: 0.5px solid var(--divider); gap: 12px;
+    }
+    .proj-sheet-row .meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .proj-sheet-row .name { font-size: 15px; color: #333; }
+    .proj-sheet-row .dur { font-size: 12px; color: var(--text-secondary); }
+    .proj-add-btn {
+      width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--brand);
+      color: #fff; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; padding: 0;
+    }
+    .proj-add-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+    .proj-add-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .proj-draft-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      flex-shrink: 0; min-height: 28px; margin-bottom: 8px;
+    }
+    .proj-draft-bar .empty { font-size: 12px; color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <aside class="demo-nav" aria-label="演示状态">
+    <div class="nav-group" data-group="mode">
+      <div class="nav-title">入口 Tab</div>
+      <div class="nav-hint">预约 / 临时占用双表单</div>
+      <button type="button" class="nav-item on" data-key="mode" data-val="book" onclick="setDemo('mode','book')">预约</button>
+      <button type="button" class="nav-item" data-key="mode" data-val="occupy" onclick="setDemo('mode','occupy')">临时占用</button>
+    </div>
+    <div class="nav-group" data-group="customer">
+      <div class="nav-title">预填顾客</div>
+      <button type="button" class="nav-item on" data-key="hasPrefill" data-val="0" onclick="setDemo('hasPrefill',false)">默认名</button>
+      <button type="button" class="nav-item" data-key="hasPrefill" data-val="1" onclick="setDemo('hasPrefill',true)">选客回填</button>
+    </div>
+    <div class="nav-group" data-group="projects">
+      <div class="nav-title">已选项目</div>
+      <button type="button" class="nav-item" data-key="hasProjects" data-val="0" onclick="setDemo('hasProjects',false)">无</button>
+      <button type="button" class="nav-item on" data-key="hasProjects" data-val="1" onclick="setDemo('hasProjects',true)">有</button>
+    </div>
+    <div class="nav-group" data-group="more">
+      <div class="nav-title">更多设置</div>
+      <button type="button" class="nav-item on" data-key="moreOpen" data-val="0" onclick="setDemo('moreOpen',false)">折叠</button>
+      <button type="button" class="nav-item" data-key="moreOpen" data-val="1" onclick="setDemo('moreOpen',true)">展开</button>
+    </div>
+  </aside>
+
+  <div class="device">
+    <div class="device-bg">预约日历（底层示意）<br/>点蒙层可关闭新增页</div>
+    <div class="page-scrim" onclick="if(event.target===this)toast('关闭新增预约')">
+      <div class="stage" id="stage" onclick="event.stopPropagation()">
+        <div class="sheet-handle-top" aria-hidden="true"></div>
+        <header class="title-bar">
+          <button class="back" type="button" onclick="toast('关闭新增预约')" aria-label="关闭">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="title">新增预约</div>
+        </header>
+
+        <div class="mode-tabs" role="tablist" aria-label="预约类型">
+          <button type="button" class="on" id="tabBook" onclick="setDemo('mode','book')">预约</button>
+          <button type="button" id="tabOccupy" onclick="setDemo('mode','occupy')">临时占用</button>
+        </div>
+
+        <div class="scroll" id="mainScroll">
+          <section class="block">
+            <div class="label-row">
+              <div class="label">到店日期</div>
+            </div>
+            <div class="date-grid" id="dateGrid"></div>
+          </section>
+
+          <section class="block">
+            <div class="guest-grid">
+              <span class="row-label">预约人</span>
+              <div class="person-wrap">
+                <input class="input" id="guestName" type="text" maxlength="16" placeholder="输入姓名" />
+                <button type="button" class="link-btn with-icon" id="btnSelectCustomer" onclick="toast('选择顾客')">选择顾客</button>
+              </div>
+              <span class="row-label soft">手机</span>
+              <input class="inputish" id="guestPhone" type="tel" maxlength="11" placeholder="选填" inputmode="numeric" />
+            </div>
+            <div class="field-row" style="margin-top:12px">
+              <span class="row-label">人数</span>
+              <div class="stepper" aria-label="人数">
+                <button type="button" onclick="changeHeadcount(-1)" aria-label="减少" id="btnHeadMinus"></button>
+                <input class="qty" id="headcount" value="1" readonly />
+                <button type="button" onclick="changeHeadcount(1)" aria-label="增加" id="btnHeadPlus"></button>
+              </div>
+            </div>
+          </section>
+
+          <section class="block">
+            <div class="label-row">
+              <div class="label">预约内容</div>
+            </div>
+            <div id="slotList"></div>
+            <div class="add-slot-below" id="addSlotBelow"></div>
+          </section>
+
+          <section class="block">
+            <button type="button" class="more-head" id="moreHead" onclick="toggleMore()">
+              <span class="t">更多设置</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="more-body" id="moreBody">
+              <div class="more-row plain" style="flex-direction:column;align-items:stretch">
+                <div class="label-row" style="margin-bottom:8px">
+                  <span class="label weak">备注</span>
+                  <span class="hint" id="noteCount">0/100</span>
+                </div>
+                <textarea class="textarea" id="noteInput" maxlength="100" placeholder="选填，如到店偏好" oninput="onNoteInput()"></textarea>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="scroll hidden" id="occupyScroll">
+          <section class="block">
+            <div class="label-row">
+              <div class="label">占用时间</div>
+            </div>
+            <div class="field-row" style="margin-bottom:12px">
+              <span class="row-label">占用开始日期</span>
+              <button type="button" class="row-value" id="occupyStartDateBtn" onclick="openCalSheet('occupyStart')">选择开始日期</button>
+              <svg class="chev-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="field-row" style="margin-bottom:12px">
+              <span class="row-label">占用结束日期</span>
+              <button type="button" class="row-value" id="occupyEndDateBtn" onclick="openCalSheet('occupyEnd')">选择结束日期</button>
+              <svg class="chev-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div class="est-breath">
+              <div class="label-row" style="margin:0">
+                <div class="label weak">预计时间</div>
+              </div>
+              <div class="est-time" role="group" aria-label="预计时间">
+                <button type="button" class="est-time-val" id="occupyStartTimeBtn" onclick="openTimeSheet('occupyStart')">00:00</button>
+                <span class="est-time-sep" aria-hidden="true">—</span>
+                <button type="button" class="est-time-val" id="occupyEndTimeBtn" onclick="openTimeSheet('occupyEnd')">00:00</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="block">
+            <div class="label-row">
+              <div class="label">手艺人</div>
+            </div>
+            <div class="pick-strip" id="occupyStaffStrip"></div>
+          </section>
+
+          <section class="block">
+            <div class="label-row">
+              <span class="label weak">备注</span>
+              <span class="hint" id="occupyNoteCount">0/100</span>
+            </div>
+            <textarea class="textarea" id="occupyNoteInput" maxlength="100" placeholder="选填" oninput="onOccupyNoteInput()"></textarea>
+          </section>
+        </div>
+
+        <div class="bottom-bar" id="bottomBar">
+          <button class="btn-primary" type="button" id="saveBtn" onclick="save()">确定</button>
+        </div>
+        <div class="safe-bottom"></div>
+
+        <div class="sheet-mask" id="optSheet" onclick="if(event.target===this)closeOptSheet()">
+          <div class="sheet" role="dialog">
+            <div class="sheet-handle"></div>
+            <div class="sheet-title" id="optSheetTitle">选择手艺人</div>
+            <div class="sheet-pane" id="optListPane">
+              <div class="sheet-list" id="optList"></div>
+              <div class="sheet-foot">
+                <button type="button" class="btn-primary" onclick="confirmOptPick()">完成</button>
+              </div>
+            </div>
+            <div class="sheet-pane" id="optCalPane">
+              <div class="cal-nav">
+                <button type="button" id="calPrevMonth" onclick="shiftCalMonth(-1)" aria-label="上一月"></button>
+                <span class="ym" id="calYm">2026年1月</span>
+                <button type="button" id="calNextMonth" onclick="shiftCalMonth(1)" aria-label="下一月"></button>
+              </div>
+              <div class="cal-week">
+                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+              </div>
+              <div class="cal-days" id="calDays"></div>
+              <div class="sheet-foot">
+                <button type="button" class="btn-primary" onclick="confirmCalPick()">完成</button>
+              </div>
+            </div>
+            <div class="sheet-pane" id="optTimePane">
+              <div class="time-grid" id="timeGrid"></div>
+              <div class="sheet-foot">
+                <button type="button" class="btn-primary" onclick="confirmTimePick()">完成</button>
+              </div>
+            </div>
+            <div class="sheet-pane" id="optProjPane">
+              <div class="cat-strip" id="catStrip"></div>
+              <div class="proj-draft-bar" id="projDraftBar"></div>
+              <div class="proj-sheet-list" id="projSheetList"></div>
+              <div class="sheet-foot">
+                <button type="button" class="btn-primary" onclick="confirmProjPick()">完成</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHECK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>`;
+    const CHEV_SVG = `<svg class="chev-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>`;
+    const PLUS_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+    const CLOSE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+    const MINUS_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>`;
+    const CHEV_L_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>`;
+    const CHEV_R_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+    (function injectStaticIcons() {
+      const minus = document.getElementById("btnHeadMinus");
+      const plus = document.getElementById("btnHeadPlus");
+      const prev = document.getElementById("calPrevMonth");
+      const next = document.getElementById("calNextMonth");
+      if (minus) minus.innerHTML = MINUS_SVG;
+      if (plus) plus.innerHTML = PLUS_SVG;
+      if (prev) prev.innerHTML = CHEV_L_SVG;
+      if (next) next.innerHTML = CHEV_R_SVG;
+    })();
+    /* Stratis UI: user-profile-add-01 (101:4129) / user-profile-add-02 (101:4220) */
+    const ICON_SELECT_CUSTOMER = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path fill="currentColor" d="M1.3999 21.5999C1.39984 22.1522 1.84751 22.6 2.39979 22.6C2.95207 22.6001 3.39984 22.1524 3.3999 21.6001L2.3999 21.6L1.3999 21.5999ZM2.40031 17.9996L3.40031 17.9997L2.40031 17.9996ZM12.5999 15.4C13.1522 15.4 13.5999 14.9523 13.5999 14.4C13.5999 13.8477 13.1522 13.4 12.5999 13.4V14.4V15.4ZM21.5999 16.6C22.1522 16.6 22.5999 16.1523 22.5999 15.6C22.5999 15.0477 22.1522 14.6 21.5999 14.6V15.6V16.6ZM16.1999 14.6C15.6476 14.6 15.1999 15.0477 15.1999 15.6C15.1999 16.1523 15.6476 16.6 16.1999 16.6V15.6V14.6ZM17.8999 18.2999C17.8999 18.8522 18.3476 19.2999 18.8999 19.2999C19.4522 19.2999 19.8999 18.8522 19.8999 18.2999H18.8999H17.8999ZM19.8999 12.8999C19.8999 12.3476 19.4522 11.8999 18.8999 11.8999C18.3476 11.8999 17.8999 12.3476 17.8999 12.8999H18.8999H19.8999ZM14.3999 6.00002H13.3999C13.3999 7.43596 12.2358 8.60002 10.7999 8.60002V9.60002V10.6C13.3404 10.6 15.3999 8.54053 15.3999 6.00002H14.3999ZM10.7999 9.60002V8.60002C9.36396 8.60002 8.1999 7.43596 8.1999 6.00002H7.1999H6.1999C6.1999 8.54053 8.25939 10.6 10.7999 10.6V9.60002ZM7.1999 6.00002H8.1999C8.1999 4.56408 9.36396 3.40002 10.7999 3.40002V2.40002V1.40002C8.25939 1.40002 6.1999 3.45951 6.1999 6.00002H7.1999ZM10.7999 2.40002V3.40002C12.2358 3.40002 13.3999 4.56408 13.3999 6.00002H14.3999H15.3999C15.3999 3.45951 13.3404 1.40002 10.7999 1.40002V2.40002ZM2.3999 21.6L3.3999 21.6001L3.40031 17.9997L2.40031 17.9996L1.40031 17.9995L1.3999 21.5999L2.3999 21.6ZM6.00031 14.4V13.4C3.46 13.4 1.40059 15.4592 1.40031 17.9995L2.40031 17.9996L3.40031 17.9997C3.40047 16.5639 4.56448 15.4 6.00031 15.4V14.4ZM6.00031 14.4V15.4H12.5999V14.4V13.4H6.00031V14.4ZM21.5999 15.6V14.6H18.8999V15.6V16.6H21.5999V15.6ZM18.8999 15.6V14.6H16.1999V15.6V16.6H18.8999V15.6ZM18.8999 18.2999H19.8999V15.6H18.8999H17.8999V18.2999H18.8999ZM18.8999 15.6H19.8999V12.8999H18.8999H17.8999V15.6H18.8999Z"/></svg>`;
+    const ICON_ADD_CRAFTSMAN = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path fill="currentColor" d="M21 17.5C21.5523 17.5 22 17.0523 22 16.5C22 15.9477 21.5523 15.5 21 15.5V16.5V17.5ZM15.6 15.5C15.0477 15.5 14.6 15.9477 14.6 16.5C14.6 17.0523 15.0477 17.5 15.6 17.5V16.5V15.5ZM17.3 19.1999C17.3 19.7521 17.7477 20.1999 18.3 20.1999C18.8523 20.1999 19.3 19.7521 19.3 19.1999H18.3H17.3ZM19.3 13.7999C19.3 13.2476 18.8523 12.7999 18.3 12.7999C17.7477 12.7999 17.3 13.2476 17.3 13.7999H18.3H19.3ZM13.8964 20.8045C14.4431 20.726 14.8227 20.2192 14.7442 19.6725C14.6657 19.1259 14.1589 18.7463 13.6123 18.8248L13.7544 19.8146L13.8964 20.8045ZM12.8957 14.6017C13.445 14.6593 13.937 14.2607 13.9945 13.7115C14.0521 13.1622 13.6535 12.6702 13.1043 12.6126L13 13.6072L12.8957 14.6017ZM11 20V19C8.65249 19 6.80538 18.6209 5.58506 18.0649C4.30982 17.4839 4 16.8648 4 16.5H3H2C2 18.0682 3.25079 19.1991 4.75584 19.8849C6.31583 20.5956 8.46872 21 11 21V20ZM3 16.5H4C4 16.5942 3.95168 16.4771 4.32372 16.1851C4.66038 15.9209 5.19341 15.6364 5.89797 15.3751C7.29943 14.8553 9.18135 14.5 11 14.5V13.5V12.5C8.95266 12.5 6.83457 12.8946 5.20254 13.4999C4.39035 13.8011 3.64824 14.1728 3.08897 14.6118C2.56507 15.0229 2 15.6557 2 16.5H3ZM14 7.05501H13C13 8.05565 12.1063 9 11 9V10V11C13.2074 11 15 9.16361 15 7.05501H14ZM11 10V9C9.89374 9 9 8.05565 9 7.05501H8H7C7 9.16361 8.79255 11 11 11V10ZM8 7.05501H9C9 6.00718 9.93986 5 11 5V4V3C8.74643 3 7 4.99361 7 7.05501H8ZM11 4V5C12.0601 5 13 6.00718 13 7.05501H14H15C15 4.99361 13.2536 3 11 3V4ZM21 16.5V15.5H18.3V16.5V17.5H21V16.5ZM18.3 16.5V15.5H15.6V16.5V17.5H18.3V16.5ZM18.3 19.1999H19.3V16.5H18.3H17.3V19.1999H18.3ZM18.3 16.5H19.3V13.7999H18.3H17.3V16.5H18.3ZM13.7544 19.8146L13.6123 18.8248C12.8262 18.9376 11.952 19 11 19V20V21C12.0382 21 13.0079 20.932 13.8964 20.8045L13.7544 19.8146ZM11 13.5V14.5C11.6077 14.5 12.251 14.5342 12.8957 14.6017L13 13.6072L13.1043 12.6126C12.3936 12.5381 11.6807 12.5 11 12.5V13.5Z"/></svg>`;
+    const MAX_SLOTS = 5;
+    const MAX_HEADCOUNT = 10;
+    const DEFAULT_GUEST = "预约客户";
+    const DEFAULT_DURATION = 60;
+
+    const STAFF_ASSIGN = { id: "assign", name: "到店分配" };
+    const STAFF = [
+      { id: "s1", name: "小美" },
+      { id: "s2", name: "阿杰" },
+      { id: "s3", name: "阿琳" },
+      { id: "s4", name: "老王" },
+      { id: "s5", name: "小陈" },
+      { id: "s6", name: "阿强" },
+      { id: "s7", name: "小周" }
+    ];
+    const STAFF_ALL = [STAFF_ASSIGN, ...STAFF];
+
+    const CATEGORIES = [
+      { id: "c0", name: "全部" },
+      { id: "c1", name: "剪发" },
+      { id: "c2", name: "洗护" },
+      { id: "c3", name: "染烫" },
+      { id: "c4", name: "护理" }
+    ];
+    const PROJECTS = [
+      { id: "p1", name: "剪发", duration: 45, cat: "c1", booked: 120 },
+      { id: "p2", name: "洗吹", duration: 30, cat: "c2", booked: 98 },
+      { id: "p3", name: "染发", duration: 90, cat: "c3", booked: 76 },
+      { id: "p4", name: "烫发", duration: 120, cat: "c3", booked: 54 },
+      { id: "p5", name: "护理", duration: 60, cat: "c4", booked: 48 },
+      { id: "p6", name: "头皮护理", duration: 40, cat: "c4", booked: 32 },
+      { id: "p7", name: "儿童剪发", duration: 30, cat: "c1", booked: 28 },
+      { id: "p8", name: "精修造型", duration: 50, cat: "c1", booked: 22 }
+    ];
+    const TOP3 = PROJECTS.slice().sort((a, b) => b.booked - a.booked).slice(0, 3);
+    const WEEK = ["日", "一", "二", "三", "四", "五", "六"];
+    const PREFILL = { name: "张女士", phone: "13800138000" };
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function fmtKey(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+    function parseKey(key) {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m - 1, d, 12, 0, 0, 0);
+    }
+    function fmtTime(d) {
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+    function parseTime(str) {
+      const [h, m] = String(str).split(":").map(Number);
+      return { h: h || 0, m: m || 0 };
+    }
+    function addMinutes(timeStr, mins) {
+      const { h, m } = parseTime(timeStr);
+      let total = h * 60 + m + mins;
+      total = ((total % (24 * 60)) + (24 * 60)) % (24 * 60);
+      return `${pad2(Math.floor(total / 60))}:${pad2(total % 60)}`;
+    }
+    function nextHourStr() {
+      const start = new Date();
+      start.setMinutes(0, 0, 0);
+      start.setSeconds(0, 0);
+      start.setHours(start.getHours() + 1);
+      return fmtTime(start);
+    }
+    function buildDates(n) {
+      const out = [];
+      const base = new Date();
+      base.setHours(12, 0, 0, 0);
+      for (let i = 0; i < n; i++) {
+        const d = new Date(base);
+        d.setDate(base.getDate() + i);
+        out.push({
+          key: fmtKey(d),
+          day: d.getDate(),
+          week: WEEK[d.getDay()],
+          label: i === 0 ? "今天" : i === 1 ? "明天" : `周${WEEK[d.getDay()]}`
+        });
+      }
+      return out;
+    }
+    function dateMeta(key) {
+      const d = parseKey(key);
+      const today = new Date();
+      today.setHours(12, 0, 0, 0);
+      const diff = Math.round((d - today) / 86400000);
+      let label = `周${WEEK[d.getDay()]}`;
+      if (diff === 0) label = "今天";
+      else if (diff === 1) label = "明天";
+      return { key, day: d.getDate(), week: WEEK[d.getDay()], label };
+    }
+    function projectById(id) {
+      return PROJECTS.find(p => p.id === id);
+    }
+    function slotDuration(slot) {
+      if (!slot.projectIds || !slot.projectIds.length) return DEFAULT_DURATION;
+      let sum = 0;
+      let any = false;
+      slot.projectIds.forEach(id => {
+        const p = projectById(id);
+        if (p && p.duration) { sum += p.duration; any = true; }
+      });
+      return any ? sum : DEFAULT_DURATION;
+    }
+    function recomputeEnd(slot) {
+      if (!slot.start) slot.start = nextHourStr();
+      slot.end = addMinutes(slot.start, slotDuration(slot));
+    }
+    function buildHourOptions() {
+      const out = [];
+      for (let h = 8; h <= 22; h++) {
+        out.push(`${pad2(h)}:00`);
+        if (h < 22) out.push(`${pad2(h)}:30`);
+      }
+      return out;
+    }
+    const HOUR_OPTIONS = buildHourOptions();
+
+    const FIXED_DATES = buildDates(7);
+    const FIXED_KEYS = new Set(FIXED_DATES.map(d => d.key));
+    const defaultOccupyStart = nextHourStr();
+
+    function defaultProjectIds() {
+      return TOP3[0] ? [TOP3[0].id] : [];
+    }
+    function newSlot(seed) {
+      const start = seed && seed.start ? seed.start : nextHourStr();
+      const staffId = seed && seed.staffId != null ? seed.staffId : STAFF_ASSIGN.id;
+      const slot = {
+        id: "slot_" + Math.random().toString(36).slice(2, 8),
+        staffId,
+        /* assign: 0 散客 / 1 点客 — 对齐 frAppointmentAdapter；默认 OFF=散客 */
+        assign: seed && seed.assign != null ? seed.assign : 0,
+        projectIds: seed && seed.projectIds ? seed.projectIds.slice() : defaultProjectIds(),
+        start,
+        end: null
+      };
+      recomputeEnd(slot);
+      if (seed && seed.end) slot.end = seed.end;
+      return slot;
+    }
+
+    const state = {
+      mode: "book",
+      hasPrefill: false,
+      hasProjects: true,
+      moreOpen: false,
+      dateKey: FIXED_DATES[0].key,
+      customDateKey: null,
+      guestName: DEFAULT_GUEST,
+      guestPhone: "",
+      headcount: 1,
+      note: "",
+      slots: [newSlot()],
+      sheetMode: null,
+      sheetSlotId: null,
+      sheetDraft: null,
+      calTarget: null,
+      calViewY: null,
+      calViewM: null,
+      calDraftKey: null,
+      timeTarget: null,
+      timeDraft: null,
+      projCatId: "c0",
+      projDraftIds: [],
+      conflictDemo: true,
+      occupy: {
+        startDate: FIXED_DATES[0].key,
+        endDate: FIXED_DATES[0].key,
+        startTime: defaultOccupyStart,
+        endTime: addMinutes(defaultOccupyStart, 60),
+        staffIds: [STAFF[0].id],
+        note: ""
+      }
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => (el.style.display = "none"), 1800);
+    }
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+
+    function ensureSelectedVisible(stripId) {
+      const strip = document.getElementById(stripId);
+      if (!strip) return;
+      const active = strip.querySelector(".sel-card.active");
+      if (!active) return;
+      requestAnimationFrame(() => {
+        const sRect = strip.getBoundingClientRect();
+        const aRect = active.getBoundingClientRect();
+        if (aRect.left < sRect.left || aRect.right > sRect.right) {
+          active.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+        }
+      });
+    }
+    function bindHScrollDrag(el) {
+      if (!el || el.__hDragBound) return;
+      el.__hDragBound = true;
+      let down = false, moved = false, startX = 0, startScroll = 0;
+      const THRESHOLD = 6;
+      el.addEventListener("mousedown", e => {
+        if (e.button !== 0) return;
+        down = true; moved = false;
+        startX = e.clientX; startScroll = el.scrollLeft;
+        el.classList.add("dragging");
+      });
+      window.addEventListener("mousemove", e => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > THRESHOLD) moved = true;
+        if (moved) el.scrollLeft = startScroll - dx;
+      });
+      window.addEventListener("mouseup", () => {
+        if (!down) return;
+        down = false;
+        el.classList.remove("dragging");
+        if (moved) {
+          el.__suppressClick = true;
+          setTimeout(() => { el.__suppressClick = false; }, 0);
+        }
+      });
+      el.addEventListener("click", e => {
+        if (el.__suppressClick) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    }
+
+    function syncDemoNav() {
+      document.querySelectorAll(".demo-nav .nav-item").forEach(btn => {
+        const key = btn.dataset.key;
+        const val = btn.dataset.val;
+        let on = false;
+        if (key === "mode") on = state.mode === val;
+        else if (key === "hasPrefill") on = String(+!!state.hasPrefill) === val;
+        else if (key === "hasProjects") on = String(+!!state.hasProjects) === val;
+        else if (key === "moreOpen") on = String(+!!state.moreOpen) === val;
+        btn.classList.toggle("on", on);
+      });
+    }
+
+    function setDemo(key, val) {
+      if (key === "mode") {
+        state.mode = val;
+        applyMode();
+        syncDemoNav();
+        return;
+      }
+      if (key === "hasPrefill") {
+        state.hasPrefill = !!val;
+        if (state.hasPrefill) {
+          state.guestName = PREFILL.name;
+          state.guestPhone = PREFILL.phone;
+        } else {
+          state.guestName = DEFAULT_GUEST;
+          state.guestPhone = "";
+        }
+        syncGuestFields();
+        syncDemoNav();
+        return;
+      }
+      if (key === "hasProjects") {
+        state.hasProjects = !!val;
+        state.slots.forEach(s => {
+          s.projectIds = state.hasProjects ? defaultProjectIds() : [];
+          recomputeEnd(s);
+        });
+        renderSlots();
+        syncDemoNav();
+        return;
+      }
+      if (key === "moreOpen") {
+        state.moreOpen = !!val;
+        applyMore();
+        syncDemoNav();
+        return;
+      }
+    }
+
+    function applyMode() {
+      const book = state.mode === "book";
+      document.getElementById("tabBook").classList.toggle("on", book);
+      document.getElementById("tabOccupy").classList.toggle("on", !book);
+      document.getElementById("mainScroll").classList.toggle("hidden", !book);
+      document.getElementById("occupyScroll").classList.toggle("hidden", book);
+      if (!book) syncOccupyUi();
+    }
+
+    function applyMore() {
+      const head = document.getElementById("moreHead");
+      const body = document.getElementById("moreBody");
+      head.classList.toggle("open", state.moreOpen);
+      body.classList.toggle("open", state.moreOpen);
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+    function toggleMore() {
+      state.moreOpen = !state.moreOpen;
+      applyMore();
+      syncDemoNav();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+
+    function syncGuestFields() {
+      document.getElementById("guestName").value = state.guestName;
+      document.getElementById("guestPhone").value = state.guestPhone;
+    }
+    function changeHeadcount(delta) {
+      const next = Math.max(1, Math.min(MAX_HEADCOUNT, state.headcount + delta));
+      state.headcount = next;
+      document.getElementById("headcount").value = String(next);
+    }
+    function onNoteInput() {
+      const el = document.getElementById("noteInput");
+      state.note = el.value.slice(0, 100);
+      if (el.value !== state.note) el.value = state.note;
+      document.getElementById("noteCount").textContent = `${state.note.length}/100`;
+    }
+    function onOccupyNoteInput() {
+      const el = document.getElementById("occupyNoteInput");
+      state.occupy.note = el.value.slice(0, 100);
+      if (el.value !== state.occupy.note) el.value = state.occupy.note;
+      document.getElementById("occupyNoteCount").textContent = `${state.occupy.note.length}/100`;
+    }
+
+    function renderDates() {
+      const grid = document.getElementById("dateGrid");
+      const chips = FIXED_DATES.map(d => {
+        const isOn = state.dateKey === d.key;
+        return `<button type="button" class="date-chip${isOn ? " active" : ""}" onclick="pickDate('${d.key}')">
+          <span class="d">${d.day}</span>
+          <span class="w">${d.label}</span>
+        </button>`;
+      });
+
+      if (state.customDateKey) {
+        const meta = dateMeta(state.customDateKey);
+        const on = state.dateKey === state.customDateKey ? " active" : "";
+        chips.push(`<button type="button" class="date-chip custom${on}" onclick="pickDate('${state.customDateKey}')">
+          <span class="d">${meta.day}</span>
+          <span class="w">${meta.label}</span>
+          <span class="x" onclick="event.stopPropagation();clearCustomDate()" aria-label="删除自定义日期">${CLOSE_SVG}</span>
+        </button>`);
+      } else {
+        chips.push(`<button type="button" class="date-plus" onclick="openCalSheet('bookCustom')" aria-label="选择更多日期">${PLUS_SVG}</button>`);
+      }
+      grid.innerHTML = chips.join("");
+    }
+    function pickDate(key) {
+      state.dateKey = key;
+      renderDates();
+    }
+    function clearCustomDate() {
+      const wasCustom = state.dateKey === state.customDateKey;
+      state.customDateKey = null;
+      if (wasCustom) state.dateKey = FIXED_DATES[0].key;
+      renderDates();
+    }
+
+    function openCalSheet(target) {
+      state.sheetMode = "cal";
+      state.calTarget = target;
+      let seedKey = FIXED_DATES[0].key;
+      if (target === "bookCustom") seedKey = state.customDateKey || state.dateKey || FIXED_DATES[0].key;
+      else if (target === "occupyStart") seedKey = state.occupy.startDate || FIXED_DATES[0].key;
+      else if (target === "occupyEnd") seedKey = state.occupy.endDate || state.occupy.startDate || FIXED_DATES[0].key;
+      state.calDraftKey = seedKey;
+      const d = parseKey(seedKey);
+      state.calViewY = d.getFullYear();
+      state.calViewM = d.getMonth();
+      const titles = {
+        bookCustom: "选择到店日期",
+        occupyStart: "占用开始日期",
+        occupyEnd: "占用结束日期"
+      };
+      showOptPane("cal", titles[target] || "选择日期");
+      renderCalDays();
+    }
+    function shiftCalMonth(delta) {
+      let m = state.calViewM + delta;
+      let y = state.calViewY;
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      state.calViewM = m;
+      state.calViewY = y;
+      renderCalDays();
+    }
+    function renderCalDays() {
+      const y = state.calViewY;
+      const m = state.calViewM;
+      document.getElementById("calYm").textContent = `${y}年${m + 1}月`;
+      const first = new Date(y, m, 1, 12, 0, 0, 0);
+      const startPad = first.getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const todayKey = FIXED_DATES[0].key;
+      const cells = [];
+      for (let i = 0; i < startPad; i++) {
+        cells.push(`<button type="button" class="cal-day muted" disabled></button>`);
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${y}-${pad2(m + 1)}-${pad2(day)}`;
+        const on = key === state.calDraftKey ? " on" : "";
+        const tod = key === todayKey ? " today" : "";
+        cells.push(`<button type="button" class="cal-day${on}${tod}" onclick="draftCalDay('${key}')">${day}</button>`);
+      }
+      document.getElementById("calDays").innerHTML = cells.join("");
+    }
+    function draftCalDay(key) {
+      state.calDraftKey = key;
+      renderCalDays();
+    }
+    function confirmCalPick() {
+      const key = state.calDraftKey;
+      if (!key) {
+        toast("请选择日期");
+        return;
+      }
+      if (state.calTarget === "bookCustom") {
+        if (FIXED_KEYS.has(key)) {
+          state.customDateKey = null;
+          state.dateKey = key;
+        } else {
+          state.customDateKey = key;
+          state.dateKey = key;
+        }
+        renderDates();
+      } else if (state.calTarget === "occupyStart") {
+        state.occupy.startDate = key;
+        if (state.occupy.endDate && state.occupy.endDate < key) state.occupy.endDate = key;
+        syncOccupyUi();
+      } else if (state.calTarget === "occupyEnd") {
+        if (state.occupy.startDate && key < state.occupy.startDate) {
+          toast("结束日期不能早于开始日期");
+          return;
+        }
+        state.occupy.endDate = key;
+        syncOccupyUi();
+      }
+      closeOptSheet();
+    }
+
+    function isAssignStaff(id) {
+      return !id || id === STAFF_ASSIGN.id;
+    }
+    function requireBookDateForStaff() {
+      if (!state.dateKey) {
+        toast("请先选择到店日期");
+        return false;
+      }
+      return true;
+    }
+    function visibleStaff(selectedId) {
+      const list = STAFF_ALL.slice();
+      if (list.length <= 6) return { cards: list, more: false };
+      const first6 = list.slice(0, 6);
+      if (!selectedId || first6.some(s => s.id === selectedId)) {
+        return { cards: first6, more: true };
+      }
+      const sel = list.find(s => s.id === selectedId);
+      const rest = first6.filter(s => s.id !== STAFF_ASSIGN.id).slice(0, 4);
+      return { cards: sel ? [STAFF_ASSIGN, sel, ...rest] : first6, more: true };
+    }
+
+    function assignLabel(assign) {
+      return assign === 1 ? "点客" : "散客";
+    }
+
+    function renderSlots() {
+      const wrap = document.getElementById("slotList");
+      wrap.innerHTML = state.slots.map((slot, idx) => {
+        const effectiveId = isAssignStaff(slot.staffId) ? STAFF_ASSIGN.id : slot.staffId;
+        const vis = visibleStaff(effectiveId);
+        const staffCards = vis.cards.map(s => {
+          const on = s.id === effectiveId ? " active" : "";
+          return `<button type="button" class="sel-card pick-card${on}"
+            onclick="pickStaff('${slot.id}','${s.id}')">${escHtml(s.name)}</button>`;
+        }).join("");
+        const moreBtn = vis.more
+          ? `<button type="button" class="strip-more" onclick="openStaffMore('${slot.id}')">更多</button>`
+          : "";
+
+        const topCards = TOP3.map(p => {
+          const on = slot.projectIds.includes(p.id) ? " active" : "";
+          return `<button type="button" class="sel-card pick-card${on}"
+            onclick="toggleTopProject('${slot.id}','${p.id}')">${escHtml(p.name)}</button>`;
+        }).join("");
+        const projPlus = `<button type="button" class="sel-card plus-card" onclick="openProjSheet('${slot.id}')" aria-label="添加项目">${PLUS_SVG}</button>`;
+
+        const caps = slot.projectIds.map(id => {
+          const p = projectById(id);
+          if (!p) return "";
+          return `<span class="proj-cap">
+            <span>${escHtml(p.name)}</span>
+            <span class="dur">${p.duration}分钟</span>
+            <button type="button" class="x" onclick="removeProject('${slot.id}','${p.id}')" aria-label="移除">${CLOSE_SVG}</button>
+          </span>`;
+        }).join("");
+
+        const aLabel = assignLabel(slot.assign);
+        const rm = state.slots.length > 1
+          ? `<button type="button" class="rm" onclick="removeSlot('${slot.id}')" aria-label="移除手艺人预约">${CLOSE_SVG}</button>`
+          : `<span></span>`;
+
+        return `<div class="slot-block" data-slot="${slot.id}">
+          <div class="slot-head">
+            <span class="t">手艺人预约 ${idx + 1}</span>
+            ${rm}
+          </div>
+          <div class="slot-sub">
+            <span class="sub-label">手艺人</span>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="sub-label dyn">${aLabel}</span>
+              <button type="button" class="switch${slot.assign === 1 ? " on" : ""}"
+                onclick="toggleAssign('${slot.id}')" aria-label="${aLabel}"></button>
+            </div>
+          </div>
+          <div class="pick-strip" id="staff_${slot.id}">${staffCards}${moreBtn}</div>
+          <div class="slot-sub"><span class="sub-label">项目</span></div>
+          <div class="pick-strip chip-strip" id="proj_${slot.id}">${topCards}${projPlus}</div>
+          ${caps ? `<div class="proj-caps">${caps}</div>` : ""}
+          <div class="est-breath">
+            <div class="slot-sub"><span class="sub-label">预计时间</span></div>
+            <div class="est-time" role="group" aria-label="预计时间">
+              <button type="button" class="est-time-val" onclick="openTimeSheet('slotStart','${slot.id}')">${escHtml(slot.start || "")}</button>
+              <span class="est-time-sep" aria-hidden="true">—</span>
+              <button type="button" class="est-time-val" onclick="openTimeSheet('slotEnd','${slot.id}')">${escHtml(slot.end || "")}</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+
+      state.slots.forEach(slot => {
+        bindHScrollDrag(document.getElementById("staff_" + slot.id));
+        bindHScrollDrag(document.getElementById("proj_" + slot.id));
+        ensureSelectedVisible("staff_" + slot.id);
+      });
+      syncAddSlotBelow();
+    }
+
+    function syncAddSlotBelow() {
+      const el = document.getElementById("addSlotBelow");
+      const can = state.slots.length < MAX_SLOTS;
+      el.innerHTML = can
+        ? `<button type="button" class="link-btn with-icon" onclick="addSlot()">${ICON_ADD_CRAFTSMAN}<span>新增手艺人预约</span></button>`
+        : "";
+    }
+
+    function pickStaff(slotId, staffId) {
+      if (!requireBookDateForStaff()) return;
+      const slot = state.slots.find(s => s.id === slotId);
+      if (!slot) return;
+      slot.staffId = staffId;
+      renderSlots();
+    }
+    function toggleAssign(slotId) {
+      const slot = state.slots.find(s => s.id === slotId);
+      if (!slot) return;
+      /* OFF=散客(0) / ON=点客(1)，对齐 frAppointmentAdapter，不反转 */
+      slot.assign = slot.assign === 1 ? 0 : 1;
+      renderSlots();
+    }
+    function toggleTopProject(slotId, projectId) {
+      const slot = state.slots.find(s => s.id === slotId);
+      if (!slot) return;
+      const i = slot.projectIds.indexOf(projectId);
+      if (i >= 0) slot.projectIds.splice(i, 1);
+      else slot.projectIds.push(projectId);
+      recomputeEnd(slot);
+      state.hasProjects = state.slots.some(s => s.projectIds.length > 0);
+      renderSlots();
+      syncDemoNav();
+    }
+    function removeProject(slotId, projectId) {
+      const slot = state.slots.find(s => s.id === slotId);
+      if (!slot) return;
+      slot.projectIds = slot.projectIds.filter(id => id !== projectId);
+      recomputeEnd(slot);
+      state.hasProjects = state.slots.some(s => s.projectIds.length > 0);
+      renderSlots();
+      syncDemoNav();
+    }
+    function addSlot() {
+      if (state.slots.length >= MAX_SLOTS) {
+        toast("最多添加 5 组");
+        return;
+      }
+      const seed = { staffId: STAFF_ASSIGN.id, assign: 0 };
+      state.slots.push(newSlot(seed));
+      state.hasProjects = state.slots.some(s => s.projectIds.length > 0);
+      renderSlots();
+    }
+    function removeSlot(slotId) {
+      if (state.slots.length <= 1) return;
+      state.slots = state.slots.filter(s => s.id !== slotId);
+      renderSlots();
+    }
+
+    function showOptPane(kind, title) {
+      document.getElementById("optSheetTitle").textContent = title;
+      ["optListPane", "optCalPane", "optTimePane", "optProjPane"].forEach(id => {
+        document.getElementById(id).classList.remove("show");
+      });
+      const map = { list: "optListPane", cal: "optCalPane", time: "optTimePane", proj: "optProjPane" };
+      document.getElementById(map[kind]).classList.add("show");
+      document.getElementById("optSheet").classList.add("open");
+    }
+
+    function renderStaffSheetList() {
+      const list = document.getElementById("optList");
+      list.innerHTML = STAFF_ALL.map(s => {
+        const on = s.id === state.sheetDraft ? " on" : "";
+        return `<div class="sheet-row${on}" onclick="draftStaff('${s.id}')">
+          <span>${escHtml(s.name)}</span>
+          <span class="check">${CHECK_SVG}</span>
+        </div>`;
+      }).join("");
+    }
+    function openStaffMore(slotId) {
+      if (!requireBookDateForStaff()) return;
+      const slot = state.slots.find(s => s.id === slotId);
+      if (!slot) return;
+      state.sheetMode = "staff";
+      state.sheetSlotId = slotId;
+      state.sheetDraft = isAssignStaff(slot.staffId) ? STAFF_ASSIGN.id : slot.staffId;
+      showOptPane("list", "选择手艺人");
+      renderStaffSheetList();
+    }
+    function draftStaff(id) {
+      state.sheetDraft = id;
+      renderStaffSheetList();
+    }
+    function confirmOptPick() {
+      if (state.sheetMode === "staff") {
+        const slot = state.slots.find(s => s.id === state.sheetSlotId);
+        if (slot && state.sheetDraft) slot.staffId = state.sheetDraft;
+        closeOptSheet();
+        renderSlots();
+        return;
+      }
+      closeOptSheet();
+    }
+
+    function openTimeSheet(target, slotId) {
+      state.sheetMode = "time";
+      state.timeTarget = target;
+      state.sheetSlotId = slotId || null;
+      let seed = nextHourStr();
+      if (target === "slotStart" || target === "slotEnd") {
+        const slot = state.slots.find(s => s.id === slotId);
+        if (slot) seed = target === "slotStart" ? slot.start : slot.end;
+      } else if (target === "occupyStart") seed = state.occupy.startTime;
+      else if (target === "occupyEnd") seed = state.occupy.endTime;
+      state.timeDraft = seed;
+      const titles = {
+        slotStart: "选择开始时间",
+        slotEnd: "选择结束时间",
+        occupyStart: "选择开始时间",
+        occupyEnd: "选择结束时间"
+      };
+      showOptPane("time", titles[target] || "选择时间");
+      renderTimeGrid();
+    }
+    function renderTimeGrid() {
+      const grid = document.getElementById("timeGrid");
+      grid.innerHTML = HOUR_OPTIONS.map(t => {
+        const on = t === state.timeDraft ? " on" : "";
+        return `<button type="button" class="time-pick${on}" onclick="draftTime('${t}')">${t}</button>`;
+      }).join("");
+    }
+    function draftTime(t) {
+      state.timeDraft = t;
+      renderTimeGrid();
+    }
+    function confirmTimePick() {
+      const t = state.timeDraft;
+      if (!t) {
+        toast("请选择时间");
+        return;
+      }
+      if (state.timeTarget === "slotStart") {
+        const slot = state.slots.find(s => s.id === state.sheetSlotId);
+        if (slot) {
+          slot.start = t;
+          recomputeEnd(slot);
+        }
+        closeOptSheet();
+        renderSlots();
+        return;
+      }
+      if (state.timeTarget === "slotEnd") {
+        const slot = state.slots.find(s => s.id === state.sheetSlotId);
+        if (slot) slot.end = t;
+        closeOptSheet();
+        renderSlots();
+        return;
+      }
+      if (state.timeTarget === "occupyStart") {
+        state.occupy.startTime = t;
+        syncOccupyUi();
+      } else if (state.timeTarget === "occupyEnd") {
+        state.occupy.endTime = t;
+        syncOccupyUi();
+      }
+      closeOptSheet();
+    }
+
+    function openProjSheet(slotId) {
+      const slot = state.slots.find(s => s.id === slotId);
+      if (!slot) return;
+      state.sheetMode = "proj";
+      state.sheetSlotId = slotId;
+      state.projCatId = "c0";
+      state.projDraftIds = slot.projectIds.slice();
+      showOptPane("proj", "选择项目");
+      renderProjSheet();
+      bindHScrollDrag(document.getElementById("catStrip"));
+    }
+    function renderProjSheet() {
+      const catStrip = document.getElementById("catStrip");
+      catStrip.innerHTML = CATEGORIES.map(c => {
+        const on = c.id === state.projCatId ? " on" : "";
+        return `<button type="button" class="cat-chip${on}" onclick="pickProjCat('${c.id}')">${escHtml(c.name)}</button>`;
+      }).join("");
+
+      const draftBar = document.getElementById("projDraftBar");
+      if (!state.projDraftIds.length) {
+        draftBar.innerHTML = `<span class="empty">未选择项目</span>`;
+      } else {
+        draftBar.innerHTML = state.projDraftIds.map(id => {
+          const p = projectById(id);
+          if (!p) return "";
+          return `<span class="proj-cap">
+            <span>${escHtml(p.name)}</span>
+            <span class="dur">${p.duration}分钟</span>
+            <button type="button" class="x" onclick="removeProjDraft('${p.id}')" aria-label="移除">${CLOSE_SVG}</button>
+          </span>`;
+        }).join("");
+      }
+
+      const list = PROJECTS.filter(p => state.projCatId === "c0" || p.cat === state.projCatId);
+      document.getElementById("projSheetList").innerHTML = list.map(p => {
+        const added = state.projDraftIds.includes(p.id);
+        return `<div class="proj-sheet-row">
+          <div class="meta">
+            <span class="name">${escHtml(p.name)}</span>
+            <span class="dur">${p.duration}分钟</span>
+          </div>
+          <button type="button" class="proj-add-btn" ${added ? "disabled" : ""} onclick="addProjDraft('${p.id}')" aria-label="添加">
+            ${PLUS_SVG}
+          </button>
+        </div>`;
+      }).join("");
+    }
+    function pickProjCat(id) {
+      state.projCatId = id;
+      renderProjSheet();
+    }
+    function addProjDraft(id) {
+      if (state.projDraftIds.includes(id)) return;
+      state.projDraftIds.push(id);
+      renderProjSheet();
+    }
+    function removeProjDraft(id) {
+      state.projDraftIds = state.projDraftIds.filter(x => x !== id);
+      renderProjSheet();
+    }
+    function confirmProjPick() {
+      const slot = state.slots.find(s => s.id === state.sheetSlotId);
+      if (slot) {
+        slot.projectIds = state.projDraftIds.slice();
+        recomputeEnd(slot);
+      }
+      state.hasProjects = state.slots.some(s => s.projectIds.length > 0);
+      closeOptSheet();
+      renderSlots();
+      syncDemoNav();
+    }
+
+    function closeOptSheet() {
+      document.getElementById("optSheet").classList.remove("open");
+      ["optListPane", "optCalPane", "optTimePane", "optProjPane"].forEach(id => {
+        document.getElementById(id).classList.remove("show");
+      });
+      state.sheetMode = null;
+      state.sheetSlotId = null;
+      state.sheetDraft = null;
+      state.calTarget = null;
+      state.timeTarget = null;
+      state.timeDraft = null;
+      state.projDraftIds = [];
+    }
+
+    function syncOccupyUi() {
+      const startBtn = document.getElementById("occupyStartDateBtn");
+      const endBtn = document.getElementById("occupyEndDateBtn");
+      if (state.occupy.startDate) {
+        startBtn.textContent = state.occupy.startDate;
+        startBtn.classList.remove("muted");
+      } else {
+        startBtn.textContent = "选择开始日期";
+        startBtn.classList.add("muted");
+      }
+      if (state.occupy.endDate) {
+        endBtn.textContent = state.occupy.endDate;
+        endBtn.classList.remove("muted");
+      } else {
+        endBtn.textContent = "选择结束日期";
+        endBtn.classList.add("muted");
+      }
+      document.getElementById("occupyStartTimeBtn").textContent = state.occupy.startTime;
+      document.getElementById("occupyEndTimeBtn").textContent = state.occupy.endTime;
+      document.getElementById("occupyNoteInput").value = state.occupy.note;
+      document.getElementById("occupyNoteCount").textContent = `${state.occupy.note.length}/100`;
+      renderOccupyStaff();
+    }
+    function renderOccupyStaff() {
+      const strip = document.getElementById("occupyStaffStrip");
+      strip.innerHTML = STAFF.map(s => {
+        const on = state.occupy.staffIds.includes(s.id) ? " active" : "";
+        return `<button type="button" class="sel-card pick-card${on}" onclick="toggleOccupyStaff('${s.id}')">${escHtml(s.name)}</button>`;
+      }).join("");
+      bindHScrollDrag(strip);
+      const firstOn = strip.querySelector(".sel-card.active");
+      if (firstOn) {
+        requestAnimationFrame(() => {
+          firstOn.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+        });
+      }
+    }
+    function toggleOccupyStaff(id) {
+      const i = state.occupy.staffIds.indexOf(id);
+      if (i >= 0) state.occupy.staffIds.splice(i, 1);
+      else state.occupy.staffIds.push(id);
+      renderOccupyStaff();
+    }
+
+    function save() {
+      if (state.mode === "occupy") {
+        saveOccupy();
+        return;
+      }
+      if (!state.dateKey) {
+        toast("请选择到店日期");
+        return;
+      }
+      const name = document.getElementById("guestName").value.trim();
+      state.guestName = name;
+      state.guestPhone = document.getElementById("guestPhone").value.trim();
+      if (!name) {
+        toast("请填写预约人");
+        return;
+      }
+      if (state.guestPhone && state.guestPhone.length < 11) {
+        toast("请输入正确的手机号");
+        return;
+      }
+      if (state.conflictDemo) {
+        toast("时段可能冲突，已确认仍要预约");
+        state.conflictDemo = false;
+        return;
+      }
+      toast("预约已确定");
+    }
+    function saveOccupy() {
+      if (!state.occupy.startDate) {
+        toast("开始时间不能为空");
+        return;
+      }
+      if (!state.occupy.endDate) {
+        toast("结束时间不能为空");
+        return;
+      }
+      if (!state.occupy.staffIds.length) {
+        toast("手艺人不能为空");
+        return;
+      }
+      toast("临时占用已确定");
+    }
+
+    const guestNameEl = document.getElementById("guestName");
+    guestNameEl.addEventListener("focus", e => {
+      requestAnimationFrame(() => e.target.select());
+    });
+    guestNameEl.addEventListener("click", e => {
+      e.target.select();
+    });
+    guestNameEl.addEventListener("input", e => {
+      state.guestName = e.target.value;
+      if (state.hasPrefill && e.target.value !== PREFILL.name) {
+        state.hasPrefill = false;
+        syncDemoNav();
+      }
+    });
+    document.getElementById("guestPhone").addEventListener("input", e => {
+      state.guestPhone = e.target.value.replace(/\D/g, "").slice(0, 11);
+      e.target.value = state.guestPhone;
+    });
+
+    function boot() {
+      const selBtn = document.getElementById("btnSelectCustomer");
+      if (selBtn) selBtn.innerHTML = ICON_SELECT_CUSTOMER + "<span>选择顾客</span>";
+      renderDates();
+      syncGuestFields();
+      document.getElementById("headcount").value = String(state.headcount);
+      document.getElementById("noteInput").value = state.note;
+      onNoteInput();
+      renderSlots();
+      syncOccupyUi();
+      applyMore();
+      applyMode();
+      syncDemoNav();
+    }
+    boot();
+  
+    function fitSheetHeight() {
+      const stage = document.querySelector(".stage");
+      const device = document.querySelector(".device");
+      if (!stage || !device) return;
+      const maxH = Math.round(device.clientHeight * 0.8);
+      const scrolls = [...stage.querySelectorAll(".scroll")].filter(el => !el.classList.contains("hidden"));
+      const prevH = stage.getBoundingClientRect().height || maxH;
+      stage.style.transition = "none";
+      stage.style.height = "auto";
+      scrolls.forEach(el => {
+        el.style.flex = "0 0 auto";
+        el.style.overflow = "visible";
+        el.style.maxHeight = "none";
+      });
+      const natural = Math.ceil(stage.getBoundingClientRect().height);
+      scrolls.forEach(el => {
+        el.style.flex = "";
+        el.style.overflow = "";
+        el.style.maxHeight = "";
+      });
+      const target = Math.min(Math.max(natural, 1), maxH);
+      stage.style.height = prevH + "px";
+      void stage.offsetHeight;
+      stage.style.transition = "height .22s ease";
+      stage.style.height = target + "px";
+    }
+    window.addEventListener("resize", () => fitSheetHeight());
+    requestAnimationFrame(() => requestAnimationFrame(() => fitSheetHeight()));
+  </script>
+</body>
+</html>

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>同模板多卡持有 — 需求基线与改造方案</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --surface: #ffffff;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #e7e5e4;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --l1: #b91c1c;
+      --l1-soft: #fee2e2;
+      --l2: #c2410c;
+      --l2-soft: #ffedd5;
+      --l3: #57534e;
+      --l3-soft: #f5f5f4;
+      --p0: #0f766e;
+      --p1: #0369a1;
+      --p2: #7c3aed;
+      --nav-w: 240px;
+      --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --mono: "Cascadia Code", "Consolas", "SF Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: var(--nav-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .nav {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      background: #1c1917;
+      color: #e7e5e4;
+      padding: 20px 16px 32px;
+      border-right: 1px solid #292524;
+    }
+    .nav-brand {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #fafaf9;
+      margin-bottom: 6px;
+    }
+    .nav-sub {
+      font-size: 12px;
+      color: #a8a29e;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+    .nav a {
+      display: block;
+      color: #d6d3d1;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      margin-bottom: 2px;
+    }
+    .nav a:hover { background: #292524; color: #fff; }
+    .nav a.sub { padding-left: 18px; font-size: 12px; color: #a8a29e; }
+    .main { max-width: 960px; padding: 28px 36px 64px; }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: 26px;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .chip.muted {
+      background: #f5f5f4;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .hero-lead { margin: 0; color: var(--muted); font-size: 14px; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 22px 26px 26px;
+      margin-bottom: 18px;
+    }
+    section h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 700;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    section h3 {
+      margin: 20px 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    p { margin: 0 0 10px; }
+    ul { margin: 0; padding-left: 1.2em; }
+    li { margin-bottom: 6px; }
+    strong { font-weight: 700; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: #f5f5f4;
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #44403c;
+    }
+    .note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #fafaf9;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .table-wrap { overflow-x: auto; margin: 8px 0 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #fafaf9;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    tr:nth-child(even) td { background: #fcfcfb; }
+    td:first-child { font-weight: 600; }
+    .rules td:first-child { width: 28%; color: var(--muted); white-space: nowrap; }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .tag-l1 { background: var(--l1-soft); color: var(--l1); }
+    .tag-l2 { background: var(--l2-soft); color: var(--l2); }
+    .tag-l3 { background: var(--l3-soft); color: var(--l3); }
+    .tag-p0 { background: var(--accent-soft); color: var(--p0); }
+    .tag-p1 { background: #e0f2fe; color: var(--p1); }
+    .tag-p2 { background: #ede9fe; color: var(--p2); }
+    .steps {
+      counter-reset: step;
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 0;
+    }
+    .steps li {
+      counter-increment: step;
+      position: relative;
+      padding: 10px 12px 10px 48px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #fafaf9;
+    }
+    .steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 12px;
+      top: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .id {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fafaf9;
+      margin: 0;
+    }
+    .check-list li::before {
+      content: "";
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      border: 2px solid #a8a29e;
+      border-radius: 3px;
+      background: #fff;
+    }
+    .out-list li { color: var(--muted); }
+    footer {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #a8a29e;
+      text-align: center;
+      padding: 8px;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .nav { position: relative; height: auto; }
+      .main { padding: 16px 14px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="nav" aria-label="目录">
+      <div class="nav-brand">同模板多卡持有</div>
+      <div class="nav-sub">需求基线 · 改造方案<br />含 11-18 风险消歧</div>
+      <a href="#sec-goal">1. 目标</a>
+      <a href="#sec-rules">2. 已锁定规则</a>
+      <a href="#sec-upgrade" class="sub">升级卡 U1</a>
+      <a href="#sec-risk" class="sub">上线风险消歧</a>
+      <a href="#sec-status">3. 现状核实摘要</a>
+      <a href="#sec-impact">4. 跨模块影响分层</a>
+      <a href="#sec-l1" class="sub">L1 必须改</a>
+      <a href="#sec-l2" class="sub">L2 建议改 / 强回归</a>
+      <a href="#sec-l3" class="sub">L3 低影响</a>
+      <a href="#sec-out" class="sub">明确不做</a>
+      <a href="#sec-tech">5. 推荐技术方案</a>
+      <a href="#sec-schedule" class="sub">排期切片</a>
+      <a href="#sec-tasks">6. 任务拆分表</a>
+      <a href="#sec-be" class="sub">6.1 后端</a>
+      <a href="#sec-an" class="sub">6.2 Android</a>
+      <a href="#sec-ios" class="sub">6.3 iOS</a>
+      <a href="#sec-h5" class="sub">6.4 H5 / 小程序</a>
+      <a href="#sec-qa" class="sub">6.5 测试</a>
+      <a href="#sec-op" class="sub">6.6 数据 / 运营</a>
+      <a href="#sec-accept">7. 验收清单</a>
+      <a href="#sec-rev">8. 修订记录</a>
+    </aside>
+
+    <div class="main">
+      <header class="hero">
+        <h1>同模板多卡持有 — 需求基线与改造方案</h1>
+        <div class="meta">
+          <span class="chip">状态：已锁定</span>
+          <span class="chip muted">基线：jenkins_release · 5.0.23</span>
+          <span class="chip muted">修订：2026-11-18</span>
+          <span class="chip muted">不含业务代码实现</span>
+        </div>
+        <p class="hero-lead">供研发 / 测试 / 产品对齐。源文档：<code>multi-card-per-template.md</code>。</p>
+      </header>
+
+      <section id="sec-goal">
+        <h2>1. 目标</h2>
+        <p>允许<strong>同一会员</strong>对<strong>同一卡模板</strong>同时持有多张卡，<strong>不限制张数</strong>；经营操作绑定<strong>卡实例</strong>（<code>membershipCardId</code>）；开单等在可用卡中默认使用<strong>开卡时间最新</strong>且对本单有权益的卡。产品口径见 <code>单会员建同类型多张卡-PRD.md</code>。</p>
+      </section>
+
+      <section id="sec-rules">
+        <h2>2. 已锁定规则</h2>
+        <div class="table-wrap">
+          <table class="rules">
+            <thead><tr><th>项</th><th>结论</th></tr></thead>
+            <tbody>
+              <tr><td>同模板多持</td><td>允许</td></tr>
+              <tr><td>同模板张数</td><td><strong>不限制</strong>；（建议）防连点，降低误操作连开，<strong>非业务上限</strong></td></tr>
+              <tr><td>默认消费 / 权益卡</td><td>在<strong>对本单项目有可用权益</strong>且<strong>可正常使用</strong>的卡中，取<strong>开卡时间最新</strong>；无则不默认权益（散客价）。并列：开卡时间 → <code>membershipCardId</code>（或创建时间）降序</td></tr>
+              <tr><td>「持卡列表」口径</td><td><strong>包含</strong>：正常可用、有余额但过期、冻结、挂失；用尽未退若仍有效也<strong>仍展示</strong>；<strong>已退卡 / 已删除不展示为有效持卡</strong></td></tr>
+              <tr><td>「可消费 / 默认可选」</td><td><strong>仅可正常使用的卡</strong>（排除冻结、挂失；过期能否消费跟现网一致）</td></tr>
+              <tr><td>充值 / 续次 / 退卡 / 延期 / 删除</td><td>一律绑 <code>membershipCardId</code></td></tr>
+              <tr><td>升级卡</td><td><strong>方案 A + U1</strong>：允许升到已持有目标模板；<strong>源卡结束并迁到目标模板</strong>；目标模板可多张，<strong>张数不设上限</strong></td></tr>
+              <tr><td>补录老卡「开卡时间」</td><td>以用户<strong>填写的开卡日</strong>为准；无则系统录入时间</td></tr>
+              <tr><td>覆盖端</td><td><strong>Android / iOS / 服务端必做</strong>；H5 / 小程序同发对齐</td></tr>
+              <tr><td>H5 / 小程序</td><td><strong>纳入</strong>；与 App / 后端<strong>同版本上线</strong>，不同步不上线</td></tr>
+              <tr><td>AI 无卡实例</td><td>跳转前弹出持卡列表<strong>手选</strong>，禁止无实例盲跳</td></tr>
+              <tr><td>「新持卡会员」</td><td>再开已持有模板第 2+ 张<strong>不计</strong>；（建议）看板另有<strong>开卡张数</strong>副指标</td></tr>
+              <tr><td>持卡展示</td><td>强制可辨：<strong>卡号 + 开卡日 + 余额 / 余次</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="sec-upgrade">升级卡说明 — U1</h3>
+        <div class="note">
+          对已有卡实例选目标模板升级（<code>upgradeMembershipCard</code>）。升级后：<strong>源卡结束并迁到目标模板</strong>，不是源卡保留再多开一张。
+          若目标模板上原已有卡，完成后目标模板实例可能 ≥2，<strong>张数不设上限</strong>。
+        </div>
+
+        <h3 id="sec-risk">上线风险消歧（2026-11-18 已拍板）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>决策</th><th>结论</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>两种口径</td><td>持卡列表可含冻结等；默认 / 消费仅可用卡</td></tr>
+              <tr><td>2</td><td>升级源卡</td><td><strong>U1</strong></td></tr>
+              <tr><td>3</td><td>默认卡</td><td>在「对本单有权益的可用卡」里取最新</td></tr>
+              <tr><td>4</td><td>退卡 / 删除</td><td>不再计为有效持卡</td></tr>
+              <tr><td>5</td><td>用尽未退</td><td>仍可出现在持卡列表（仍为有效状态时）</td></tr>
+              <tr><td>6</td><td>最新并列</td><td>开卡时间 → id / 创建时间兜底</td></tr>
+              <tr><td>7</td><td>补录开卡时间</td><td><strong>填写的开卡日</strong></td></tr>
+              <tr><td>8</td><td>发版</td><td>三端不同步<strong>不上线</strong></td></tr>
+              <tr><td>9</td><td>AI 无实例</td><td><strong>手选列表</strong></td></tr>
+              <tr><td>10</td><td>看板</td><td>（建议）「开卡张数」副指标</td></tr>
+              <tr><td>11</td><td>张数</td><td><strong>不限制</strong>；（建议）防连点</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sec-status">
+        <h2>3. 现状核实摘要（客户端侧）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>层级</th><th>情况</th></tr></thead>
+            <tbody>
+              <tr><td>后端</td><td>主闸门：<code>purchaseNewCard</code> / <code>purchaseOldCard</code>；<code>canOpenCardFlag</code>（1 可开 / 2 不可开）</td></tr>
+              <tr><td>App 硬门禁</td><td><code>CustomerHandleCardSelectFragment</code>：「(已办理)」禁用</td></tr>
+              <tr><td>主办卡入口</td><td><code>AppendCardActivity</code> 不做模板级禁用，靠后端报错</td></tr>
+              <tr><td>运维动作</td><td>充续退延删升多数已传 <code>membershipCardId</code></td></tr>
+              <tr><td>开单默认</td><td><code>defaultRights/V156</code></td></tr>
+              <tr><td>选权益 UX</td><td>偏 <code>rightsName</code>，同模板多卡易混淆</td></tr>
+              <tr><td>报表</td><td>持卡人数与卡张数口径混用风险</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px;color:var(--muted);font-size:13px;">详细路径见 <a href="../product-map.md"><code>docs/product-map.md</code></a>。</p>
+      </section>
+
+      <section id="sec-impact">
+        <h2>4. 跨模块影响分层</h2>
+        <h3 id="sec-l1"><span class="tag tag-l1">L1</span>必须改（闭环核心）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>模块</th><th>要点</th></tr></thead>
+            <tbody>
+              <tr><td>后端会员卡域</td><td>唯一约束、flag、默认卡、不限张数、升级 U1、列表按实例</td></tr>
+              <tr><td>办卡</td><td>去「已办理」；可再办同模板</td></tr>
+              <tr><td>开单 / 快消 / 支付选卡</td><td>有权益可用卡中取最新；实例可辨</td></tr>
+              <tr><td>顾客持卡详情</td><td>卡号+开卡日+余额；操作绑实例</td></tr>
+              <tr><td>升级卡</td><td>方案 A + U1；目标不设张数上限</td></tr>
+              <tr><td>挂单</td><td>保留原实例，勿被新默认覆盖</td></tr>
+              <tr><td>Android / iOS</td><td>同规则必做</td></tr>
+              <tr><td>H5 / 小程序</td><td>同规则；与 App / 后端同发版</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 id="sec-l2"><span class="tag tag-l2">L2</span>建议改 / 强回归</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>模块</th><th>要点</th></tr></thead>
+            <tbody>
+              <tr><td>首页 / 经营分析</td><td>新持卡再办不计；（建议）开卡张数副指标</td></tr>
+              <tr><td>卡模板详情 / 卡分析</td><td>人数 vs 张数文案拆开</td></tr>
+              <tr><td>客户列表 holdCardNum</td><td>张数变大属预期</td></tr>
+              <tr><td>客群指定卡项</td><td>模板语义：有任一有效持卡即命中</td></tr>
+              <tr><td>防连点</td><td>（建议）短时重复提交办卡拦截</td></tr>
+              <tr><td>返利等选卡项</td><td>同客群</td></tr>
+              <tr><td>员工售卡业绩</td><td>多开多单属预期；强回归</td></tr>
+              <tr><td>流水水单</td><td>绑实例；展示可辨</td></tr>
+              <tr><td>AI</td><td>无实例手选列表</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 id="sec-l3"><span class="tag tag-l3">L3</span>低影响（知会）</h3>
+        <p>底栏小店 / 获客 H5、优惠券 / 玫瑰、PK、打印、价目表 / 开店配模板、仓储 / 营销短信 Uni、推送 / 地图等。</p>
+        <h3 id="sec-out">明确不做</h3>
+        <ul class="out-list">
+          <li>不上「卡副本」新实体</li>
+          <li>客群不强制改按实例筛选</li>
+          <li>不改员工提成公式（只回归）</li>
+          <li>不改联盟 / 小店业务（内嵌办卡页另列）</li>
+        </ul>
+      </section>
+
+      <section id="sec-tech">
+        <h2>5. 推荐技术方案</h2>
+        <p><strong>后端主导 + App / H5 消歧（方案 A）</strong></p>
+        <ol class="steps">
+          <li>放开同模板唯一；<strong>不设张数上限</strong>；（建议）防连点。</li>
+          <li><code>defaultRights</code>：对本单有权益且可正常使用的卡中取开卡时间最新；并列 id / 创建时间兜底。</li>
+          <li>列表按实例完整返回；可消费列表排除冻结 / 挂失。</li>
+          <li>App（Android / iOS）去「已办理」；强制卡号+开卡日+余额 / 余次；匹配 <code>membershipCardId</code>。</li>
+          <li>升级 <strong>U1</strong>；目标模板可多张，<strong>不设上限</strong>。</li>
+          <li>H5 对齐且<strong>同发版</strong>；AI 无实例手选。</li>
+          <li>报表：新持卡不计再办；（建议）看板<strong>开卡张数</strong>。</li>
+        </ol>
+        <h3 id="sec-schedule">建议排期切片</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>优先级</th><th>内容</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tag tag-p0">P0</span></td><td>后端放开唯一约束 + 不限张数 + defaultRights</td></tr>
+              <tr><td><span class="tag tag-p0">P0</span></td><td>App（Android / iOS）去已办理 + 开单权益按实例可辨</td></tr>
+              <tr><td><span class="tag tag-p1">P1</span></td><td>持卡列表 / 升级 U1 / 挂单 / 支付默认</td></tr>
+              <tr><td><span class="tag tag-p1">P1</span></td><td>报表与首页「新持卡」；（建议）开卡张数</td></tr>
+              <tr><td><span class="tag tag-p1">P1</span></td><td>H5 / 小程序对齐同发版</td></tr>
+              <tr><td><span class="tag tag-p2">P2</span></td><td>AI 手选、「已有 N 张」提示、（建议）防连点</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sec-tasks">
+        <h2>6. 任务拆分表</h2>
+        <h3 id="sec-be">6.1 后端</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>任务</th><th>验收要点</th></tr></thead>
+            <tbody>
+              <tr><td class="id">BE-01</td><td>调整同会员+同模板唯一约束</td><td>可多持；不设张数上限</td></tr>
+              <tr><td class="id">BE-02</td><td>purchase 允许再办；不设上限</td><td>第 2、第 N 张均可成功</td></tr>
+              <tr><td class="id">BE-03</td><td>canOpenCardFlag 多持可开</td><td>不因已有卡不可开</td></tr>
+              <tr><td class="id">BE-04</td><td>upgrade：A + <strong>U1</strong>；目标不设上限</td><td>源卡结束迁目标；目标已有仍可升</td></tr>
+              <tr><td class="id">BE-05</td><td>defaultRights：有权益可用卡中最新</td><td>不默认冻结 / 挂失；无权益不默认</td></tr>
+              <tr><td class="id">BE-06</td><td>持卡 / 权益 / 支付列表按实例</td><td>同模板多张均可见</td></tr>
+              <tr><td class="id">BE-07</td><td>挂单保留原 membershipCardId</td><td>取回不被新默认覆盖</td></tr>
+              <tr><td class="id">BE-08</td><td>新持卡不计再办；（建议）开卡张数</td><td>口径一致</td></tr>
+              <tr><td class="id">BE-09</td><td>客群 holdCardIds 任一命中</td><td>1 张或 N 张均命中</td></tr>
+              <tr><td class="id">BE-10</td><td>（建议）办卡幂等 / 防连点</td><td>非业务上限</td></tr>
+              <tr><td class="id">BE-11</td><td>接口文档与错误码</td><td>可产品化提示</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 id="sec-an">6.2 Android</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>任务</th><th>路径 / 说明</th></tr></thead>
+            <tbody>
+              <tr><td class="id">AN-01</td><td>去「(已办理)」禁用</td><td>CustomerHandleCardSelectFragment 等</td></tr>
+              <tr><td class="id">AN-02</td><td>权益按 membershipCardId；卡号+余额</td><td>MemberShipCardRightsList*</td></tr>
+              <tr><td class="id">AN-03</td><td>开单 / 快消持卡可辨</td><td>UserCardAdapter 等</td></tr>
+              <tr><td class="id">AN-04</td><td>顾客详情持卡可辨</td><td>CardInformationAdapter 等</td></tr>
+              <tr><td class="id">AN-05</td><td>（建议）已有 N 张提示</td><td>办卡 / 升级页</td></tr>
+              <tr><td class="id">AN-06</td><td>回归充续退延删挂单快消</td><td>绑 MEMBERSHIPCARDID</td></tr>
+              <tr><td class="id">AN-07</td><td>AI 无实例<strong>手选列表</strong></td><td>HomeOpenCardEntry 等</td></tr>
+              <tr><td class="id">AN-08</td><td>（可选）holdCardNum 文案</td><td>张数语义</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 id="sec-ios">6.3 iOS</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>任务</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td class="id">IOS-01</td><td>去「已办理」类禁用；允许同模板再办</td><td>与 Android / 后端同规则，<strong>必做</strong></td></tr>
+              <tr><td class="id">IOS-02</td><td>持卡 / 权益 / 开单选卡按实例可辨</td><td>卡号+开卡日+余额 / 余次</td></tr>
+              <tr><td class="id">IOS-03</td><td>充续退延删升 / 挂单绑实例；升级 U1</td><td>与方案 A 一致</td></tr>
+              <tr><td class="id">IOS-04</td><td>（建议）防连点 / 「已有 N 张」提示</td><td>非业务上限</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 id="sec-h5">6.4 H5 / 小程序</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>任务</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td class="id">H5-01</td><td>排查办卡 / 持卡 / 默认卡页面</td><td>jlmanager、embed、美遇等</td></tr>
+              <tr><td class="id">H5-02</td><td>对齐：可多开、不限张数；<strong>同发版</strong></td><td>与后端 / App 一致</td></tr>
+              <tr><td class="id">H5-03</td><td>升级 / 充值绑实例；目标不设上限</td><td>U1 + 方案 A</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 id="sec-qa">6.5 测试</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>用例要点</th></tr></thead>
+            <tbody>
+              <tr><td class="id">QA-01</td><td>再开同模板第 2 张成功；详情见 2 张</td></tr>
+              <tr><td class="id">QA-02</td><td>默认 = 有权益可用卡中最新；不落冻结 / 挂失</td></tr>
+              <tr><td class="id">QA-03</td><td>手选可区分同名卡（卡号+开卡日+余额）</td></tr>
+              <tr><td class="id">QA-04</td><td>充 / 退 / 挂单只动指定实例</td></tr>
+              <tr><td class="id">QA-05</td><td>持卡列表含冻结等；退卡删除后不展示；用尽未退仍可在列表；可继续再办（不设上限）</td></tr>
+              <tr><td class="id">QA-06</td><td>升级 U1：源卡结束；目标已有仍可升；目标可多张不设上限</td></tr>
+              <tr><td class="id">QA-07</td><td>新持卡人数不增；（建议）开卡张数副指标增加</td></tr>
+              <tr><td class="id">QA-08</td><td>客群持有某卡项：1 或 N 张均命中</td></tr>
+              <tr><td class="id">QA-09</td><td>连开 2 张售卡业绩 / 单据符合现规则</td></tr>
+              <tr><td class="id">QA-10</td><td>H5 与 App 同发版行为一致</td></tr>
+              <tr><td class="id">QA-11</td><td>退卡 / 删除后仍可再开同模板（无上限）</td></tr>
+              <tr><td class="id">QA-12</td><td>Android / iOS 行为一致</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 id="sec-op">6.6 数据 / 运营</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>任务</th></tr></thead>
+            <tbody>
+              <tr><td class="id">OP-01</td><td>看板文案；（建议）上线<strong>开卡张数</strong>副指标</td></tr>
+              <tr><td class="id">OP-02</td><td>客服话术：报卡号 / 开卡时间</td></tr>
+              <tr><td class="id">OP-03</td><td>历史同模板多卡脏数据策略</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sec-accept">
+        <h2>7. 验收清单（产品签字用）</h2>
+        <ul class="check-list">
+          <li>同模板可开多张，<strong>不限制张数</strong></li>
+          <li>默认卡 = 对本单有权益的可用卡中开卡时间最新；不落冻结 / 挂失</li>
+          <li>升级 U1 + 方案 A；目标模板不设张数上限</li>
+          <li>充续退延删绑实例；列表强制卡号 + 开卡日 + 余额 / 余次</li>
+          <li>挂单取回实例正确</li>
+          <li>新持卡再办同模板不计；（建议）看板有开卡张数</li>
+          <li>客群按模板有任一有效持卡即命中</li>
+          <li>Android / iOS / 服务端必做；H5 / 小程序与 App 同发版一致</li>
+          <li>AI 无实例时手选列表</li>
+          <li>（建议）防连点，非业务上限</li>
+        </ul>
+      </section>
+
+      <section id="sec-rev">
+        <h2>8. 修订记录</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>日期</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>2026-11-17</td><td>首版基线锁定；升级 A；新持卡不计；任务拆分</td></tr>
+              <tr><td>2026-11-18</td><td>风险消歧拍板：双口径、U1、默认有权益可用卡、退卡删除、用尽展示、三端同发、AI 手选、开卡张数</td></tr>
+              <tr><td>2026-11-18</td><td>按 PRD 同步：取消「最多 5 张」，改为<strong>不限制张数</strong>；开卡张数 / 防连点为建议；明确 iOS 必做</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>剑琅联盟 · 同模板多卡持有需求基线 · 与 Markdown 同步</footer>
+    </div>
+  </div>
+</body>
+</html>

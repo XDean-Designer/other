@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>同模板多卡 — 团队评审版</title>
+  <style>
+    :root {
+      --bg: #f3f1ec;
+      --surface: #fff;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #e7e5e4;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #ffedd5;
+      --rose: #9f1239;
+      --rose-soft: #ffe4e6;
+      --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --nav-w: 220px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: var(--nav-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    .nav {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      background: #1c1917;
+      padding: 20px 14px 28px;
+      color: #e7e5e4;
+    }
+    .nav-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fafaf9;
+      margin-bottom: 4px;
+    }
+    .nav-sub {
+      font-size: 11px;
+      color: #a8a29e;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+    .nav a {
+      display: block;
+      color: #d6d3d1;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 2px;
+    }
+    .nav a:hover { background: #292524; color: #fff; }
+    .nav a.dev {
+      color: #78716c;
+      font-size: 12px;
+      margin-top: 10px;
+      border-top: 1px solid #292524;
+      padding-top: 12px;
+    }
+    .main { max-width: 980px; padding: 24px 32px 56px; }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .hero .lead {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+    .chip.muted { background: #f5f5f4; color: var(--muted); font-weight: 500; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .summary .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .summary .card b {
+      display: block;
+      font-size: 12px;
+      color: var(--teal);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+    .summary .card p {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    section.block {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px 22px 22px;
+      margin-bottom: 16px;
+    }
+    section.block h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .section-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 11px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #fafaf9;
+      font-weight: 700;
+      white-space: nowrap;
+      font-size: 12.5px;
+    }
+    tr:nth-child(even) td { background: #fcfcfb; }
+    .scene {
+      font-weight: 700;
+      color: var(--ink);
+      min-width: 140px;
+    }
+    .page {
+      font-weight: 700;
+      color: var(--teal);
+      white-space: nowrap;
+    }
+    .now { color: var(--muted); }
+    .after { font-weight: 600; color: var(--ink); }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 4px;
+    }
+    .tag-must { background: var(--rose-soft); color: var(--rose); }
+    .tag-soft { background: var(--amber-soft); color: var(--amber); }
+    .tag-ok { background: var(--teal-soft); color: var(--teal); }
+
+    .check-grid {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .check-grid li {
+      margin: 0;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fafaf9;
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .check-grid li::before {
+      content: "";
+      width: 16px;
+      height: 16px;
+      margin-top: 3px;
+      border: 2px solid #a8a29e;
+      border-radius: 3px;
+      background: #fff;
+    }
+    .check-grid .where {
+      display: block;
+      font-size: 12px;
+      color: var(--teal);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    /* Developer appendix — visually de-emphasized */
+    .dev-wrap {
+      margin-top: 28px;
+      padding-top: 8px;
+    }
+    .dev-wrap > h2 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #78716c;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    details.dev {
+      background: #f5f5f4;
+      border: 1px dashed #d6d3d1;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      color: #57534e;
+    }
+    details.dev summary {
+      cursor: pointer;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #78716c;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    details.dev summary::-webkit-details-marker { display: none; }
+    details.dev summary::before {
+      content: "▸";
+      font-size: 11px;
+      color: #a8a29e;
+    }
+    details.dev[open] summary::before { content: "▾"; }
+    details.dev .inner {
+      padding: 0 14px 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    details.dev table {
+      font-size: 12px;
+      background: #fafaf9;
+    }
+    details.dev th {
+      background: #f5f5f4;
+      color: #78716c;
+      font-weight: 600;
+    }
+    details.dev td { color: #57534e; font-weight: 400; }
+    details.dev code {
+      font-family: Consolas, "Cascadia Code", monospace;
+      font-size: 11px;
+      background: #e7e5e4;
+      padding: 0 4px;
+      border-radius: 3px;
+      color: #44403c;
+    }
+    details.dev .hint {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: #a8a29e;
+    }
+
+    footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: #a8a29e;
+    }
+    .tech-link {
+      font-size: 12px;
+      color: #78716c;
+      margin-top: 8px;
+    }
+    .tech-link a { color: #57534e; }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .nav { position: relative; height: auto; }
+      .main { padding: 16px 14px 40px; }
+      .page { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="nav">
+      <div class="nav-title">团队评审版</div>
+      <div class="nav-sub">同模板可办多张卡<br />情景优先 · 少术语</div>
+      <a href="#one-pager">一页纸结论</a>
+      <a href="#scenes">按使用情景看变化</a>
+      <a href="#pages">会改到的功能页面</a>
+      <a href="#accept">评审验收怎么验</a>
+      <a href="#out">明确不做的事</a>
+      <a href="#dev" class="dev">研发附录（可跳过）</a>
+    </aside>
+
+    <div class="main">
+      <header class="hero">
+        <h1>同一张「卡种」允许顾客办多张<br />—— 团队集体评审说明</h1>
+        <p class="tech-link">完整技术文档：<a href="./multi-card-per-template.html">multi-card-per-template.html</a>（含开发任务明细）</p>
+      </header>
+
+      <div class="summary" id="one-pager">
+        <div class="card">
+          <b>现在</b>
+          <p>同一种会员卡，一个顾客通常只能办一张。</p>
+        </div>
+        <div class="card">
+          <b>改成</b>
+          <p>同一种卡可以同时办<strong>多张</strong>，<strong>不限制张数</strong>；（建议）防连点，避免误触连开。</p>
+        </div>
+        <div class="card">
+          <b>收银默认</b>
+          <p>自动选「能用、且对本单有优惠」的卡里，<strong>办卡日期最新</strong>的那张。</p>
+        </div>
+        <div class="card">
+          <b>操作原则</b>
+          <p>充值、退卡、升级都针对<strong>某一张具体卡</strong>，不能只报卡名。</p>
+        </div>
+      </div>
+
+      <section class="block" id="scenes">
+        <h2>按使用情景看变化</h2>
+        <p class="section-desc">评审时建议逐行过：左边是店员/店长会碰到的事，右边是改完后的预期。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>使用情景</th>
+                <th>主要功能页面</th>
+                <th>现在大概怎样</th>
+                <th>改完以后怎样</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="scene">老顾客已经办过「金卡」，还想再办一张同款金卡</td>
+                <td class="page">顾客详情 → 办卡 / 开卡</td>
+                <td class="now">常被拦住，或提示已办理</td>
+                <td class="after">可以再办，不限张数；列表里能看出有几张</td>
+              </tr>
+              <tr>
+                <td class="scene">开单收银时，系统自动选哪张卡抵扣 / 打折</td>
+                <td class="page">开单收银（第二步权益 / 支付）</td>
+                <td class="now">一人一卡时基本不会搞混</td>
+                <td class="after">在「能用且对本单有权益」的卡里，自动选<strong>办卡日期最新</strong>的；冻结/挂失卡不会被默认选中</td>
+              </tr>
+              <tr>
+                <td class="scene">店员要给其中一张卡充值或退卡</td>
+                <td class="page">顾客详情 → 持卡列表 → 充值 / 退卡等</td>
+                <td class="now">通常只有一张，点进去就行</td>
+                <td class="after">列表必须能分清：卡号、办卡日期、余额/余次；操作只动点中的那一张</td>
+              </tr>
+              <tr>
+                <td class="scene">把银卡升级成金卡，而顾客已经有一张金卡</td>
+                <td class="page">持卡详情 → 升级卡</td>
+                <td class="now">按现网升级逻辑处理单张卡</td>
+                <td class="after">允许升级：原来的银卡结束并变成金卡；若本来已有金卡，金卡会变成多张，<strong>不设上限</strong></td>
+              </tr>
+              <tr>
+                <td class="scene">已经办了多张同款，还想再办一张</td>
+                <td class="page">办卡 / 升级卡</td>
+                <td class="now">主要受「只能一张」限制</td>
+                <td class="after">仍可再办，<strong>不设业务上限</strong>；（建议）防连点，降低误触连开</td>
+              </tr>
+              <tr>
+                <td class="scene">卡被冻结了，开单会不会默认用它？还算不算这名顾客持有的卡？</td>
+                <td class="page">持卡列表、开单收银</td>
+                <td class="now">一人一卡时矛盾不明显</td>
+                <td class="after">仍可出现在持卡列表，但<strong>不会</strong>作为默认消费卡；开单只默认「能正常使用」的卡</td>
+              </tr>
+              <tr>
+                <td class="scene">挂单后再取单继续结账</td>
+                <td class="page">挂单 / 取单 → 开单</td>
+                <td class="now">按挂单当时选的卡走</td>
+                <td class="after">仍用挂单时那张卡，不会被「最新卡」规则偷偷换掉</td>
+              </tr>
+              <tr>
+                <td class="scene">看首页「新持卡会员」数字</td>
+                <td class="page">首页 / 经营分析</td>
+                <td class="now">容易和「办了几张卡」混在一起理解</td>
+                <td class="after">老客再办同款第 2 张：<strong>新持卡人数不增加</strong>；另增加「开卡张数」方便对照</td>
+              </tr>
+              <tr>
+                <td class="scene">按「持有某一种卡」筛顾客、做客群</td>
+                <td class="page">顾客筛选 / 客群设置</td>
+                <td class="now">有没有办过该卡种</td>
+                <td class="after">仍然是「有没有这种卡」：有 1 张或 2 张都能筛中，不必精确到第几张</td>
+              </tr>
+              <tr>
+                <td class="scene">小程序 / 店主端网页里办卡</td>
+                <td class="page">H5 / 小程序相关办卡入口</td>
+                <td class="now">可能与 App 规则不一致</td>
+                <td class="after">与 App、后台<strong>同一套规则、同一版本上线</strong>；不能一边能办一边不能办</td>
+              </tr>
+              <tr>
+                <td class="scene">用 AI 助手点「开卡 / 充值」</td>
+                <td class="page">AI 助手 → 跳转办卡或充值</td>
+                <td class="now">一人一卡时较少选错</td>
+                <td class="after">若系统不知道是哪一张，先弹出持卡列表让店员<strong>手动选卡</strong>，禁止乱跳</td>
+              </tr>
+              <tr>
+                <td class="scene">补录很久以前办的老卡</td>
+                <td class="page">补录老卡 / 办卡录入</td>
+                <td class="now">按录入流程走</td>
+                <td class="after">「哪张更新」按店员<strong>填写的开卡日期</strong>算；没填才用录入当天</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block" id="pages">
+        <h2>会改到的功能页面（给业务同事）</h2>
+        <p class="section-desc">评审时用来估计培训与测试范围，不要求记技术名。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>功能页面（怎么跟店员说）</th>
+                <th>改动程度</th>
+                <th>店员会感觉到什么</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="page">顾客详情 · 办卡 / 开卡</td>
+                <td><span class="tag tag-must">必改</span></td>
+                <td class="after">同款卡能再办；列表能看出有几张</td>
+              </tr>
+              <tr>
+                <td class="page">顾客详情 · 持卡列表</td>
+                <td><span class="tag tag-must">必改</span></td>
+                <td class="after">同名卡并排时能靠卡号、日期、余额分清</td>
+              </tr>
+              <tr>
+                <td class="page">开单收银 · 选权益 / 选支付卡</td>
+                <td><span class="tag tag-must">必改</span></td>
+                <td class="after">默认卡规则变化；手选时也要分得清</td>
+              </tr>
+              <tr>
+                <td class="page">快消 / 挂单取单</td>
+                <td><span class="tag tag-must">必改</span></td>
+                <td class="after">与开单同一套选卡规则；挂单不换卡</td>
+              </tr>
+              <tr>
+                <td class="page">充值 · 续次 · 退卡 · 延期 · 升级</td>
+                <td><span class="tag tag-must">必改</span></td>
+                <td class="after">必须先点准是哪一张；升级后原卡结束</td>
+              </tr>
+              <tr>
+                <td class="page">首页 / 经营分析数字</td>
+                <td><span class="tag tag-soft">口径调整</span></td>
+                <td class="after">新持卡人数算法说明 + 开卡张数</td>
+              </tr>
+              <tr>
+                <td class="page">顾客筛选 / 客群</td>
+                <td><span class="tag tag-ok">基本不变</span></td>
+                <td class="after">仍按「有没有这种卡」筛选</td>
+              </tr>
+              <tr>
+                <td class="page">小程序 / 网页办卡</td>
+                <td><span class="tag tag-must">必改并对齐发版</span></td>
+                <td class="after">与手机 App 规则一致</td>
+              </tr>
+              <tr>
+                <td class="page">AI 助手跳转</td>
+                <td><span class="tag tag-soft">体验加强</span></td>
+                <td class="after">说不清是哪张卡时，先让人选</td>
+              </tr>
+              <tr>
+                <td class="page">联盟获客、优惠券、打印等</td>
+                <td><span class="tag tag-ok">基本不动</span></td>
+                <td class="after">知会即可，不是本次改造重点</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="block" id="accept">
+        <h2>评审验收怎么验（建议会后测试照此过）</h2>
+        <p class="section-desc">每条都对应真实页面操作，方便非开发人员跟测。</p>
+        <ul class="check-grid">
+          <li>
+            <div>
+              <span class="where">顾客详情 → 办卡</span>
+              同一顾客、同一卡种，连续办出第 2 张成功；持卡列表能看到 2 张。
+            </div>
+          </li>
+          <li>
+            <div>
+              <span class="where">开单收银</span>
+              有两张都能用的卡时，默认落到办卡日期更新的那张；冻结卡不会被默认选中。
+            </div>
+          </li>
+          <li>
+            <div>
+              <span class="where">持卡列表 → 充值 / 退卡</span>
+              能分清两张同名卡；只改点中的那一张。
+            </div>
+          </li>
+          <li>
+            <div>
+              <span class="where">升级卡</span>
+              银卡升金卡后，原银卡结束；若已有金卡，金卡变多张且不设上限。
+            </div>
+          </li>
+          <li>
+            <div>
+              <span class="where">办卡（已有多张同款）</span>
+              仍可再办成功；不因「张数太多」被业务上限拦住。
+            </div>
+          </li>
+          <li>
+            <div>
+              <span class="where">挂单 → 取单</span>
+              取单后仍是挂单时那张卡，没有被换成别的卡。
+            </div>
+          </li>
+          <li>
+            <div>
+              <span class="where">首页 / 经营分析</span>
+              老客再办同款：新持卡人数不涨；开卡张数有增加。
+            </div>
+          </li>
+          <li>
+            <div>
+              <span class="where">小程序 / H5 与 App</span>
+              同一顾客办第 2 张，两边结果一致；不允许分批各上各的。
+            </div>
+          </li>
+          <li>
+            <div>
+              <span class="where">AI 助手 → 充值</span>
+              说不清卡时，先出手选列表，不会跳错卡。
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="block" id="out">
+        <h2>明确不做的事（防止评审范围膨胀）</h2>
+        <ul>
+          <li>不做全新的「子卡 / 副本卡」产品模型，就是允许多张正式会员卡。</li>
+          <li>客群筛选不改成「必须指定第几张卡」，仍按卡种判断有没有。</li>
+          <li>不借这次机会改员工提成计算公式（只做回归，防止算错）。</li>
+          <li>联盟获客、优惠券活动等不是本次主战场（除非发现里面也嵌了办卡且规则冲突）。</li>
+        </ul>
+      </section>
+
+      <div class="dev-wrap" id="dev">
+        <h2>研发附录 · 评审可跳过</h2>
+
+        <details class="dev">
+          <summary>已锁定规则（含术语，供研发对照）</summary>
+          <div class="inner">
+            <p class="hint">与产品拍板一致；主文已用白话表达，此处保留精确表述。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>项</th><th>结论</th></tr></thead>
+                <tbody>
+                  <tr><td>同模板张数</td><td><strong>不限制</strong>；（建议）防连点，非业务上限</td></tr>
+                  <tr><td>默认卡</td><td>对本单有可用权益且可正常使用的卡中，开卡时间最新；并列 → membershipCardId/创建时间</td></tr>
+                  <tr><td>持卡列表</td><td>含正常/过期有余额/冻结/挂失/用尽未退；退卡、删除不展示为有效持卡</td></tr>
+                  <tr><td>可消费</td><td>排除冻结、挂失</td></tr>
+                  <tr><td>升级</td><td>方案 A + U1（源卡结束迁目标模板）；目标不设张数上限</td></tr>
+                  <tr><td>覆盖端</td><td>Android / iOS / 服务端必做；H5 同发</td></tr>
+                  <tr><td>补录开卡日</td><td>填写的开卡日优先</td></tr>
+                  <tr><td>发版</td><td>App + 后端 + H5/小程序同发，不同步不上线</td></tr>
+                  <tr><td>AI</td><td>无实例则手选列表</td></tr>
+                  <tr><td>新持卡</td><td>再办同模板不计；（建议）看板开卡张数</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <details class="dev">
+          <summary>后端任务 ID（BE）</summary>
+          <div class="inner">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>任务</th><th>验收</th></tr></thead>
+                <tbody>
+                  <tr><td>BE-01</td><td>调整同会员+同模板唯一约束</td><td>可多持；不设张数上限</td></tr>
+                  <tr><td>BE-02</td><td>purchase 再办；不设上限</td><td>第 2、第 N 张均可</td></tr>
+                  <tr><td>BE-03</td><td>canOpenCardFlag</td><td>不因已有卡不可开</td></tr>
+                  <tr><td>BE-04</td><td>upgrade U1；目标不设上限</td><td>源卡结束迁目标</td></tr>
+                  <tr><td>BE-05</td><td>defaultRights</td><td>有权益可用卡中最新</td></tr>
+                  <tr><td>BE-06</td><td>列表按实例返回</td><td>同模板多张可见</td></tr>
+                  <tr><td>BE-07</td><td>挂单保留原卡实例</td><td>取回不换卡</td></tr>
+                  <tr><td>BE-08</td><td>新持卡口径 + 开卡张数</td><td>看板一致</td></tr>
+                  <tr><td>BE-09</td><td>客群 holdCardIds</td><td>任一命中</td></tr>
+                  <tr><td>BE-10</td><td>（建议）办卡幂等</td><td>防连点</td></tr>
+                  <tr><td>BE-11</td><td>错误码与文档</td><td>可提示</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <details class="dev">
+          <summary>Android 任务 ID（AN）</summary>
+          <div class="inner">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>任务</th><th>路径提示</th></tr></thead>
+                <tbody>
+                  <tr><td>AN-01</td><td>去「(已办理)」禁用</td><td><code>CustomerHandleCardSelectFragment</code></td></tr>
+                  <tr><td>AN-02</td><td>权益按 membershipCardId 可辨</td><td><code>MemberShipCardRightsList*</code></td></tr>
+                  <tr><td>AN-03</td><td>开单/快消持卡可辨</td><td><code>UserCardAdapter</code></td></tr>
+                  <tr><td>AN-04</td><td>顾客持卡列表可辨</td><td><code>CardInformationAdapter</code></td></tr>
+                  <tr><td>AN-05</td><td>（建议）已有 N 张提示</td><td>办卡/升级页</td></tr>
+                  <tr><td>AN-06</td><td>充续退延删挂单回归</td><td>MEMBERSHIPCARDID</td></tr>
+                  <tr><td>AN-07</td><td>AI 无实例手选</td><td><code>HomeOpenCardEntry</code> 等</td></tr>
+                  <tr><td>AN-08</td><td>（可选）holdCardNum 文案</td><td>张数语义</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+
+        <details class="dev">
+          <summary>H5 / 测试 / 运营任务（H5 · QA · OP）</summary>
+          <div class="inner">
+            <p class="hint">H5-01～03 · QA-01～11 · OP-01～03，完整条目见技术版 HTML / Markdown。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>端</th><th>要点</th></tr></thead>
+                <tbody>
+                  <tr><td>H5</td><td>排查办卡入口；规则对齐；同发版</td></tr>
+                  <tr><td>QA</td><td>覆盖办第 2 / N 张、默认卡、升级 U1、不限张数、挂单、新持卡、Android/iOS/H5 一致、AI 手选</td></tr>
+                  <tr><td>OP</td><td>看板开卡张数；客服报卡号；历史脏数据</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <footer>剑琅联盟 · 同模板多卡 · 团队评审版（情景优先）</footer>
+    </div>
+  </div>
+</body>
+</html>

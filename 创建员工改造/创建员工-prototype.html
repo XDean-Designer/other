@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>创建员工 · 剑琅联盟</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F7F7F7; --brand: #F32F41; --brand-soft: #FFF2F2;
+      --text-title: #333; --text-secondary: #929292; --border: #D7D7D5; --divider: #EDEDED;
+      --space-page-x: 16px; --space-module: 16px; --space-card: 16px; --radius-card: 12px; --radius-input: 8px;
+      --font: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans SC", sans-serif;
+      --card-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      --tick-faint: #D0D0D0;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font); background: #e8e8e8; color: var(--text-title);
+      -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; align-items: flex-start;
+      gap: 20px; padding: 24px 24px 48px; min-height: 100vh;
+    }
+    .demo-nav {
+      width: 160px; flex-shrink: 0; margin-top: 24px; max-height: calc(100vh - 48px);
+      overflow-y: auto; background: #fff; border-radius: 12px; padding: 12px 10px 16px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.08); scrollbar-width: thin;
+    }
+    .demo-nav .nav-group { margin-bottom: 14px; }
+    .demo-nav .nav-group:last-child { margin-bottom: 0; }
+    .demo-nav .nav-title {
+      font-size: 11px; font-weight: 600; color: #888; margin-bottom: 6px;
+    }
+    .demo-nav .nav-hint {
+      font-size: 10px; color: #A0A0A0; line-height: 1.4; margin: -2px 0 8px;
+    }
+    .demo-nav .nav-item {
+      width: 100%; border: 0; background: transparent; text-align: left;
+      padding: 8px 8px; border-radius: 8px; font-size: 12px; font-family: inherit;
+      color: #333; cursor: pointer; margin-bottom: 2px;
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .demo-nav .nav-item:hover { background: #F7F7F7; }
+    .demo-nav .nav-item.on {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+    }
+    .demo-nav .nav-item .coef {
+      font-size: 10px; color: #A0A0A0; font-weight: 400;
+    }
+    .demo-nav .nav-item.on .coef { color: rgba(243,47,65,0.65); }
+    .device {
+      width: 390px; height: 844px; position: relative; flex-shrink: 0;
+      background: #F2F2F2; overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+    .device-bg {
+      position: absolute; inset: 0; padding: 72px 24px 0;
+      font-size: 14px; color: #A0A0A0; text-align: center; line-height: 1.6;
+      pointer-events: none;
+    }
+    .page-scrim {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; z-index: 10;
+    }
+    .stage {
+      width: 100%; height: auto; max-height: 80%; background: #fff;
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      border-radius: 16px 16px 0 0;
+      transition: height .22s ease;
+      animation: sheetUp .3s ease;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-handle { width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px; margin: 8px auto 0; flex-shrink: 0; }
+    .status-placeholder { height: 0; background: #fff; flex-shrink: 0; display: none; }
+    .title-bar {
+      height: 44px; background: #fff; display: flex; align-items: center; position: relative; flex-shrink: 0;
+      box-shadow: 0 0.5px 0 var(--divider);
+    }
+    .title-bar .back { width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; }
+    .title-bar .back svg { width: 24px; height: 24px; stroke: #333; stroke-width: 2; fill: none; }
+    .title-bar .title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 500; bottom: 10px; }
+    .scroll {
+      flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; min-height: 0;
+      padding: 0 0 8px; background: #fff; -webkit-overflow-scrolling: touch;
+    }
+    .block {
+      position: relative; padding: 16px; overflow: visible; background: #fff;
+    }
+    .block + .block::before {
+      content: ""; position: absolute; top: 0; left: 16px; right: 16px;
+      height: 0.5px; background: var(--divider); pointer-events: none;
+    }
+    .field { padding: 0; overflow: visible; }
+    .label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .label { font-size: 15px; font-weight: 500; }
+    .icon-btn {
+      width: 32px; height: 32px; border: 0; background: transparent; display: grid; place-items: center;
+      cursor: pointer; color: #B0B0B0; padding: 0; flex-shrink: 0;
+    }
+    .icon-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* —— 身份区 —— */
+    .identity { padding: 8px 0 0; display: flex; flex-direction: column; align-items: center; }
+    /* 用 div 裁切：部分引擎里 button+overflow 裁不住大图，会在头像下撑出灰块 */
+    .avatar {
+      width: 64px; height: 64px; min-width: 64px; min-height: 64px;
+      margin: 0 0 12px; flex-shrink: 0; padding: 0; border: 0;
+      border-radius: 50%; overflow: hidden; cursor: pointer;
+      background: #E8E8E8; position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      display: block; line-height: 0;
+    }
+    .avatar img {
+      position: absolute; left: 0; top: 0;
+      width: 64px; height: 64px;
+      object-fit: cover; object-position: center 20%;
+      display: block; border: 0; pointer-events: none;
+    }
+    .id-row {
+      width: 100%; min-height: 28px; margin-top: 6px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    }
+    .id-row .val {
+      grid-column: 2; justify-self: center; text-align: center;
+      font-size: 17px; font-weight: 500; color: #333; line-height: 28px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px;
+    }
+    .id-row.is-phone .val { font-size: 14px; font-weight: 400; color: var(--text-secondary); letter-spacing: 0.02em; }
+    .id-row .edit {
+      grid-column: 3; justify-self: start; margin-left: 4px;
+      width: 22px; height: 22px; border: 0; background: transparent;
+      display: grid; place-items: center; cursor: pointer; color: #C0C0C0; padding: 0;
+    }
+    .id-row .edit svg {
+      width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* 键盘顶输入条 */
+    .kb-dock {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 70;
+      display: none; flex-direction: column; pointer-events: none;
+    }
+    .kb-dock.open { display: flex; }
+    .kb-bar {
+      pointer-events: auto;
+      background: #F8F8F8; border-top: 0.5px solid var(--divider);
+      padding: 8px 12px; display: flex; gap: 10px; align-items: center;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+    }
+    .kb-bar .kb-field {
+      flex: 1; min-width: 0; height: 40px; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0 10px; font-size: 14px; font-family: inherit; color: #333; outline: none; background: #fff;
+    }
+    .kb-bar .kb-field:focus { border-color: var(--brand); }
+    .kb-bar .kb-field.is-phone { flex: 1.1; letter-spacing: 0.02em; }
+    .kb-fake {
+      pointer-events: none; height: 216px; background: #D1D3D9;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: #6E7178; letter-spacing: 0.04em;
+    }
+
+    /* —— iOS 工资标尺 —— */
+    .salary-wrap { padding-top: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
+    .ruler-viewport {
+      position: relative; height: 64px; overflow: hidden;
+      mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+      cursor: grab;
+    }
+    .ruler-viewport:active { cursor: grabbing; }
+    .ruler-track {
+      position: absolute; top: 22px; left: 0; height: 42px; will-change: transform;
+      display: flex; align-items: flex-start;
+    }
+    .tick { flex-shrink: 0; width: 8px; position: relative; height: 28px; }
+    .tick::before {
+      content: ""; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+      width: 1px; background: var(--tick-faint); height: 10px; border-radius: 1px;
+    }
+    .tick.mid::before { height: 16px; background: #B8B8B8; }
+    .tick.major::before { height: 22px; background: #8E8E8E; width: 1.5px; }
+    .tick.major::after {
+      content: attr(data-label); position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+      font-size: 9px; color: #B0B0B0; white-space: nowrap; letter-spacing: -0.02em;
+    }
+    .ruler-center {
+      position: absolute; left: 50%; top: 16px; transform: translateX(-50%);
+      width: 2px; height: 36px; background: var(--brand); border-radius: 1px; z-index: 2;
+      box-shadow: 0 0 0 4px rgba(243,47,65,0.12);
+    }
+    .bubble {
+      position: absolute; left: 50%; top: 0; transform: translateX(-50%) translateY(2px) scale(0.96);
+      background: var(--brand); color: #fff; font-size: 11px; font-weight: 500;
+      padding: 4px 8px; border-radius: 7px; white-space: nowrap; z-index: 3;
+      opacity: 0; pointer-events: none;
+      transition: opacity .16s ease, transform .16s ease;
+      box-shadow: 0 4px 12px rgba(243,47,65,0.28);
+    }
+    .bubble::after {
+      content: ""; position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
+      border: 5px solid transparent; border-top-color: var(--brand); border-bottom: 0;
+    }
+    .bubble.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    .salary-range {
+      display: flex; justify-content: space-between; font-size: 11px;
+      color: var(--tick-faint); margin-top: -6px; margin-bottom: 0; line-height: 1;
+      position: relative; z-index: 1;
+    }
+    .salary-display {
+      margin-top: 6px; text-align: center; min-height: 40px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .salary-big {
+      text-align: center; font-size: 32px; font-weight: 700; color: #333; letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums; cursor: pointer;
+      border: 0; background: transparent; font-family: inherit; padding: 2px 8px; border-radius: 10px;
+      line-height: 1.15;
+    }
+    .salary-big:hover { background: rgba(0,0,0,0.03); }
+    .salary-big span { font-size: 17px; font-weight: 500; margin-right: 2px; vertical-align: 3px; }
+    .salary-inline {
+      width: 180px; height: 40px; border: 0; border-radius: 12px;
+      text-align: center; font-size: 30px; font-weight: 700; font-family: inherit;
+      color: var(--brand); background: var(--brand-soft);
+      box-shadow: inset 0 0 0 2px var(--brand);
+      font-variant-numeric: tabular-nums; outline: none; letter-spacing: -0.02em;
+    }
+    .salary-subhint {
+      text-align: center; font-size: 11px; color: #B8B8B8; margin-top: 0; min-height: 14px;
+    }
+
+    /* —— 统一选择卡 —— */
+    .sel-card {
+      position: relative; border: 0; border-radius: 12px;
+      background: #fff; color: #333; font-family: inherit; cursor: pointer;
+      box-shadow: var(--card-shadow), inset 0 0 0 1px var(--border);
+      transition: background .14s ease, box-shadow .14s ease, color .14s ease, transform .1s ease;
+    }
+    .sel-card:active { transform: scale(0.98); }
+    .sel-card.active {
+      background: var(--brand-soft); color: var(--brand);
+      box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+
+    /* 提成：单行横滑；「更多」在滑动内容最右 */
+    .plan-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; align-items: center;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      cursor: grab; user-select: none; -webkit-user-select: none;
+    }
+    .plan-strip:active, .plan-strip.dragging { cursor: grabbing; }
+    .plan-strip::-webkit-scrollbar { display: none; }
+    .plan-more-link {
+      flex: 0 0 auto; align-self: center; border: 0; background: transparent;
+      padding: 0 10px; height: 86px; display: inline-flex; align-items: center;
+      color: var(--text-secondary); font-size: 13px; font-family: inherit;
+      text-decoration: underline; text-underline-offset: 3px; cursor: pointer; line-height: 1.2;
+      white-space: nowrap;
+    }
+    .plan-card {
+      flex: 0 0 108px; padding: 16px 8px 14px; text-align: center;
+      display: flex; flex-direction: column; justify-content: center; min-height: 86px;
+    }
+    .plan-card .pn { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.25; word-break: break-all; }
+    .plan-card.active .pn { color: var(--brand); }
+    .plan-card .pp { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .plan-card .pp small { font-size: 13px; font-weight: 500; }
+    .plan-card .pp.muted { font-size: 15px; font-weight: 500; color: var(--text-secondary); }
+    .plan-card.active .pp.muted { color: var(--brand); }
+    .plan-card.skip .pn { margin-bottom: 0; font-size: 14px; font-weight: 500; }
+
+    .pick-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      cursor: grab; user-select: none; -webkit-user-select: none;
+    }
+    .pick-strip:active, .pick-strip.dragging { cursor: grabbing; }
+    .pick-strip::-webkit-scrollbar { display: none; }
+    .pick-card {
+      flex: 0 0 auto; min-height: 44px; padding: 10px 16px; font-size: 14px; white-space: nowrap;
+    }
+    .pick-card.active { font-weight: 500; }
+    .pick-add {
+      flex: 0 0 44px; width: 44px; height: 44px; min-height: 44px; padding: 0;
+      display: grid; place-items: center; color: #B0B0B0;
+    }
+    .pick-add svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+
+    .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .role-card {
+      aspect-ratio: 1; padding: 12px 8px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .role-card .stars { display: flex; gap: 3px; height: 16px; align-items: center; color: #F5C518; }
+    .role-card .stars svg { width: 14px; height: 14px; display: block; }
+    .role-card .rn { font-size: 14px; font-weight: 500; }
+
+    .bottom-bar { background: #fff; box-shadow: 0 -4px 8px -6px rgba(0,0,0,0.12); padding: 4px 16px 0; flex-shrink: 0; }
+    .bottom-bar .btn-primary {
+      width: 100%; height: 48px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-size: 16px; font-weight: 500;
+      font-family: inherit; cursor: pointer;
+    }
+    .safe-bottom { height: 34px; background: #fff; flex-shrink: 0; }
+    .toast {
+      position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+      background: rgba(51,51,51,0.92); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 8px;
+      display: none; z-index: 90; white-space: nowrap; max-width: 90%;
+    }
+
+    /* 二级页：右侧滑入 */
+    .subpage {
+      position: absolute; inset: 0; background: #fff; z-index: 40;
+      transform: translateX(100%); transition: transform .28s ease;
+      display: flex; flex-direction: column;
+    }
+    .subpage.open { transform: translateX(0); }
+    .subpage .sub-body { flex: 1; overflow-y: auto; padding: 16px; }
+    .subpage .hint {
+      font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px;
+    }
+    .subpage .scheme-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 4px; border-bottom: 0.5px solid var(--divider); font-size: 15px;
+    }
+    .subpage .scheme-item .meta { font-size: 12px; color: var(--text-secondary); }
+
+    .sheet-mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-mask.open { display: flex; }
+    .sheet {
+      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+      padding: 0 16px 24px;
+    }
+    .sheet > .sheet-handle { width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px; margin: 10px auto 14px; }
+    .sheet-title { font-size: 16px; font-weight: 500; text-align: center; margin-bottom: 12px; }
+    .sheet-tools {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 12px;
+    }
+    .sheet-tools .link {
+      border: 0; background: transparent; color: var(--brand); font-size: 14px;
+      font-family: inherit; cursor: pointer; padding: 0;
+    }
+    .sheet-tools .link.muted { color: var(--text-secondary); }
+    .sheet-tools .spacer { flex: 1; }
+    .title-list { max-height: 280px; overflow-y: auto; margin: 0 -4px 12px; }
+    .title-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 8px; border-bottom: 0.5px solid var(--divider); cursor: pointer; gap: 10px;
+    }
+    .title-row .tn { font-size: 15px; color: #333; flex: 1; min-width: 0; }
+    .title-row.on .tn { color: var(--brand); font-weight: 500; }
+    .title-row .tn-input {
+      flex: 1; min-width: 0; height: 36px; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0 10px; font-size: 15px; font-family: inherit; outline: none;
+    }
+    .title-row .tn-input:focus { border-color: var(--brand); }
+    .title-row .del {
+      border: 0; background: transparent; color: #B0B0B0; width: 32px; height: 32px;
+      border-radius: 8px; cursor: pointer; font-family: inherit; display: none; place-items: center; padding: 0;
+    }
+    .title-row .del svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .title-list.editing .title-row .del { display: grid; }
+    .sheet-foot { padding-top: 4px; }
+    .sheet-foot .btn-primary {
+      width: 100%; height: 44px; border: 0; border-radius: 8px; background: var(--brand);
+      color: #fff; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .sheet-foot .btn-row { display: flex; gap: 10px; }
+    .sheet-foot .btn-ghost {
+      flex: 1; height: 44px; border: 0; border-radius: 8px; background: #F5F5F5;
+      color: #333; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .sheet-foot .btn-row .btn-primary { flex: 1; }
+    .title-count { font-size: 12px; color: var(--text-secondary); text-align: right; margin-top: 6px; }
+    .sheet-pane { display: none; }
+    .sheet-pane.show { display: block; }
+    .expand-row { display: flex; align-items: center; gap: 12px; }
+    .input {
+      width: 100%; height: 40px; border: 1px solid var(--border); border-radius: var(--radius-input);
+      padding: 0 12px; font-size: 14px; font-family: inherit; color: #333; outline: none; background: #fff;
+    }
+    .input:focus { border-color: var(--brand); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <aside class="demo-nav" aria-label="演示状态">
+    <div class="nav-group">
+      <div class="nav-title">页面模式</div>
+      <button type="button" class="nav-item on" data-key="pageMode" data-val="create" onclick="setDemo('pageMode','create')">创建员工</button>
+      <button type="button" class="nav-item" data-key="pageMode" data-val="edit" onclick="setDemo('pageMode','edit')">修改员工</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">业绩权限</div>
+      <div class="nav-hint">无权限则隐藏提成整块</div>
+      <button type="button" class="nav-item on" data-key="hasPerformancePerm" data-val="1" onclick="setDemo('hasPerformancePerm',true)">有权限</button>
+      <button type="button" class="nav-item" data-key="hasPerformancePerm" data-val="0" onclick="setDemo('hasPerformancePerm',false)">无权限</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">渠道</div>
+      <div class="nav-hint">channel=2 隐藏基本工资</div>
+      <button type="button" class="nav-item on" data-key="channelTypeMenu" data-val="1" onclick="setDemo('channelTypeMenu','1')">普通渠道</button>
+      <button type="button" class="nav-item" data-key="channelTypeMenu" data-val="2" onclick="setDemo('channelTypeMenu','2')">channel=2</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">提成方案源</div>
+      <button type="button" class="nav-item on" data-key="hasOwnSchemes" data-val="1" onclick="setDemo('hasOwnSchemes',true)">有自有方案</button>
+      <button type="button" class="nav-item" data-key="hasOwnSchemes" data-val="0" onclick="setDemo('hasOwnSchemes',false)">无自有 · A/B/C</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">方案数量</div>
+      <button type="button" class="nav-item on" data-key="schemeCompact" data-val="0" onclick="setDemo('schemeCompact',false)">常规 · 可出更多</button>
+      <button type="button" class="nav-item" data-key="schemeCompact" data-val="1" onclick="setDemo('schemeCompact',true)">精简 ≤6</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">操作者角色</div>
+      <div class="nav-hint">过滤可授角色卡</div>
+      <button type="button" class="nav-item on" data-key="operatorRoleType" data-val="2" onclick="setDemo('operatorRoleType',2)">合伙人级</button>
+      <button type="button" class="nav-item" data-key="operatorRoleType" data-val="3" onclick="setDemo('operatorRoleType',3)">店长级</button>
+      <button type="button" class="nav-item" data-key="operatorRoleType" data-val="4" onclick="setDemo('operatorRoleType',4)">高级店员级</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">头衔权限</div>
+      <button type="button" class="nav-item on" data-key="rankPerm" data-val="both" onclick="setDemo('rankPerm','both')">可新增+编辑</button>
+      <button type="button" class="nav-item" data-key="rankPerm" data-val="add" onclick="setDemo('rankPerm','add')">仅新增</button>
+      <button type="button" class="nav-item" data-key="rankPerm" data-val="none" onclick="setDemo('rankPerm','none')">均不可</button>
+    </div>
+  </aside>
+
+  <div class="device">
+    <div class="device-bg">员工列表（底层示意）<br/>点蒙层可关闭创建页</div>
+    <div class="page-scrim" id="pageScrim" onclick="if(event.target===this)toast('关闭创建员工')">
+  <div class="stage" id="stage" onclick="event.stopPropagation()">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <header class="title-bar" id="mainTitleBar">
+      <button class="back" type="button" onclick="toast('关闭创建员工')" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="title" id="pageTitle">创建员工</div>
+    </header>
+
+    <div class="scroll" id="mainScroll">
+      <section class="block">
+        <div class="identity">
+          <div class="avatar" role="button" tabindex="0" onclick="pickAvatar()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pickAvatar();}" aria-label="更换头像">
+            <img src="avatar.webp" width="64" height="64" alt="" decoding="async" />
+          </div>
+          <div class="id-row" id="nameRow">
+            <span class="val" id="nameVal">王小美</span>
+            <button type="button" class="edit" onclick="openIdentityEdit()" aria-label="编辑姓名与手机号">
+              <svg viewBox="0 0 24 24"><path d="M11.1 3.8H5.4C3.5 3.8 2 5.3 2 7.2V18.6C2 20.5 3.5 22 5.4 22H16.8C18.7 22 20.2 20.5 20.2 18.6V12.9M7.7 16.3l4.1-.8c.2 0 .4-.1.6-.3l9.3-9.3c.4-.4.4-1.2 0-1.6L19.7 2.3c-.4-.4-1.2-.4-1.6 0l-9.3 9.3c-.2.2-.3.4-.3.6l-.8 4.1z"/></svg>
+            </button>
+          </div>
+          <div class="id-row is-phone" id="phoneRow">
+            <span class="val" id="phoneVal">13812346621</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="blkSalary">
+        <div class="field">
+          <div class="label-row"><div class="label">基本工资</div></div>
+          <div class="salary-wrap">
+            <div class="ruler-viewport" id="rulerViewport">
+              <div class="bubble" id="salaryBubble">¥3,000</div>
+              <div class="ruler-center"></div>
+              <div class="ruler-track" id="rulerTrack"></div>
+            </div>
+            <div class="salary-range"><span>¥0</span><span>¥30,000</span></div>
+            <div class="salary-display" id="salaryDisplay">
+              <button type="button" class="salary-big" id="salaryBig" aria-label="编辑基本工资"><span>¥</span>3,000</button>
+            </div>
+            <div class="salary-subhint" id="salarySubhint"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="blkCommission">
+        <div class="field">
+          <div class="label-row">
+            <div class="label">提成方案</div>
+            <button type="button" class="icon-btn" onclick="openCommissionSettings()" aria-label="提成设置">
+              <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+          <div class="plan-strip" id="planStrip"></div>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="field">
+          <div class="label-row"><div class="label">头衔</div></div>
+          <div class="pick-strip" id="titleGrid"></div>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="field">
+          <div class="label-row"><div class="label">角色</div></div>
+          <div class="role-grid" id="roleGrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom-bar" id="mainBottomBar">
+      <button class="btn-primary" type="button" onclick="save()">保存</button>
+    </div>
+    <div class="safe-bottom" id="mainSafe"></div>
+
+    <!-- 提成设置二级页 -->
+    <div class="subpage" id="commissionPage" aria-hidden="true">
+      <header class="title-bar">
+        <button class="back" type="button" onclick="closeCommissionSettings()" aria-label="返回">
+          <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="title">提成设置</div>
+      </header>
+      <div class="sub-body">
+        <p class="hint">管理本店提成方案。主路径仅展示自有方案；无自有方案时展示 A/B/C 模板。点「更多」或 chevron 进入本页。</p>
+        <div id="commissionList"></div>
+      </div>
+    </div>
+
+    <!-- 头衔 sheet：列表 / 新增 同层切换 -->
+    <div class="sheet-mask" id="titleSheet" onclick="if(event.target===this)closeTitleMore()">
+      <div class="sheet" role="dialog" aria-label="选择头衔">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title" id="titleSheetTitle">选择头衔</div>
+
+        <div class="sheet-pane show" id="titleListPane">
+          <div class="sheet-tools" id="titleTools">
+            <button type="button" class="link" id="btnAddTitle" onclick="enterTitleAdd()">新增</button>
+            <span class="spacer"></span>
+            <button type="button" class="link muted" id="btnEditTitle" onclick="toggleTitleEdit()">编辑</button>
+          </div>
+          <div class="title-list" id="titleList"></div>
+          <div class="sheet-foot">
+            <button type="button" class="btn-primary" onclick="confirmTitlePick()">完成</button>
+          </div>
+        </div>
+
+        <div class="sheet-pane" id="titleAddPane">
+          <input class="input" id="titleInput" maxlength="5" placeholder="请输入头衔（仅汉字）" />
+          <div class="title-count" id="titleCount">0/5</div>
+          <div class="sheet-foot" style="margin-top:16px">
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" onclick="exitTitleAdd()">取消</button>
+              <button type="button" class="btn-primary" onclick="confirmTitleAdd()">完成</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 键盘顶输入条 -->
+    <div class="kb-dock" id="kbDock">
+      <div class="kb-bar">
+        <input class="kb-field" id="kbName" maxlength="8" placeholder="姓名" autocomplete="off" />
+        <input class="kb-field is-phone" id="kbPhone" inputmode="tel" maxlength="11" placeholder="手机号" autocomplete="off" />
+      </div>
+      <div class="kb-fake">系统键盘（示意）</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+    </div>
+  </div>
+
+  <script>
+    const SALARY_MIN = 0, SALARY_MAX = 30000, SALARY_STEP = 100, TICK_W = 8;
+    const STORAGE_KEY = "createEmployeeDraft_v2";
+    const PLANS = [
+      { id: "A", name: "A方案", pct: 33 },
+      { id: "B", name: "B方案", pct: 30 },
+      { id: "C", name: "C方案", pct: 28 }
+    ];
+    /* 展示顺序：店员 → 高级店员 → 店长（合伙人按过滤可见时另算） */
+    const ALL_ROLES = [
+      { id: "店员", stars: 1, roleType: 5 },
+      { id: "高级店员", stars: 2, roleType: 4 },
+      { id: "店长", stars: 3, roleType: 3 },
+      { id: "合伙人", stars: 4, roleType: 2 }
+    ];
+    const DEFAULT_TITLES = ["发型师", "高级发型师", "首席发型师", "店长", "前台"];
+    const FULL_SCHEMES = [
+      { id: "s1", name: "店长提成方案", count: 2 },
+      { id: "s2", name: "发型师30%", count: 5 },
+      { id: "s3", name: "前台提成", count: 1 },
+      { id: "s4", name: "染发专项", count: 3 },
+      { id: "s5", name: "烫发专项", count: 2 },
+      { id: "s6", name: "学徒激励", count: 4 },
+      { id: "s7", name: "夜班提成", count: 1 }
+    ];
+    let EXISTING_SCHEMES = FULL_SCHEMES.slice();
+    const STAR_SOLID = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6 6.2 20.7l1.1-6.5L2.6 9.6l6.5-.9L12 2.8z" fill="currentColor"/></svg>`;
+    const TRASH_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M10 11v6M14 11v6"/></svg>`;
+    const EDIT_DRAFT = {
+      name: "李晓彤", phone: "13900001111", salary: 4500,
+      planMode: "scheme", plan: null, schemeId: "s2",
+      title: "高级发型师", role: "店员"
+    };
+
+    const state = {
+      name: "王小美", phone: "13812346621",
+      identityEditing: false, salaryEditing: false,
+      salary: 3000,
+      planMode: "scheme", plan: null, schemeId: "s1",
+      titles: DEFAULT_TITLES.slice(), title: DEFAULT_TITLES[0], titleDraft: DEFAULT_TITLES[0],
+      titleEditingList: false, titleSheetMode: "list", renamingTitle: null,
+      hasPerformancePerm: true,
+      channelTypeMenu: "1",
+      hasOwnSchemesDemo: true,
+      schemeCompact: false,
+      rankPerm: "both",
+      operatorRoleType: 2,
+      role: "高级店员",
+      addRankYn: true,
+      editRankYn: true,
+      isEditMode: false
+    };
+
+    function visibleRoles() {
+      return ALL_ROLES.filter(r => state.operatorRoleType < r.roleType);
+    }
+
+    let dragging = false, lastX = 0, velocity = 0, raf = 0, bubbleTimer = 0, lastTs = 0;
+    const track = () => document.getElementById("rulerTrack");
+    const viewport = () => document.getElementById("rulerViewport");
+
+    function buildTicks() {
+      const steps = (SALARY_MAX - SALARY_MIN) / SALARY_STEP;
+      let html = "";
+      for (let i = 0; i <= steps; i++) {
+        const v = SALARY_MIN + i * SALARY_STEP;
+        const major = v % 5000 === 0;
+        const mid = !major && v % 1000 === 0;
+        const label = major ? (v === 0 ? "0" : `${v / 1000}k`) : "";
+        html += `<div class="tick${major ? " major" : mid ? " mid" : ""}" data-v="${v}"${label ? ` data-label="${label}"` : ""}></div>`;
+      }
+      track().innerHTML = html;
+      track().style.width = `${(steps + 1) * TICK_W}px`;
+    }
+
+    function formatYen(n) { return n.toLocaleString("en-US"); }
+
+    function salaryToOffset(salary) {
+      const visual = Math.max(SALARY_MIN, Math.min(SALARY_MAX, salary));
+      const idx = (visual - SALARY_MIN) / SALARY_STEP;
+      return viewport().clientWidth / 2 - (idx * TICK_W + TICK_W / 2);
+    }
+    function offsetToSalary(offsetX) {
+      const idx = (viewport().clientWidth / 2 - offsetX - TICK_W / 2) / TICK_W;
+      return Math.max(SALARY_MIN, Math.min(SALARY_MAX, Math.round(idx) * SALARY_STEP + SALARY_MIN));
+    }
+    function currentOffset() {
+      const t = track().style.transform.match(/translate3d\(([-\d.]+)px/);
+      return t ? parseFloat(t[1]) : salaryToOffset(state.salary);
+    }
+    function setLiveDisplay(v) {
+      const big = document.getElementById("salaryBig");
+      if (big) big.innerHTML = `<span>¥</span>${formatYen(v)}`;
+      document.getElementById("salaryBubble").textContent = `¥${formatYen(v)}`;
+      const outside = v < SALARY_MIN || v > SALARY_MAX;
+      document.getElementById("salarySubhint").textContent =
+        outside ? "已超出标尺示意范围 · 仍可保存" : "";
+    }
+    function showBubble(ms = 0) {
+      const el = document.getElementById("salaryBubble");
+      el.classList.add("show");
+      clearTimeout(bubbleTimer);
+      if (ms > 0) bubbleTimer = setTimeout(() => el.classList.remove("show"), ms);
+    }
+    function applySalary(v, { snap = true, clamp = true, showBubble: bub = false } = {}) {
+      v = Number(v);
+      if (!Number.isFinite(v) || v < 0) v = 0;
+      if (snap) v = Math.round(v / SALARY_STEP) * SALARY_STEP;
+      else v = Math.round(v);
+      if (clamp) v = Math.max(SALARY_MIN, Math.min(SALARY_MAX, v));
+      state.salary = v;
+      track().style.transform = `translate3d(${salaryToOffset(v)}px,0,0)`;
+      setLiveDisplay(v);
+      if (bub) showBubble(1000);
+    }
+
+    function renderSalaryBig() {
+      document.getElementById("salaryDisplay").innerHTML =
+        `<button type="button" class="salary-big" id="salaryBig" aria-label="编辑基本工资"><span>¥</span>${formatYen(state.salary)}</button>`;
+      document.getElementById("salaryBig").addEventListener("click", startSalaryEdit);
+    }
+    function startSalaryEdit() {
+      if (state.salaryEditing) return;
+      state.salaryEditing = true;
+      document.getElementById("salaryDisplay").innerHTML =
+        `<input class="salary-inline" id="salaryInline" inputmode="numeric" value="${state.salary}" aria-label="输入基本工资" />`;
+      const input = document.getElementById("salaryInline");
+      setTimeout(() => { input.focus(); input.select(); }, 0);
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); commitSalaryEdit(); }
+        if (e.key === "Escape") {
+          state.salaryEditing = false;
+          renderSalaryBig();
+          setLiveDisplay(state.salary);
+        }
+      });
+      input.addEventListener("blur", () => setTimeout(commitSalaryEdit, 0));
+    }
+    function commitSalaryEdit() {
+      if (!state.salaryEditing) return;
+      const input = document.getElementById("salaryInline");
+      if (!input) { state.salaryEditing = false; return; }
+      const raw = (input.value || "").trim();
+      if (raw === "") { state.salaryEditing = false; renderSalaryBig(); return; }
+      if (!/^\d+$/.test(raw)) { toast("请输入非负整数"); input.focus(); input.select(); return; }
+      applySalary(parseInt(raw, 10), { snap: false, clamp: false, showBubble: true });
+      state.salaryEditing = false;
+      renderSalaryBig();
+    }
+
+    function onPointerDown(e) {
+      if (state.salaryEditing) return;
+      dragging = true; velocity = 0; lastTs = performance.now();
+      lastX = e.clientX ?? e.touches[0].clientX;
+      cancelAnimationFrame(raf);
+      showBubble(0);
+      e.preventDefault();
+    }
+    function onPointerMove(e) {
+      if (!dragging) return;
+      const x = e.clientX ?? e.touches[0].clientX;
+      const now = performance.now();
+      const dt = Math.max(8, now - lastTs);
+      const dx = x - lastX;
+      velocity = dx * (16 / dt);
+      lastX = x; lastTs = now;
+      let ox = currentOffset() + dx;
+      const minOx = salaryToOffset(SALARY_MAX), maxOx = salaryToOffset(SALARY_MIN);
+      ox = Math.max(minOx - 24, Math.min(maxOx + 24, ox));
+      track().style.transform = `translate3d(${ox}px,0,0)`;
+      setLiveDisplay(offsetToSalary(Math.max(minOx, Math.min(maxOx, ox))));
+      e.preventDefault();
+    }
+    function onPointerUp() {
+      if (!dragging) return;
+      dragging = false;
+      let ox = currentOffset();
+      let v = velocity * 1.35;
+      const friction = 0.935;
+      const minOx = salaryToOffset(SALARY_MAX), maxOx = salaryToOffset(SALARY_MIN);
+      function coast() {
+        v *= friction;
+        ox += v;
+        if (ox < minOx) { ox += (minOx - ox) * 0.35; v *= 0.6; }
+        if (ox > maxOx) { ox -= (ox - maxOx) * 0.35; v *= 0.6; }
+        track().style.transform = `translate3d(${ox}px,0,0)`;
+        setLiveDisplay(offsetToSalary(Math.max(minOx, Math.min(maxOx, ox))));
+        if (Math.abs(v) > 0.35 || ox < minOx - 0.5 || ox > maxOx + 0.5) {
+          raf = requestAnimationFrame(coast);
+        } else {
+          const target = salaryToOffset(offsetToSalary(ox));
+          const from = ox;
+          const start = performance.now();
+          function snapAnim(t) {
+            const p = Math.min(1, (t - start) / 180);
+            const ease = 1 - Math.pow(1 - p, 3);
+            const cur = from + (target - from) * ease;
+            track().style.transform = `translate3d(${cur}px,0,0)`;
+            if (p < 1) raf = requestAnimationFrame(snapAnim);
+            else applySalary(offsetToSalary(target), { showBubble: true });
+          }
+          raf = requestAnimationFrame(snapAnim);
+        }
+      }
+      if (Math.abs(velocity) > 1.2) coast();
+      else {
+        const target = salaryToOffset(offsetToSalary(ox));
+        const from = ox;
+        const start = performance.now();
+        function snapAnim(t) {
+          const p = Math.min(1, (t - start) / 160);
+          const ease = 1 - Math.pow(1 - p, 3);
+          track().style.transform = `translate3d(${from + (target - from) * ease}px,0,0)`;
+          if (p < 1) raf = requestAnimationFrame(snapAnim);
+          else applySalary(offsetToSalary(target), { showBubble: true });
+        }
+        raf = requestAnimationFrame(snapAnim);
+      }
+    }
+    function bindRuler() {
+      const vp = viewport();
+      vp.addEventListener("mousedown", onPointerDown);
+      window.addEventListener("mousemove", onPointerMove);
+      window.addEventListener("mouseup", onPointerUp);
+      vp.addEventListener("touchstart", onPointerDown, { passive: false });
+      window.addEventListener("touchmove", onPointerMove, { passive: false });
+      window.addEventListener("touchend", onPointerUp);
+    }
+
+    /** 桌面端鼠标拖动横滑；位移超阈值后吞掉 click，避免误选 */
+    function bindHScrollDrag(el) {
+      if (!el || el.__hDragBound) return;
+      el.__hDragBound = true;
+      let down = false, moved = false, startX = 0, startScroll = 0;
+      const THRESHOLD = 6;
+      el.addEventListener("mousedown", e => {
+        if (e.button !== 0) return;
+        down = true; moved = false;
+        startX = e.clientX; startScroll = el.scrollLeft;
+        el.classList.add("dragging");
+      });
+      window.addEventListener("mousemove", e => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > THRESHOLD) moved = true;
+        if (moved) {
+          el.scrollLeft = startScroll - dx;
+          e.preventDefault();
+        }
+      });
+      window.addEventListener("mouseup", () => {
+        if (!down) return;
+        down = false;
+        el.classList.remove("dragging");
+      });
+      el.addEventListener("click", e => {
+        if (!moved) return;
+        e.preventDefault();
+        e.stopPropagation();
+        moved = false;
+      }, true);
+      el.addEventListener("dragstart", e => e.preventDefault());
+    }
+    function bindOptionStrips() {
+      bindHScrollDrag(document.getElementById("planStrip"));
+      bindHScrollDrag(document.getElementById("titleGrid"));
+    }
+
+    function pickAvatar() {
+      toast("相机 / 相册换头像（示意）");
+    }
+
+    function openIdentityEdit() {
+      state.identityEditing = true;
+      const dock = document.getElementById("kbDock");
+      dock.classList.add("open");
+      document.getElementById("kbName").value = state.name;
+      document.getElementById("kbPhone").value = state.phone;
+      setTimeout(() => document.getElementById("kbName").focus(), 0);
+    }
+    function closeIdentityEdit() {
+      state.identityEditing = false;
+      document.getElementById("kbDock").classList.remove("open");
+    }
+    function commitIdentityEdit() {
+      if (!state.identityEditing) return false;
+      const nameInput = document.getElementById("kbName");
+      const phoneInput = document.getElementById("kbPhone");
+      const name = (nameInput.value || "").trim();
+      const phone = (phoneInput.value || "").trim();
+      if (!name) { toast("请输入姓名"); nameInput.focus(); return false; }
+      if (!/^[\u4e00-\u9fa5a-zA-Z0-9]{1,8}$/.test(name)) {
+        toast("姓名最长8个字，仅支持中英文或数字");
+        nameInput.focus();
+        return false;
+      }
+      if (!/^\d{11}$/.test(phone)) {
+        toast("请输入11位手机号");
+        phoneInput.focus();
+        return false;
+      }
+      state.name = name;
+      state.phone = phone;
+      document.getElementById("nameVal").textContent = name;
+      document.getElementById("phoneVal").textContent = phone;
+      closeIdentityEdit();
+      return true;
+    }
+    function bindIdentityInputs() {
+      ["kbName", "kbPhone"].forEach(id => {
+        const input = document.getElementById(id);
+        input.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); commitIdentityEdit(); }
+          if (e.key === "Escape") { closeIdentityEdit(); }
+        });
+        input.addEventListener("blur", () => {
+          setTimeout(() => {
+            if (!state.identityEditing) return;
+            const a = document.activeElement;
+            if (a === document.getElementById("kbName") || a === document.getElementById("kbPhone")) return;
+            commitIdentityEdit();
+          }, 0);
+        });
+      });
+    }
+
+    function applyGateVisibility() {
+      document.getElementById("blkSalary").classList.toggle("hidden", state.channelTypeMenu === "2");
+      document.getElementById("blkCommission").classList.toggle("hidden", !state.hasPerformancePerm);
+    }
+
+    function applyRankPerm(mode) {
+      state.rankPerm = mode;
+      if (mode === "both") { state.addRankYn = true; state.editRankYn = true; }
+      else if (mode === "add") { state.addRankYn = true; state.editRankYn = false; }
+      else { state.addRankYn = false; state.editRankYn = false; state.titleEditingList = false; }
+    }
+
+    function syncDemoNav() {
+      document.querySelectorAll(".demo-nav .nav-item").forEach(el => {
+        const key = el.getAttribute("data-key");
+        const val = el.getAttribute("data-val");
+        let on = false;
+        if (key === "pageMode") on = (state.isEditMode ? "edit" : "create") === val;
+        else if (key === "hasPerformancePerm") on = state.hasPerformancePerm === (val === "1");
+        else if (key === "channelTypeMenu") on = String(state.channelTypeMenu) === val;
+        else if (key === "hasOwnSchemes") on = state.hasOwnSchemesDemo === (val === "1");
+        else if (key === "schemeCompact") on = state.schemeCompact === (val === "1");
+        else if (key === "operatorRoleType") on = String(state.operatorRoleType) === val;
+        else if (key === "rankPerm") on = state.rankPerm === val;
+        el.classList.toggle("on", on);
+      });
+    }
+
+    function applyPageMode(mode) {
+      state.isEditMode = mode === "edit";
+      document.getElementById("pageTitle").textContent = state.isEditMode ? "修改员工" : "创建员工";
+      if (state.isEditMode) {
+        state.name = EDIT_DRAFT.name;
+        state.phone = EDIT_DRAFT.phone;
+        state.salary = EDIT_DRAFT.salary;
+        state.planMode = EDIT_DRAFT.planMode;
+        state.plan = EDIT_DRAFT.plan;
+        state.schemeId = EDIT_DRAFT.schemeId;
+        state.title = EDIT_DRAFT.title;
+        state.role = EDIT_DRAFT.role;
+        if (!state.hasOwnSchemesDemo) {
+          state.planMode = "template";
+          state.plan = "B";
+          state.schemeId = null;
+        } else if (!EXISTING_SCHEMES.some(s => s.id === state.schemeId)) {
+          state.schemeId = EXISTING_SCHEMES[0]?.id || null;
+        }
+      } else {
+        state.name = "王小美";
+        state.phone = "13812346621";
+        state.salary = 3000;
+        state.title = DEFAULT_TITLES[0];
+        state.role = "高级店员";
+        if (state.hasOwnSchemesDemo && EXISTING_SCHEMES.length) {
+          state.planMode = "scheme";
+          state.schemeId = EXISTING_SCHEMES[0].id;
+          state.plan = null;
+        } else {
+          state.planMode = "template";
+          state.plan = "B";
+          state.schemeId = null;
+        }
+      }
+      document.getElementById("nameVal").textContent = state.name;
+      document.getElementById("phoneVal").textContent = state.phone;
+      applySalary(state.salary);
+      renderSalaryBig();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+
+    function syncSchemesFromDemo() {
+      if (state.hasOwnSchemesDemo) {
+        EXISTING_SCHEMES = state.schemeCompact ? FULL_SCHEMES.slice(0, 5) : FULL_SCHEMES.slice();
+        /* 精简时若编辑选中落在裁掉部分，顶入末槽 */
+        if (state.schemeCompact && state.planMode === "scheme" && state.schemeId) {
+          const full = FULL_SCHEMES.find(s => s.id === state.schemeId);
+          if (full && !EXISTING_SCHEMES.some(s => s.id === full.id)) {
+            EXISTING_SCHEMES = FULL_SCHEMES.slice(0, 4).concat([full]);
+          }
+        }
+      } else {
+        EXISTING_SCHEMES = [];
+      }
+    }
+
+    function setDemo(key, value) {
+      if (key === "pageMode") {
+        applyPageMode(value);
+      } else if (key === "hasPerformancePerm") {
+        state.hasPerformancePerm = !!value;
+      } else if (key === "channelTypeMenu") {
+        state.channelTypeMenu = String(value);
+      } else if (key === "hasOwnSchemes") {
+        state.hasOwnSchemesDemo = !!value;
+        syncSchemesFromDemo();
+        if (state.hasOwnSchemesDemo) {
+          state.planMode = "scheme";
+          state.schemeId = EXISTING_SCHEMES[0]?.id || null;
+          state.plan = null;
+        } else {
+          state.planMode = "template";
+          state.plan = "B";
+          state.schemeId = null;
+        }
+      } else if (key === "schemeCompact") {
+        state.schemeCompact = !!value;
+        syncSchemesFromDemo();
+      } else if (key === "operatorRoleType") {
+        state.operatorRoleType = Number(value);
+      } else if (key === "rankPerm") {
+        applyRankPerm(value);
+      }
+      syncDemoNav();
+      applyGateVisibility();
+      renderPlans();
+      renderTitles();
+      renderRoles();
+      ensureAllSelectedVisible();
+    }
+
+    /** 已选项滚入可视区（进页 / 回填后） */
+    function ensureSelectedVisible(stripId, activeSel = ".sel-card.active") {
+      const strip = document.getElementById(stripId);
+      if (!strip) return;
+      const active = strip.querySelector(activeSel);
+      if (!active) return;
+      requestAnimationFrame(() => {
+        const sRect = strip.getBoundingClientRect();
+        const aRect = active.getBoundingClientRect();
+        if (aRect.left < sRect.left || aRect.right > sRect.right) {
+          active.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+        }
+      });
+    }
+    function ensureAllSelectedVisible() {
+      ensureSelectedVisible("planStrip");
+      ensureSelectedVisible("titleGrid", ".pick-card.active");
+    }
+
+    function hasOwnSchemes() {
+      return EXISTING_SCHEMES.length > 0;
+    }
+
+    /** 横滑展示方案卡+暂不分配；选项数>6 时「更多」在滑动内容最右（下划线） */
+    function renderPlans() {
+      const strip = document.getElementById("planStrip");
+      const cards = [];
+
+      if (hasOwnSchemes()) {
+        EXISTING_SCHEMES.forEach(s => {
+          const on = state.planMode === "scheme" && state.schemeId === s.id;
+          cards.push(`<button type="button" class="sel-card plan-card ${on ? "active" : ""}" data-kind="scheme" data-id="${s.id}" onclick="pickExistScheme('${s.id}')">
+            <div class="pn">${escapeHtml(s.name)}</div>
+            <div class="pp muted">已分配 ${s.count} 人</div>
+          </button>`);
+        });
+      } else {
+        if (state.planMode === "scheme") {
+          state.planMode = "template";
+          state.plan = state.plan || "B";
+          state.schemeId = null;
+        }
+        PLANS.forEach(p => {
+          const on = state.planMode === "template" && state.plan === p.id;
+          cards.push(`<button type="button" class="sel-card plan-card ${on ? "active" : ""}" data-kind="tpl" data-id="${p.id}" onclick="pickPlan('${p.id}')">
+            <div class="pn">${p.name}</div>
+            <div class="pp">${p.pct}<small>%</small></div>
+          </button>`);
+        });
+      }
+
+      const skipOn = state.planMode === "skip";
+      cards.push(`<button type="button" class="sel-card plan-card skip ${skipOn ? "active" : ""}" data-kind="skip" onclick="pickSkip()">
+        <div class="pn">暂不分配</div>
+      </button>`);
+      if (cards.length > 6) {
+        cards.push(`<button type="button" class="plan-more-link" onclick="openCommissionSettings()">更多</button>`);
+      }
+      strip.innerHTML = cards.join("");
+      ensureSelectedVisible("planStrip");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+
+    function pickPlan(id) {
+      state.planMode = "template"; state.plan = id; state.schemeId = null; renderPlans();
+    }
+    function pickSkip() {
+      state.planMode = "skip"; state.plan = null; state.schemeId = null; renderPlans();
+    }
+    function pickExistScheme(id) {
+      state.planMode = "scheme"; state.plan = null; state.schemeId = id;
+      if (state.hasOwnSchemesDemo) syncSchemesFromDemo();
+      renderPlans();
+    }
+
+    function openCommissionSettings() {
+      renderCommissionPage();
+      const page = document.getElementById("commissionPage");
+      page.classList.add("open");
+      page.setAttribute("aria-hidden", "false");
+    }
+    function closeCommissionSettings() {
+      const page = document.getElementById("commissionPage");
+      page.classList.remove("open");
+      page.setAttribute("aria-hidden", "true");
+      renderPlans();
+    }
+    function renderCommissionPage() {
+      const box = document.getElementById("commissionList");
+      const list = state.hasOwnSchemesDemo ? FULL_SCHEMES : [];
+      if (!list.length) {
+        box.innerHTML = `<p class="hint" style="margin:0">暂无自有方案。保存模板卡时将按模板自动新建。</p>`;
+        return;
+      }
+      box.innerHTML = list.map(s => `
+        <div class="scheme-item">
+          <div>
+            <div>${escapeHtml(s.name)}</div>
+            <div class="meta">已分配 ${s.count} 人</div>
+          </div>
+          <button type="button" class="link" style="border:0;background:transparent;color:var(--brand);font-size:14px;cursor:pointer"
+            onclick="pickExistScheme('${s.id}');closeCommissionSettings()">选用</button>
+        </div>`).join("");
+    }
+
+    function renderTitles() {
+      const plus = `<button type="button" class="sel-card pick-add" onclick="openTitleMore()" aria-label="选择头衔">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>`;
+      document.getElementById("titleGrid").innerHTML = state.titles.map(t => `
+        <button type="button" class="sel-card pick-card ${state.title === t ? "active" : ""}" onclick="pickTitle('${escapeAttr(t)}')">${escapeHtml(t)}</button>`).join("") + plus;
+      ensureSelectedVisible("titleGrid", ".pick-card.active");
+    }
+    function escapeAttr(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+    function pickTitle(t) { state.title = t; renderTitles(); }
+
+    function openTitleMore() {
+      state.titleDraft = state.title;
+      state.titleEditingList = false;
+      state.titleSheetMode = "list";
+      state.renamingTitle = null;
+      syncTitleSheetMode();
+      renderTitleSheet();
+      document.getElementById("titleSheet").classList.add("open");
+    }
+    function closeTitleMore() {
+      document.getElementById("titleSheet").classList.remove("open");
+      state.titleEditingList = false;
+      state.titleSheetMode = "list";
+      state.renamingTitle = null;
+    }
+    function syncTitleSheetMode() {
+      const list = state.titleSheetMode === "list";
+      document.getElementById("titleListPane").classList.toggle("show", list);
+      document.getElementById("titleAddPane").classList.toggle("show", !list);
+      document.getElementById("titleSheetTitle").textContent = list ? "选择头衔" : "新增头衔";
+    }
+    function enterTitleAdd() {
+      if (!state.addRankYn) return;
+      if (state.titleEditingList) return toast("请先关闭编辑模式");
+      state.titleSheetMode = "add";
+      document.getElementById("titleInput").value = "";
+      document.getElementById("titleCount").textContent = "0/5";
+      syncTitleSheetMode();
+      setTimeout(() => document.getElementById("titleInput").focus(), 0);
+    }
+    function exitTitleAdd() {
+      state.titleSheetMode = "list";
+      syncTitleSheetMode();
+    }
+    function renderTitleSheet() {
+      document.getElementById("btnAddTitle").style.display = state.addRankYn ? "" : "none";
+      document.getElementById("btnEditTitle").style.display = state.editRankYn ? "" : "none";
+      document.getElementById("btnEditTitle").textContent = state.titleEditingList ? "关闭" : "编辑";
+      const list = document.getElementById("titleList");
+      list.classList.toggle("editing", state.titleEditingList);
+      list.innerHTML = state.titles.map(t => {
+        const renaming = state.titleEditingList && state.renamingTitle === t;
+        if (renaming) {
+          return `<div class="title-row on">
+            <input class="tn-input" id="renameInput" maxlength="5" value="${escapeHtml(t)}" onclick="event.stopPropagation()" />
+            <button type="button" class="del" onclick="event.stopPropagation();deleteTitle('${escapeAttr(t)}')" aria-label="删除">${TRASH_SVG}</button>
+          </div>`;
+        }
+        return `<div class="title-row ${state.titleDraft === t ? "on" : ""}" onclick="onTitleRowClick('${escapeAttr(t)}')">
+          <span class="tn">${escapeHtml(t)}</span>
+          <button type="button" class="del" onclick="event.stopPropagation();deleteTitle('${escapeAttr(t)}')" aria-label="删除">${TRASH_SVG}</button>
+        </div>`;
+      }).join("");
+      if (state.renamingTitle) {
+        const input = document.getElementById("renameInput");
+        if (input) {
+          setTimeout(() => { input.focus(); input.select(); }, 0);
+          input.addEventListener("keydown", e => {
+            if (e.key === "Enter") { e.preventDefault(); commitRename(state.renamingTitle); }
+            if (e.key === "Escape") { state.renamingTitle = null; renderTitleSheet(); }
+          });
+          input.addEventListener("blur", () => setTimeout(() => {
+            if (state.renamingTitle) commitRename(state.renamingTitle);
+          }, 0));
+          input.addEventListener("input", e => {
+            let v = (e.target.value || "").replace(/[^\u4e00-\u9fa5]/g, "").slice(0, 5);
+            e.target.value = v;
+          });
+        }
+      }
+    }
+    function onTitleRowClick(t) {
+      if (state.titleEditingList) {
+        state.renamingTitle = t;
+        renderTitleSheet();
+        return;
+      }
+      state.titleDraft = t;
+      renderTitleSheet();
+    }
+    function commitRename(oldName) {
+      const input = document.getElementById("renameInput");
+      if (!input) { state.renamingTitle = null; return; }
+      let v = (input.value || "").trim();
+      if (!v) { toast("头衔内容不能为空"); input.focus(); return; }
+      if (!/^[\u4e00-\u9fa5]{1,5}$/.test(v)) { toast("头衔最多5个汉字"); input.focus(); return; }
+      if (v !== oldName && state.titles.includes(v)) { toast("头衔已存在"); input.focus(); return; }
+      state.titles = state.titles.map(x => x === oldName ? v : x);
+      if (state.titleDraft === oldName) state.titleDraft = v;
+      if (state.title === oldName) state.title = v;
+      state.renamingTitle = null;
+      renderTitleSheet();
+      renderTitles();
+    }
+    function toggleTitleEdit() {
+      if (!state.editRankYn) return;
+      if (state.titleEditingList && state.renamingTitle) commitRename(state.renamingTitle);
+      state.titleEditingList = !state.titleEditingList;
+      state.renamingTitle = null;
+      renderTitleSheet();
+    }
+    function deleteTitle(t) {
+      if (state.titles.length <= 1) return toast("至少保留一个头衔");
+      state.titles = state.titles.filter(x => x !== t);
+      if (state.titleDraft === t) state.titleDraft = state.titles[0];
+      if (state.title === t) state.title = state.titles[0];
+      if (state.renamingTitle === t) state.renamingTitle = null;
+      renderTitleSheet(); renderTitles();
+    }
+    function confirmTitlePick() {
+      if (state.titleEditingList) return toast("请先完成编辑");
+      if (!state.titleDraft) return toast("请选择头衔");
+      state.title = state.titleDraft;
+      closeTitleMore(); renderTitles();
+    }
+    function confirmTitleAdd() {
+      let v = (document.getElementById("titleInput").value || "").trim();
+      if (!v) return toast("头衔内容不能为空");
+      if (!/^[\u4e00-\u9fa5]{1,5}$/.test(v)) return toast("头衔最多5个汉字");
+      if (!state.titles.includes(v)) state.titles.push(v);
+      state.titleDraft = v;
+      state.title = v;
+      exitTitleAdd();
+      renderTitleSheet();
+      renderTitles();
+    }
+    document.getElementById("titleInput").addEventListener("input", e => {
+      let v = e.target.value || "";
+      v = v.replace(/[^\u4e00-\u9fa5]/g, "").slice(0, 5);
+      e.target.value = v;
+      document.getElementById("titleCount").textContent = `${v.length}/5`;
+    });
+
+    function renderRoles() {
+      const roles = visibleRoles();
+      if (!roles.some(r => r.id === state.role)) {
+        state.role = roles.find(r => r.id === "高级店员")?.id || roles[0]?.id || "";
+      }
+      document.getElementById("roleGrid").innerHTML = roles.map(r => {
+        const stars = Array.from({ length: r.stars }, () => STAR_SOLID).join("");
+        return `<button type="button" class="sel-card role-card ${state.role === r.id ? "active" : ""}" onclick="pickRole('${r.id}')">
+          <div class="stars">${stars}</div>
+          <div class="rn">${r.id}</div>
+        </button>`;
+      }).join("");
+    }
+    function pickRole(r) { state.role = r; renderRoles(); }
+
+    function persistDraft() {
+      const payload = {
+        name: state.name, phone: state.phone, salary: state.salary,
+        planMode: state.planMode, plan: state.plan, schemeId: state.schemeId,
+        title: state.title, titles: state.titles, role: state.role
+      };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (_) {}
+    }
+    function restoreDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (d.name) state.name = d.name;
+        if (d.phone) state.phone = d.phone;
+        if (typeof d.salary === "number") state.salary = d.salary;
+        if (d.planMode) state.planMode = d.planMode;
+        if (d.plan != null) state.plan = d.plan;
+        if (d.schemeId != null) state.schemeId = d.schemeId;
+        if (Array.isArray(d.titles) && d.titles.length) state.titles = d.titles;
+        if (d.title) state.title = d.title;
+        if (d.role) state.role = d.role;
+        state.isEditMode = true;
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function save() {
+      if (state.identityEditing && !commitIdentityEdit()) return;
+      if (!state.name) return toast("请填写姓名");
+      if (!/^[\u4e00-\u9fa5a-zA-Z0-9]{1,8}$/.test(state.name)) return toast("姓名最长8个字，仅支持中英文或数字");
+      if (!state.phone) return toast("请填写手机号");
+      if (!/^\d{11}$/.test(state.phone)) return toast("请输入11位手机号");
+      if (!state.title) return toast("请选择头衔");
+      if (!state.role) return toast("请选择角色");
+      persistDraft();
+      if (state.planMode === "skip" || !state.hasPerformancePerm) {
+        toast("已保存（暂不分配提成 · 原型不落库）");
+      } else if (state.planMode === "scheme") {
+        const s = EXISTING_SCHEMES.find(x => x.id === state.schemeId);
+        toast(`已保存（分配已有方案「${s?.name || ""}」· 原型不落库）`);
+      } else {
+        const p = PLANS.find(x => x.id === state.plan);
+        toast(`已保存（${p.name} ${p.pct}% · 自动新建/分配 · 原型不落库）`);
+      }
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(window.__t); window.__t = setTimeout(() => (el.style.display = "none"), 1800);
+    }
+
+    /* URL 兼容：?emptySchemes=1 */
+    const params = new URLSearchParams(location.search);
+    if (params.get("emptySchemes") === "1") {
+      state.hasOwnSchemesDemo = false;
+      EXISTING_SCHEMES = [];
+      state.planMode = "template";
+      state.plan = "B";
+      state.schemeId = null;
+    }
+
+    syncSchemesFromDemo();
+    if (state.hasOwnSchemesDemo && EXISTING_SCHEMES.length && state.planMode !== "skip") {
+      state.planMode = "scheme";
+      state.schemeId = state.schemeId || EXISTING_SCHEMES[0].id;
+      state.plan = null;
+    }
+
+    buildTicks();
+    bindRuler();
+    bindOptionStrips();
+    bindIdentityInputs();
+    applySalary(state.salary);
+    renderSalaryBig();
+    applyGateVisibility();
+    syncDemoNav();
+    renderPlans();
+    renderTitles();
+    renderRoles();
+    ensureAllSelectedVisible();
+  
+    function fitSheetHeight() {
+      const stage = document.querySelector(".stage");
+      const device = document.querySelector(".device");
+      if (!stage || !device) return;
+      const maxH = Math.round(device.clientHeight * 0.8);
+      const scrolls = [...stage.querySelectorAll(".scroll")].filter(el => !el.classList.contains("hidden"));
+      const prevH = stage.getBoundingClientRect().height || maxH;
+      stage.style.transition = "none";
+      stage.style.height = "auto";
+      scrolls.forEach(el => {
+        el.style.flex = "0 0 auto";
+        el.style.overflow = "visible";
+        el.style.maxHeight = "none";
+      });
+      const natural = Math.ceil(stage.getBoundingClientRect().height);
+      scrolls.forEach(el => {
+        el.style.flex = "";
+        el.style.overflow = "";
+        el.style.maxHeight = "";
+      });
+      const target = Math.min(Math.max(natural, 1), maxH);
+      stage.style.height = prevH + "px";
+      void stage.offsetHeight;
+      stage.style.transition = "height .22s ease";
+      stage.style.height = target + "px";
+    }
+    window.addEventListener("resize", () => fitSheetHeight());
+    requestAnimationFrame(() => requestAnimationFrame(() => fitSheetHeight()));
+  </script>
+</body>
+</html>

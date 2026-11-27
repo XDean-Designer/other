@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>新建产品 · 剑琅联盟</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F7F7F7; --brand: #F32F41; --brand-soft: #FFF2F2;
+      --text-title: #333; --text-secondary: #929292; --border: #D7D7D5; --divider: #EDEDED;
+      --radius-input: 8px;
+      --font: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans SC", sans-serif;
+      --card-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font); background: #e8e8e8; color: var(--text-title);
+      -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; align-items: flex-start;
+      gap: 20px; padding: 24px 24px 48px; min-height: 100vh;
+    }
+    .demo-nav {
+      width: 160px; flex-shrink: 0; margin-top: 24px; max-height: calc(100vh - 48px);
+      overflow-y: auto; background: #fff; border-radius: 12px; padding: 12px 10px 16px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.08); scrollbar-width: thin;
+    }
+    .demo-nav .nav-group { margin-bottom: 14px; }
+    .demo-nav .nav-group:last-child { margin-bottom: 0; }
+    .demo-nav .nav-title {
+      font-size: 11px; font-weight: 600; color: #888; margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .demo-nav .nav-hint {
+      font-size: 10px; color: #A0A0A0; line-height: 1.4; margin: -2px 0 8px;
+    }
+    .demo-nav .nav-item {
+      width: 100%; border: 0; background: transparent; text-align: left;
+      padding: 8px 8px; border-radius: 8px; font-size: 12px; font-family: inherit;
+      color: #333; cursor: pointer; margin-bottom: 2px;
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .demo-nav .nav-item:hover { background: #F7F7F7; }
+    .demo-nav .nav-item.on {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+    }
+    .device {
+      width: 390px; height: 844px; position: relative; flex-shrink: 0;
+      background: #F2F2F2; overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+    .device-bg {
+      position: absolute; inset: 0; padding: 72px 24px 0;
+      font-size: 14px; color: #A0A0A0; text-align: center; line-height: 1.6;
+      pointer-events: none;
+    }
+    .page-scrim {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; z-index: 10;
+    }
+    .stage {
+      width: 100%; height: auto; max-height: 80%; background: #fff;
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      border-radius: 16px 16px 0 0;
+      transition: height .22s ease;
+      animation: sheetUp .3s ease;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-handle-top {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px;
+      margin: 8px auto 0; flex-shrink: 0;
+    }
+    .title-bar {
+      height: 44px; background: #fff; display: flex; align-items: center; position: relative; flex-shrink: 0;
+      box-shadow: 0 0.5px 0 var(--divider);
+    }
+    .title-bar .back { width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; }
+    .title-bar .back svg { width: 24px; height: 24px; stroke: #333; stroke-width: 2; fill: none; }
+    .title-bar .title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 500; bottom: 10px; }
+    .scroll {
+      flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; min-height: 0;
+      padding: 0 0 8px; background: #fff; -webkit-overflow-scrolling: touch;
+    }
+    .block { position: relative; padding: 16px; overflow: visible; background: #fff; }
+    .block + .block::before {
+      content: ""; position: absolute; top: 0; left: 16px; right: 16px;
+      height: 0.5px; background: var(--divider); pointer-events: none;
+    }
+    .label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .label { font-size: 15px; font-weight: 600; color: #333; }
+    .label.weak { font-size: 14px; font-weight: 500; color: #666; }
+
+    .sel-card {
+      position: relative; border: 0; border-radius: 12px; background: #fff; color: #333;
+      font-family: inherit; cursor: pointer;
+      box-shadow: var(--card-shadow), inset 0 0 0 1px var(--border);
+      transition: background .14s ease, box-shadow .14s ease, color .14s ease, transform .1s ease;
+    }
+    .sel-card:active { transform: scale(0.98); }
+    .sel-card.active {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+      box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+    .sel-card:disabled, .plus-card:disabled {
+      opacity: 0.45; cursor: not-allowed; transform: none;
+    }
+
+    .pick-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; align-items: center;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      cursor: grab; user-select: none; -webkit-user-select: none;
+    }
+    .pick-strip:active, .pick-strip.dragging { cursor: grabbing; }
+    .pick-strip::-webkit-scrollbar { display: none; }
+    .pick-card {
+      flex: 0 0 auto; min-height: 40px; padding: 9px 14px; font-size: 14px; white-space: nowrap;
+    }
+    .name-block .pick-card { min-height: 36px; padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+    .plus-card {
+      flex: 0 0 40px; width: 40px; height: 40px; min-height: 40px; padding: 0;
+      display: grid; place-items: center; color: #999;
+    }
+    .name-block .plus-card { flex-basis: 36px; width: 36px; height: 36px; min-height: 36px; border-radius: 10px; }
+    .plus-card svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .strip-more {
+      flex: 0 0 auto; align-self: center; border: 0; background: transparent;
+      padding: 0 10px; height: 40px; display: inline-flex; align-items: center;
+      color: var(--text-secondary); font-size: 13px; font-family: inherit;
+      text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+      white-space: nowrap;
+    }
+    .name-tag {
+      position: relative; flex: 0 0 auto; min-height: 40px; padding: 9px 28px 9px 14px; font-size: 14px; white-space: nowrap;
+    }
+    .name-block .name-tag { min-height: 36px; padding: 7px 26px 7px 12px; font-size: 13px; border-radius: 10px; }
+    .name-tag .x {
+      position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
+      border: 0; background: #333; color: #fff; cursor: pointer; padding: 0;
+      display: grid; place-items: center;
+    }
+    .name-tag .x svg {
+      width: 10px; height: 10px; stroke: #fff; fill: none; stroke-width: 2.6;
+      stroke-linecap: round;
+    }
+    .strip-empty {
+      font-size: 13px; color: var(--text-secondary); padding: 8px 0;
+    }
+
+    /* 透气锚点 A：产品售价 · 加大触控 + 留白（禁热点图 / price-big） */
+    .price-block {
+      padding-top: 22px; padding-bottom: 24px;
+    }
+    .price-block .label { font-size: 16px; }
+    .price-block .pick-card,
+    .price-block .yen-entry,
+    .price-block .yen-chip {
+      min-height: 50px; padding: 12px 18px; font-size: 16px; font-weight: 500; border-radius: 14px;
+    }
+    .yen-entry { flex: 0 0 auto; min-height: 40px; padding: 9px 14px; font-size: 14px; white-space: nowrap; }
+    .yen-chip { position: relative; flex: 0 0 auto; min-height: 40px; padding: 9px 28px 9px 14px; font-size: 14px; white-space: nowrap; }
+    .yen-chip .x {
+      position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
+      border: 0; background: #333; color: #fff; cursor: pointer; padding: 0;
+      display: grid; place-items: center;
+    }
+    .yen-chip .x svg {
+      width: 10px; height: 10px; stroke: #fff; fill: none; stroke-width: 2.6;
+      stroke-linecap: round;
+    }
+    /* A · chip 变身金额编辑器 */
+    .yen-input {
+      height: 50px; width: 120px; flex: 0 0 auto; padding: 0 12px; border: 0; border-radius: 14px;
+      font-size: 16px; font-weight: 600; font-family: inherit; color: var(--brand); outline: none;
+      background: var(--brand-soft); box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+
+    /* M1 · 多规格区间仍在售价透气区：留白 + 略抬行高，非巨号 */
+    .price-range-text {
+      font-size: 17px; font-weight: 600; color: #333;
+      font-variant-numeric: tabular-nums; line-height: 1.45;
+      padding: 18px 4px 10px; letter-spacing: -0.01em;
+    }
+
+    .more-head {
+      width: 100%; border: 0; background: transparent; padding: 0;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-family: inherit;
+    }
+    .more-head .t { font-size: 15px; font-weight: 500; }
+    .more-head .chev { width: 16px; height: 16px; color: #929292; transition: transform .18s ease; }
+    .more-head.open .chev { transform: rotate(180deg); }
+    .more-body { display: none; padding-top: 14px; }
+    .more-body.open { display: block; }
+    .more-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-top: 0.5px solid var(--divider); font-size: 14px; gap: 12px;
+    }
+    .more-row.plain { border-top: 0; padding-top: 0; }
+    .more-row .row-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .more-row .row-sub { font-size: 12px; color: var(--text-secondary); }
+    .link-btn {
+      border: 0; background: transparent; color: var(--brand); font-size: 14px;
+      font-family: inherit; cursor: pointer; padding: 0; white-space: nowrap; flex-shrink: 0;
+    }
+    .switch {
+      width: 46px; height: 28px; border-radius: 14px; border: 0; background: #E5E5EA;
+      position: relative; cursor: pointer; transition: background .2s ease; flex-shrink: 0;
+    }
+    .switch.on { background: var(--brand); }
+    .switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px;
+      border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+      transition: transform .2s ease;
+    }
+    .switch.on::after { transform: translateX(18px); }
+    .img-add {
+      width: 64px; height: 64px; border-radius: 10px; border: 0; background: #F5F5F5;
+      display: grid; place-items: center; cursor: pointer; color: #C0C0C0;
+    }
+    .img-add svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+
+    .bottom-bar { background: #fff; box-shadow: 0 -4px 8px -6px rgba(0,0,0,0.12); padding: 4px 16px 0; flex-shrink: 0; position: relative; z-index: 5; }
+    .bottom-bar.hidden { display: none; }
+    .bottom-bar .btn-primary {
+      width: 100%; height: 48px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-size: 16px; font-weight: 500;
+      font-family: inherit; cursor: pointer;
+    }
+    .safe-bottom { height: 34px; background: #fff; flex-shrink: 0; }
+    .toast {
+      position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+      background: rgba(51,51,51,0.92); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 8px;
+      display: none; z-index: 90; white-space: nowrap; max-width: 90%;
+    }
+
+    .sheet-mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-mask.open { display: flex; }
+    .sheet {
+      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+      padding: 0 16px 24px; max-height: 78%; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .sheet > .sheet-handle {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px; margin: 10px auto 14px; flex-shrink: 0;
+    }
+    .sheet-title { font-size: 16px; font-weight: 500; text-align: center; margin-bottom: 12px; flex-shrink: 0; }
+    .sheet-pane { display: none; flex: 1; min-height: 0; overflow-y: auto; }
+    .sheet-pane.show { display: block; }
+    .sheet-list { margin: 0 -4px 12px; }
+    .sheet-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 8px; border-bottom: 0.5px solid var(--divider); cursor: pointer; gap: 10px;
+      font-size: 15px;
+    }
+    .sheet-row.on { color: var(--brand); font-weight: 500; }
+    .sheet-row .sku-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .sheet-row .sku-price { font-size: 13px; color: var(--text-secondary); font-weight: 400; }
+    .sheet-row .check {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      box-shadow: inset 0 0 0 1.5px var(--border); background: #fff;
+      display: grid; place-items: center;
+    }
+    .sheet-row.on .check {
+      background: var(--brand); box-shadow: none; color: #fff;
+    }
+    .sheet-row .check svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.4; display: none; }
+    .sheet-row.on .check svg { display: block; }
+    .sheet-foot { padding-top: 4px; flex-shrink: 0; }
+    .sheet-foot .btn-primary {
+      width: 100%; height: 44px; border: 0; border-radius: 8px; background: var(--brand);
+      color: #fff; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .sheet-foot .btn-row { display: flex; gap: 10px; }
+    .sheet-foot .btn-ghost {
+      flex: 1; height: 44px; border: 0; border-radius: 8px; background: #F5F5F5;
+      color: #333; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .sheet-foot .btn-row .btn-primary { flex: 1; }
+    .input {
+      width: 100%; height: 40px; border: 1px solid var(--border); border-radius: var(--radius-input);
+      padding: 0 12px; font-size: 14px; font-family: inherit; color: #333; outline: none; background: #fff;
+    }
+    .input:focus { border-color: #A0A0A0; }
+    .suggest-scroll {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .suggest-scroll::-webkit-scrollbar { display: none; }
+    .name-capsule {
+      flex-shrink: 0; border: 0; border-radius: 999px; padding: 8px 14px;
+      font-size: 13px; font-family: inherit; background: #F2F2F7; color: #333; cursor: pointer;
+    }
+    .name-capsule:active { background: var(--brand-soft); color: var(--brand); }
+    .field-count { font-size: 12px; color: var(--text-secondary); text-align: right; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <aside class="demo-nav" aria-label="演示状态">
+    <div class="nav-group" data-group="cats">
+      <div class="nav-title">产品分类</div>
+      <button type="button" class="nav-item on" data-key="hasCats" data-val="1" onclick="setDemo('hasCats',true)">有分类</button>
+      <button type="button" class="nav-item" data-key="hasCats" data-val="0" onclick="setDemo('hasCats',false)">无分类</button>
+    </div>
+    <div class="nav-group" data-group="nameRec">
+      <div class="nav-title">名称推荐</div>
+      <button type="button" class="nav-item on" data-key="hasNameRecs" data-val="1" onclick="setDemo('hasNameRecs',true)">有</button>
+      <button type="button" class="nav-item" data-key="hasNameRecs" data-val="0" onclick="setDemo('hasNameRecs',false)">无</button>
+    </div>
+    <div class="nav-group" data-group="opts">
+      <div class="nav-title">选项数量</div>
+      <div class="nav-hint">仅分类/名称；售价恒≤3档</div>
+      <button type="button" class="nav-item on" data-key="optionCompact" data-val="0" onclick="setDemo('optionCompact',false)">常规 · 分类名可出更多</button>
+      <button type="button" class="nav-item" data-key="optionCompact" data-val="1" onclick="setDemo('optionCompact',true)">精简 · 分类名≤6</button>
+    </div>
+    <div class="nav-group" data-group="more">
+      <div class="nav-title">更多设置</div>
+      <button type="button" class="nav-item on" data-key="moreOpen" data-val="0" onclick="setDemo('moreOpen',false)">折叠</button>
+      <button type="button" class="nav-item" data-key="moreOpen" data-val="1" onclick="setDemo('moreOpen',true)">展开</button>
+    </div>
+    <div class="nav-group" data-group="inv">
+      <div class="nav-title">库存权限</div>
+      <button type="button" class="nav-item on" data-key="hasInvPerm" data-val="1" onclick="setDemo('hasInvPerm',true)">有</button>
+      <button type="button" class="nav-item" data-key="hasInvPerm" data-val="0" onclick="setDemo('hasInvPerm',false)">无</button>
+    </div>
+    <div class="nav-group" data-group="sku">
+      <div class="nav-title">关联规格</div>
+      <button type="button" class="nav-item on" data-key="linkedMultiSku" data-val="0" onclick="setDemo('linkedMultiSku',false)">未关联</button>
+      <button type="button" class="nav-item" data-key="linkedMultiSku" data-val="1" onclick="setDemo('linkedMultiSku',true)">已关联多规格</button>
+    </div>
+  </aside>
+
+  <div class="device">
+    <div class="device-bg">价目表（底层示意）<br/>点蒙层可关闭新建页</div>
+    <div class="page-scrim" onclick="if(event.target===this)toast('关闭新建产品')">
+  <div class="stage" id="stage" onclick="event.stopPropagation()">
+    <div class="sheet-handle-top" aria-hidden="true"></div>
+    <header class="title-bar">
+      <button class="back" type="button" onclick="toast('关闭新建产品')" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="title">新建产品</div>
+    </header>
+
+    <div class="scroll" id="mainScroll">
+      <section class="block">
+        <div class="label-row"><div class="label">产品分类</div></div>
+        <div class="pick-strip" id="catGrid"></div>
+      </section>
+
+      <section class="block price-block" id="priceBlock">
+        <div class="label-row"><div class="label">产品售价</div></div>
+        <div class="pick-strip" id="priceGrid"></div>
+        <div class="price-range-text" id="priceRangeText" hidden></div>
+      </section>
+
+      <section class="block name-block">
+        <div class="label-row">
+          <div class="label weak">产品名称</div>
+        </div>
+        <div class="pick-strip" id="nameGrid"></div>
+      </section>
+
+      <section class="block">
+        <button type="button" class="more-head" id="moreHead" onclick="toggleMore()">
+          <span class="t">更多设置</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="more-body" id="moreBody">
+          <div class="more-row plain" id="invRow">
+            <div class="row-main">
+              <span>关联库存</span>
+              <span class="row-sub" id="invSummary">未关联</span>
+            </div>
+            <button type="button" class="link-btn" onclick="openInventorySheet()">去设置</button>
+          </div>
+          <div class="more-row">
+            <span>产品图片</span>
+            <button type="button" class="img-add" onclick="toast('选图（示意）')" aria-label="添加图片">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <div class="more-row"><span>在售</span><button type="button" class="switch on" id="swSale" onclick="toggleSw('sale')"></button></div>
+          <div class="more-row"><span>置顶</span><button type="button" class="switch" id="swTop" onclick="toggleSw('top')"></button></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom-bar" id="bottomBar">
+      <button class="btn-primary" type="button" onclick="save()">保存产品</button>
+    </div>
+    <div class="safe-bottom"></div>
+
+    <div class="sheet-mask" id="optSheet" onclick="if(event.target===this)closeOptSheet()">
+      <div class="sheet" role="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title" id="optSheetTitle">选择</div>
+
+        <div class="sheet-pane show" id="optListPane">
+          <div class="sheet-list" id="optList"></div>
+          <div class="sheet-foot">
+            <button type="button" class="btn-primary" onclick="confirmOptPick()">完成</button>
+          </div>
+        </div>
+
+        <div class="sheet-pane" id="optAddPane">
+          <input class="input" id="optInput" placeholder="" />
+          <div class="field-count" id="optCount"></div>
+          <div class="suggest-scroll" id="optSuggest"></div>
+          <div class="sheet-foot" style="margin-top:16px">
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" onclick="exitOptAdd()">取消</button>
+              <button type="button" class="btn-primary" onclick="confirmOptAdd()">完成</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-pane" id="optInvPane">
+          <div class="sheet-list" id="invList"></div>
+          <div class="sheet-foot">
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" onclick="closeInventorySheet(false)">取消</button>
+              <button type="button" class="btn-primary" onclick="confirmInventory()">完成</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+    </div>
+  </div>
+
+  <script>
+    const PLUS_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+    const CHECK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>`;
+    const CLOSE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+
+    const CATS = [
+      { id: "洗护", pct: 36 },
+      { id: "造型", pct: 28 },
+      { id: "染烫材料", pct: 22 },
+      { id: "美甲用品", pct: 16 },
+      { id: "工具配件", pct: 12 },
+      { id: "其他", pct: 8 },
+      { id: "小食饮品", pct: 6 }
+    ];
+    const NAMES = {
+      "洗护": [
+        { id: "柔顺洗发水", pct: 38 }, { id: "控油洗发露", pct: 30 }, { id: "修护发膜", pct: 24 },
+        { id: "头皮清洁乳", pct: 18 }, { id: "护发素", pct: 14 }, { id: "免洗护发喷雾", pct: 10 }, { id: "氨基酸洗护套装", pct: 8 }
+      ],
+      "造型": [
+        { id: "定型喷雾", pct: 34 }, { id: "造型发蜡", pct: 28 }, { id: "弹力素", pct: 22 },
+        { id: "蓬松粉", pct: 16 }, { id: "发胶", pct: 12 }, { id: "造型乳", pct: 9 }
+      ],
+      "染烫材料": [
+        { id: "染膏单支", pct: 32 }, { id: "漂粉", pct: 26 }, { id: "双氧奶", pct: 22 },
+        { id: "烫发药剂", pct: 18 }, { id: "锁色护理液", pct: 14 }, { id: "褪色膏", pct: 10 }, { id: "调色剂", pct: 7 }
+      ],
+      "美甲用品": [
+        { id: "甲油胶", pct: 36 }, { id: "卸甲水", pct: 28 }, { id: "指甲锉", pct: 20 },
+        { id: "基础护理套装", pct: 15 }, { id: "装饰贴片", pct: 11 }, { id: "底胶封层", pct: 8 }
+      ],
+      "工具配件": [
+        { id: "剪发剪刀", pct: 30 }, { id: "电吹风机", pct: 26 }, { id: "梳具套装", pct: 20 },
+        { id: "夹板", pct: 16 }, { id: "围布", pct: 12 }, { id: "美发夹", pct: 8 }
+      ],
+      "其他": [
+        { id: "毛巾", pct: 34 }, { id: "一次性围脖", pct: 26 }, { id: "洗发帽", pct: 18 },
+        { id: "店用纸巾", pct: 14 }, { id: "香氛扩香", pct: 10 }
+      ],
+      "小食饮品": [
+        { id: "矿泉水", pct: 40 }, { id: "咖啡", pct: 28 }, { id: "茶饮", pct: 20 },
+        { id: "小食拼盘", pct: 14 }, { id: "果汁", pct: 10 }
+      ]
+    };
+    const PRICE_BY_NAME = {
+      "柔顺洗发水": 68, "控油洗发露": 78, "修护发膜": 98, "头皮清洁乳": 88, "护发素": 58, "免洗护发喷雾": 48, "氨基酸洗护套装": 168,
+      "定型喷雾": 58, "造型发蜡": 68, "弹力素": 48, "蓬松粉": 88, "发胶": 38, "造型乳": 52,
+      "染膏单支": 128, "漂粉": 98, "双氧奶": 48, "烫发药剂": 158, "锁色护理液": 88, "褪色膏": 108, "调色剂": 78,
+      "甲油胶": 68, "卸甲水": 28, "指甲锉": 18, "基础护理套装": 98, "装饰贴片": 36, "底胶封层": 48,
+      "剪发剪刀": 268, "电吹风机": 398, "梳具套装": 88, "夹板": 228, "围布": 48, "美发夹": 26,
+      "毛巾": 28, "一次性围脖": 12, "洗发帽": 18, "店用纸巾": 16, "香氛扩香": 68,
+      "矿泉水": 5, "咖啡": 18, "茶饮": 15, "小食拼盘": 28, "果汁": 16
+    };
+    const PRICE_BY_CAT = {
+      "洗护": 68, "造型": 58, "染烫材料": 128, "美甲用品": 68, "工具配件": 88, "其他": 28, "小食饮品": 15
+    };
+    /** 售价常用三档（对齐项目时长）；自定义并入后升序取可见三 */
+    const AMOUNT_COMMON = ["48", "68", "128"];
+    const CAT_SUGGEST = ["头皮护理", "美睫耗材", "身体护理", "假发配件", "店务耗材"];
+    const NAME_SUGGEST = {
+      "洗护": ["柔顺洗护套", "控油洗护组", "修护精油", "头皮护理液", "深层清洁露"],
+      "造型": ["哑光发泥", "空气感喷雾", "卷发乳", "碎发膏", "造型套装"],
+      "染烫材料": ["植物染膏", "酸性烫", "漂染护理", "显色剂", "染后护理"],
+      "美甲用品": ["光疗灯", "软化剂", "彩绘笔", "甲油套装", "护理油"],
+      "工具配件": ["卷发棒", "排梳", "推剪", "美发刷", "支架"],
+      "其他": ["拖鞋", "浴袍", "杯具", "收纳盒", "清洁剂"],
+      "小食饮品": ["气泡水", "拿铁", "果盘", "能量棒", "花茶"]
+    };
+    const MOCK_SKUS = [
+      { id: "sku1", name: "柔顺洗发水 · 250ml", price: 68 },
+      { id: "sku2", name: "柔顺洗发水 · 500ml", price: 98 },
+      { id: "sku3", name: "控油洗发露 · 250ml", price: 78 },
+      { id: "sku4", name: "修护发膜 · 200ml", price: 108 },
+      { id: "sku5", name: "定型喷雾 · 300ml", price: 58 },
+      { id: "sku6", name: "染膏单支 · 自然黑", price: 128 }
+    ];
+
+    const state = {
+      hasCats: true,
+      hasNameRecs: true,
+      optionCompact: false,
+      hasInvPerm: true,
+      linkedMultiSku: false,
+      cat: "洗护",
+      catCustom: null,
+      name: "柔顺洗发水",
+      nameCustom: null,
+      price: 68,
+      priceCustom: null,
+      priceDirty: false,
+      priceEditing: false,
+      sale: true,
+      top: false,
+      moreOpen: false,
+      linkedSkuIds: [],
+      invDraft: [],
+      priceRange: null,
+      sheetMode: "list",
+      sheetKind: null,
+      sheetDraft: null
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(window.__t); window.__t = setTimeout(() => (el.style.display = "none"), 1800);
+    }
+    function escAttr(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+    function formatYen(n) {
+      const num = Number(n);
+      if (!Number.isFinite(num)) return "0";
+      const rounded = Math.round(num * 100) / 100;
+      if (Number.isInteger(rounded)) return String(rounded);
+      return rounded.toFixed(2).replace(/\.?0+$/, m => m.includes(".") ? m.replace(/0+$/, "").replace(/\.$/, "") : m);
+    }
+    function normalizePrice(v) {
+      v = Number(v);
+      if (!Number.isFinite(v) || v < 0) return 0;
+      return Math.round(v * 100) / 100;
+    }
+    function topByPct(list) { return list.reduce((a, b) => ((b.pct || 0) > (a.pct || 0) ? b : a), list[0]); }
+    function defaultNameFor(cat) {
+      if (!state.hasNameRecs) return null;
+      const list = NAMES[cat] || [];
+      return list.length ? topByPct(list).id : null;
+    }
+    function defaultPriceFor(name, cat) {
+      if (name && PRICE_BY_NAME[name] != null) return PRICE_BY_NAME[name];
+      if (cat && PRICE_BY_CAT[cat] != null) return PRICE_BY_CAT[cat];
+      return 68;
+    }
+    function isRangeMode() {
+      return !!(state.linkedMultiSku && state.priceRange && state.linkedSkuIds.length >= 2);
+    }
+
+    function ensureSelectedVisible(stripId) {
+      const strip = document.getElementById(stripId);
+      if (!strip) return;
+      const active = strip.querySelector(".sel-card.active");
+      if (!active) return;
+      requestAnimationFrame(() => {
+        const sRect = strip.getBoundingClientRect();
+        const aRect = active.getBoundingClientRect();
+        if (aRect.left < sRect.left || aRect.right > sRect.right) {
+          active.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+        }
+      });
+    }
+    function bindHScrollDrag(el) {
+      if (!el || el.__hDragBound) return;
+      el.__hDragBound = true;
+      let down = false, moved = false, startX = 0, startScroll = 0;
+      const THRESHOLD = 6;
+      el.addEventListener("mousedown", e => {
+        if (e.button !== 0) return;
+        down = true; moved = false;
+        startX = e.clientX; startScroll = el.scrollLeft;
+        el.classList.add("dragging");
+      });
+      window.addEventListener("mousemove", e => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > THRESHOLD) moved = true;
+        if (moved) { el.scrollLeft = startScroll - dx; e.preventDefault(); }
+      });
+      window.addEventListener("mouseup", () => {
+        if (!down) return;
+        down = false; el.classList.remove("dragging");
+      });
+      el.addEventListener("click", e => {
+        if (!moved) return;
+        e.preventDefault(); e.stopPropagation(); moved = false;
+      }, true);
+      el.addEventListener("dragstart", e => e.preventDefault());
+    }
+
+    function visibleCats() {
+      if (!state.hasCats) return [];
+      const list = state.optionCompact ? CATS.slice(0, 5) : CATS.slice();
+      if (state.cat && !list.some(c => c.id === state.cat) && CATS.some(c => c.id === state.cat)) {
+        const cur = CATS.find(c => c.id === state.cat);
+        return list.slice(0, 4).concat([cur]);
+      }
+      return list;
+    }
+    function visibleNames() {
+      if (!state.hasNameRecs || !state.hasCats) return [];
+      const full = NAMES[state.cat] || [];
+      const list = state.optionCompact ? full.slice(0, 5) : full.slice();
+      if (state.name && !list.some(n => n.id === state.name) && full.some(n => n.id === state.name)) {
+        const cur = full.find(n => n.id === state.name);
+        return list.slice(0, 4).concat([cur]);
+      }
+      return list;
+    }
+    function yenAmountPool() {
+      const sug = String(defaultPriceFor(state.name, state.cat));
+      const set = new Set();
+      const out = [];
+      const push = v => {
+        const s = String(v);
+        if (!s || set.has(s)) return;
+        set.add(s); out.push(s);
+      };
+      push(sug);
+      AMOUNT_COMMON.forEach(push);
+      if (state.priceCustom != null) push(state.priceCustom);
+      if (state.price != null && state.price !== "") push(String(state.price));
+      return out.sort((a, b) => Number(a) - Number(b));
+    }
+    /** 售价档对齐项目时长：升序后主路径最多 3；已选不在前三用最近邻凑满 */
+    function visibleYenAmounts() {
+      const sorted = yenAmountPool();
+      if (sorted.length <= 3) return sorted;
+      const cur = state.priceCustom != null ? String(state.priceCustom) : String(state.price);
+      const sel = cur && cur !== "" ? cur : null;
+      const selIdx = sel ? sorted.indexOf(sel) : -1;
+      if (selIdx < 0 || selIdx < 3) return sorted.slice(0, 3);
+      const scored = sorted.map((id, i) => ({ id, dist: Math.abs(i - selIdx) }));
+      scored.sort((a, b) => a.dist - b.dist || Number(a.id) - Number(b.id));
+      return scored.slice(0, 3).map(x => x.id).sort((a, b) => Number(a) - Number(b));
+    }
+    function optionCount(kind) {
+      if (kind === "cat") return visibleCats().length + (state.catCustom ? 1 : 0);
+      if (kind === "name") return visibleNames().length + (state.nameCustom ? 1 : 0);
+      return 0;
+    }
+
+    function syncDemoNav() {
+      document.querySelectorAll(".demo-nav .nav-item").forEach(el => {
+        const key = el.getAttribute("data-key");
+        const val = el.getAttribute("data-val");
+        let on = false;
+        if (key === "hasCats") on = state.hasCats === (val === "1");
+        else if (key === "hasNameRecs") on = state.hasNameRecs === (val === "1");
+        else if (key === "optionCompact") on = state.optionCompact === (val === "1");
+        else if (key === "moreOpen") on = state.moreOpen === (val === "1");
+        else if (key === "hasInvPerm") on = state.hasInvPerm === (val === "1");
+        else if (key === "linkedMultiSku") on = state.linkedMultiSku === (val === "1");
+        el.classList.toggle("on", on);
+      });
+    }
+    function syncMoreUI() {
+      document.getElementById("moreHead").classList.toggle("open", state.moreOpen);
+      document.getElementById("moreBody").classList.toggle("open", state.moreOpen);
+      document.getElementById("invRow").style.display = state.hasInvPerm ? "" : "none";
+      updateInvSummary();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+    function updateInvSummary() {
+      const el = document.getElementById("invSummary");
+      if (!el) return;
+      const n = state.linkedSkuIds.length;
+      if (n === 0) el.textContent = "未关联";
+      else if (state.priceRange) el.textContent = `已关联 ${n} 个规格 · ¥${formatYen(state.priceRange.min)}–¥${formatYen(state.priceRange.max)}`;
+      else el.textContent = `已关联 ${n} 个规格`;
+    }
+    function syncBottomBar() {
+      const open = document.getElementById("optSheet").classList.contains("open");
+      document.getElementById("bottomBar").classList.toggle("hidden", open);
+    }
+    function applyLinkedDemo(on) {
+      if (on) {
+        state.linkedSkuIds = ["sku1", "sku2", "sku4"];
+        state.priceRange = { min: 68, max: 128 };
+        state.linkedMultiSku = true;
+        state.priceEditing = false;
+        state.priceCustom = null;
+      } else {
+        state.linkedSkuIds = [];
+        state.priceRange = null;
+        state.linkedMultiSku = false;
+        if (!state.priceDirty) {
+          state.price = defaultPriceFor(state.name, state.cat);
+          state.priceCustom = null;
+        }
+      }
+    }
+    function setDemo(key, value) {
+      if (key === "hasCats") {
+        state.hasCats = !!value;
+        if (!state.hasCats) {
+          state.cat = null;
+          state.catCustom = null;
+          state.name = null;
+          state.nameCustom = null;
+        } else {
+          state.cat = topByPct(CATS).id;
+          state.name = defaultNameFor(state.cat);
+          if (!state.priceDirty) {
+            state.price = defaultPriceFor(state.name, state.cat);
+            state.priceCustom = null;
+          }
+        }
+      } else if (key === "hasNameRecs") {
+        state.hasNameRecs = !!value;
+        if (!state.hasNameRecs) {
+          const inBuilt = (NAMES[state.cat] || []).some(n => n.id === state.name);
+          if (inBuilt && !state.nameCustom) state.name = null;
+        } else if (!state.name && state.hasCats) {
+          state.name = defaultNameFor(state.cat);
+          if (!state.priceDirty) {
+            state.price = defaultPriceFor(state.name, state.cat);
+            state.priceCustom = null;
+          }
+        }
+      } else if (key === "optionCompact") {
+        state.optionCompact = !!value;
+      } else if (key === "moreOpen") {
+        state.moreOpen = !!value;
+      } else if (key === "hasInvPerm") {
+        state.hasInvPerm = !!value;
+        if (!state.hasInvPerm) {
+          applyLinkedDemo(false);
+        }
+      } else if (key === "linkedMultiSku") {
+        if (!state.hasInvPerm && value) {
+          toast("无库存权限时不可关联规格");
+          syncDemoNav();
+          return;
+        }
+        applyLinkedDemo(!!value);
+        if (value) state.moreOpen = true;
+      }
+      syncDemoNav();
+      syncMoreUI();
+      render();
+    }
+
+    /* —— 横滑渲染 —— */
+    function renderCats() {
+      const grid = document.getElementById("catGrid");
+      if (!state.hasCats) {
+        grid.innerHTML = `<div class="strip-empty">暂无产品分类，请先创建</div>
+          <button type="button" class="sel-card plus-card" disabled aria-label="自定义分类">${PLUS_SVG}</button>`;
+        return;
+      }
+      const cards = visibleCats().map(c =>
+        `<button type="button" class="sel-card pick-card ${state.cat === c.id ? "active" : ""}" onclick="pickCat('${c.id}')">${c.id}</button>`
+      );
+      if (state.catCustom) {
+        const cus = state.catCustom;
+        cards.push(`<button type="button" class="sel-card name-tag ${state.cat === cus ? "active" : ""}" onclick="pickCat('${escAttr(cus)}')">${escHtml(cus)}<span class="x" onclick="event.stopPropagation();clearCustomCat()" aria-label="删除">${CLOSE_SVG}</span></button>`);
+      }
+      if (!state.catCustom) {
+        cards.push(`<button type="button" class="sel-card plus-card" onclick="openAddSheet('cat')" aria-label="自定义分类">${PLUS_SVG}</button>`);
+      }
+      if (optionCount("cat") > 6) {
+        cards.push(`<button type="button" class="strip-more" onclick="openListSheet('cat')">更多</button>`);
+      }
+      grid.innerHTML = cards.join("");
+      ensureSelectedVisible("catGrid");
+    }
+    function renderNames() {
+      const cards = [];
+      if (state.nameCustom) {
+        const cus = state.nameCustom;
+        cards.push(`<button type="button" class="sel-card name-tag ${state.name === cus ? "active" : ""}" onclick="pickName('${escAttr(cus)}')">${escHtml(cus)}<span class="x" onclick="event.stopPropagation();clearCustomName()" aria-label="删除">${CLOSE_SVG}</span></button>`);
+      }
+      visibleNames().forEach(n => {
+        if (state.nameCustom && n.id === state.nameCustom) return;
+        cards.push(`<button type="button" class="sel-card pick-card ${state.name === n.id ? "active" : ""}" onclick="pickName('${n.id}')">${n.id}</button>`);
+      });
+      if (!state.nameCustom && state.hasCats) {
+        cards.push(`<button type="button" class="sel-card plus-card" onclick="openAddSheet('name')" aria-label="自定义名称">${PLUS_SVG}</button>`);
+      }
+      if (!state.hasCats) {
+        cards.push(`<div class="strip-empty">请先选择产品分类</div>`);
+      } else if (!state.hasNameRecs && !state.nameCustom) {
+        /* 仅加号 */
+      }
+      if (optionCount("name") > 6) {
+        cards.push(`<button type="button" class="strip-more" onclick="openListSheet('name')">更多</button>`);
+      }
+      document.getElementById("nameGrid").innerHTML = cards.join("");
+      ensureSelectedVisible("nameGrid");
+    }
+    function renderPriceStrip() {
+      const grid = document.getElementById("priceGrid");
+      const rangeEl = document.getElementById("priceRangeText");
+      if (isRangeMode()) {
+        const { min, max } = state.priceRange;
+        grid.innerHTML = "";
+        grid.style.display = "none";
+        rangeEl.hidden = false;
+        rangeEl.textContent = `¥${formatYen(min)}–¥${formatYen(max)}`;
+        return;
+      }
+      rangeEl.hidden = true;
+      rangeEl.textContent = "";
+      grid.style.display = "";
+      const visible = visibleYenAmounts();
+      const cards = [];
+      const cur = state.priceCustom != null ? String(state.priceCustom) : String(state.price);
+      visible.forEach(amt => {
+        if (state.priceCustom != null && String(state.priceCustom) === amt) return;
+        const active = !state.priceEditing && cur === amt && state.priceCustom == null;
+        cards.push(`<button type="button" class="sel-card pick-card ${active ? "active" : ""}" onclick="pickYen('${amt}')">¥${amt}</button>`);
+      });
+      if (state.priceCustom != null && !state.priceEditing) {
+        cards.push(`<button type="button" class="sel-card yen-chip active">¥${state.priceCustom}<span class="x" onclick="clearYenCustom()" aria-label="删除">${CLOSE_SVG}</span></button>`);
+      } else if (state.priceEditing) {
+        cards.push(`<input class="yen-input" id="yenInline" inputmode="decimal" placeholder="金额" />`);
+      } else {
+        cards.push(`<button type="button" class="sel-card yen-entry" onclick="startYenEdit()">¥输入</button>`);
+      }
+      /* 售价档无「更多」（全局数值≤3 规则） */
+      grid.innerHTML = cards.join("");
+      ensureSelectedVisible("priceGrid");
+      if (state.priceEditing) {
+        const input = document.getElementById("yenInline");
+        setTimeout(() => input.focus(), 0);
+        input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); commitYenEdit(); } });
+        input.addEventListener("blur", () => setTimeout(() => commitYenEdit(), 120));
+      }
+    }
+
+    function pickYen(amt) {
+      state.price = normalizePrice(amt);
+      state.priceCustom = null;
+      state.priceDirty = true;
+      state.priceEditing = false;
+      renderPriceStrip();
+    }
+    function startYenEdit() {
+      state.priceEditing = true;
+      renderPriceStrip();
+    }
+    function clearYenCustom() {
+      state.priceCustom = null;
+      state.price = defaultPriceFor(state.name, state.cat);
+      state.priceDirty = false;
+      renderPriceStrip();
+    }
+    function commitYenEdit() {
+      if (!state.priceEditing) return;
+      const input = document.getElementById("yenInline");
+      if (!input) { state.priceEditing = false; return; }
+      const raw = (input.value || "").trim();
+      if (!raw) { state.priceEditing = false; renderPriceStrip(); return; }
+      if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
+        toast("请输入非负金额，最多两位小数");
+        input.focus(); return;
+      }
+      const v = normalizePrice(raw);
+      const pool = yenAmountPool();
+      state.price = v;
+      state.priceDirty = true;
+      state.priceEditing = false;
+      state.priceCustom = pool.includes(String(v)) ? null : String(v);
+      renderPriceStrip();
+    }
+
+    function pickCat(id) {
+      state.cat = id;
+      state.nameCustom = null;
+      state.name = state.hasNameRecs ? defaultNameFor(id) : null;
+      if (!state.priceDirty && !isRangeMode()) {
+        state.price = defaultPriceFor(state.name, id);
+        state.priceCustom = null;
+      }
+      render();
+    }
+    function pickName(id) {
+      state.name = id;
+      if (!state.priceDirty && !isRangeMode()) {
+        state.price = defaultPriceFor(id, state.cat);
+        state.priceCustom = null;
+      }
+      renderNames();
+      renderPriceStrip();
+    }
+    function clearCustomCat() {
+      const was = state.cat === state.catCustom;
+      state.catCustom = null;
+      if (was) pickCat(topByPct(CATS).id);
+      else renderCats();
+    }
+    function clearCustomName() {
+      const was = state.name === state.nameCustom;
+      state.nameCustom = null;
+      if (was) {
+        const n = defaultNameFor(state.cat);
+        if (n) pickName(n);
+        else { state.name = null; renderNames(); }
+      } else renderNames();
+    }
+
+    /* —— 同层 sheet —— */
+    function syncSheetPane() {
+      const mode = state.sheetMode;
+      document.getElementById("optListPane").classList.toggle("show", mode === "list");
+      document.getElementById("optAddPane").classList.toggle("show", mode === "add");
+      document.getElementById("optInvPane").classList.toggle("show", mode === "inv");
+    }
+    function openListSheet(kind) {
+      state.sheetKind = kind;
+      state.sheetMode = "list";
+      state.sheetDraft = kind === "cat" ? state.cat
+        : kind === "name" ? state.name
+        : (state.priceCustom != null ? String(state.priceCustom) : String(state.price));
+      const titles = { cat: "选择分类", name: "选择名称", price: "选择售价" };
+      document.getElementById("optSheetTitle").textContent = titles[kind];
+      renderOptList();
+      syncSheetPane();
+      document.getElementById("optSheet").classList.add("open");
+      syncBottomBar();
+    }
+    function openAddSheet(kind) {
+      if (kind === "cat" && state.catCustom) return;
+      if (kind === "name" && state.nameCustom) return;
+      if (!state.hasCats && kind !== "cat") return toast("请先创建产品分类");
+      state.sheetKind = kind;
+      state.sheetMode = "add";
+      const titles = { cat: "新增分类", name: "新增名称" };
+      document.getElementById("optSheetTitle").textContent = titles[kind];
+      const input = document.getElementById("optInput");
+      input.value = "";
+      input.inputMode = "text";
+      input.maxLength = kind === "cat" ? 12 : 16;
+      input.placeholder = kind === "cat" ? "请输入分类" : "请输入名称";
+      document.getElementById("optCount").textContent = `0/${input.maxLength}`;
+      renderOptSuggest();
+      syncSheetPane();
+      document.getElementById("optSheet").classList.add("open");
+      syncBottomBar();
+      setTimeout(() => input.focus(), 0);
+    }
+    function closeOptSheet() {
+      if (state.sheetMode === "inv") {
+        closeInventorySheet(false);
+        return;
+      }
+      document.getElementById("optSheet").classList.remove("open");
+      state.sheetKind = null;
+      state.sheetMode = "list";
+      syncBottomBar();
+    }
+    function exitOptAdd() {
+      if (state.sheetMode === "add") closeOptSheet();
+    }
+    function renderOptList() {
+      const kind = state.sheetKind;
+      let items = [];
+      if (kind === "cat") {
+        items = CATS.map(c => ({ id: c.id, label: c.id }));
+        if (state.catCustom) items.push({ id: state.catCustom, label: state.catCustom });
+      } else if (kind === "name") {
+        if (state.nameCustom) items.push({ id: state.nameCustom, label: state.nameCustom });
+        (NAMES[state.cat] || []).forEach(n => {
+          if (state.nameCustom && n.id === state.nameCustom) return;
+          items.push({ id: n.id, label: n.id });
+        });
+      } else if (kind === "price") {
+        yenAmountPool().forEach(v => items.push({ id: v, label: `¥${v}` }));
+      }
+      document.getElementById("optList").innerHTML = items.map(it =>
+        `<div class="sheet-row ${String(state.sheetDraft) === String(it.id) ? "on" : ""}" onclick="state.sheetDraft='${escAttr(it.id)}';renderOptList()">${escHtml(it.label)}</div>`
+      ).join("");
+    }
+    function renderOptSuggest() {
+      const kind = state.sheetKind;
+      let list = [];
+      if (kind === "cat") {
+        const blocked = new Set([...CATS.map(c => c.id), state.catCustom].filter(Boolean));
+        list = CAT_SUGGEST.filter(n => !blocked.has(n)).slice(0, 5);
+      } else if (kind === "name") {
+        const blocked = new Set([...(NAMES[state.cat] || []).map(n => n.id), state.nameCustom].filter(Boolean));
+        const pool = NAME_SUGGEST[state.cat] || [];
+        list = pool.filter(n => !blocked.has(n)).slice(0, 5);
+      }
+      document.getElementById("optSuggest").innerHTML = list.map(n =>
+        `<button type="button" class="name-capsule" onclick="pickSheetSuggest('${escAttr(n)}')">${escHtml(n)}</button>`
+      ).join("");
+    }
+    function confirmOptPick() {
+      if (state.sheetDraft == null || state.sheetDraft === "") return toast("请先选择");
+      const kind = state.sheetKind;
+      const id = state.sheetDraft;
+      closeOptSheet();
+      if (kind === "cat") pickCat(id);
+      else if (kind === "name") pickName(id);
+      else if (kind === "price") pickYen(id);
+    }
+    function pickSheetSuggest(text) {
+      const kind = state.sheetKind;
+      closeOptSheet();
+      if (kind === "cat") {
+        if (CATS.some(c => c.id === text)) pickCat(text);
+        else { state.catCustom = text; pickCat(text); }
+      } else if (kind === "name") {
+        const list = NAMES[state.cat] || [];
+        if (list.some(n => n.id === text)) pickName(text);
+        else { state.nameCustom = text; pickName(text); }
+      }
+    }
+    function confirmOptAdd() {
+      const kind = state.sheetKind;
+      const input = document.getElementById("optInput");
+      const v = (input.value || "").trim();
+      if (!v) return toast("内容不能为空");
+      if (kind === "cat") {
+        closeOptSheet();
+        if (CATS.some(c => c.id === v)) pickCat(v);
+        else { state.catCustom = v; pickCat(v); }
+      } else {
+        closeOptSheet();
+        const list = NAMES[state.cat] || [];
+        if (list.some(n => n.id === v)) pickName(v);
+        else { state.nameCustom = v; pickName(v); }
+      }
+    }
+    document.getElementById("optInput").addEventListener("input", e => {
+      const max = state.sheetKind === "cat" ? 12 : 16;
+      let v = (e.target.value || "").slice(0, max);
+      e.target.value = v;
+      document.getElementById("optCount").textContent = `${v.length}/${max}`;
+    });
+
+    /* —— 关联库存 sheet —— */
+    function openInventorySheet() {
+      if (!state.hasInvPerm) return;
+      state.sheetMode = "inv";
+      state.sheetKind = "inv";
+      state.invDraft = state.linkedSkuIds.slice();
+      document.getElementById("optSheetTitle").textContent = "关联库存";
+      renderInvList();
+      syncSheetPane();
+      document.getElementById("optSheet").classList.add("open");
+      syncBottomBar();
+    }
+    function closeInventorySheet(confirmed) {
+      if (!confirmed) state.invDraft = state.linkedSkuIds.slice();
+      document.getElementById("optSheet").classList.remove("open");
+      state.sheetKind = null;
+      state.sheetMode = "list";
+      syncBottomBar();
+    }
+    function renderInvList() {
+      document.getElementById("invList").innerHTML = MOCK_SKUS.map(sku => {
+        const on = state.invDraft.includes(sku.id);
+        return `<div class="sheet-row ${on ? "on" : ""}" onclick="toggleInvSku('${sku.id}')">
+          <div class="sku-meta"><span>${escHtml(sku.name)}</span><span class="sku-price">¥${formatYen(sku.price)}</span></div>
+          <div class="check">${CHECK_SVG}</div>
+        </div>`;
+      }).join("");
+    }
+    function toggleInvSku(id) {
+      const i = state.invDraft.indexOf(id);
+      if (i >= 0) state.invDraft.splice(i, 1);
+      else state.invDraft.push(id);
+      renderInvList();
+    }
+    function confirmInventory() {
+      state.linkedSkuIds = state.invDraft.slice();
+      const n = state.linkedSkuIds.length;
+      if (n >= 2) {
+        const prices = MOCK_SKUS.filter(s => state.linkedSkuIds.includes(s.id)).map(s => s.price);
+        state.priceRange = { min: Math.min(...prices), max: Math.max(...prices) };
+        state.linkedMultiSku = true;
+        state.priceEditing = false;
+        state.priceCustom = null;
+      } else {
+        state.priceRange = null;
+        state.linkedMultiSku = false;
+        if (n === 1) {
+          const sku = MOCK_SKUS.find(s => s.id === state.linkedSkuIds[0]);
+          if (sku && !state.priceDirty) {
+            state.price = sku.price;
+            state.priceCustom = null;
+          }
+        }
+      }
+      closeInventorySheet(true);
+      syncDemoNav();
+      updateInvSummary();
+      render();
+      toast(n ? `已关联 ${n} 个规格` : "已取消关联");
+    }
+
+    function toggleSw(which) {
+      if (which === "sale") { state.sale = !state.sale; document.getElementById("swSale").classList.toggle("on", state.sale); }
+      if (which === "top") { state.top = !state.top; document.getElementById("swTop").classList.toggle("on", state.top); }
+    }
+    function toggleMore() {
+      state.moreOpen = !state.moreOpen;
+      syncDemoNav();
+      syncMoreUI();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+
+    function render() {
+      renderCats();
+      renderNames();
+      renderPriceStrip();
+      syncMoreUI();
+      document.getElementById("swSale").classList.toggle("on", state.sale);
+      document.getElementById("swTop").classList.toggle("on", state.top);
+    }
+
+    function save() {
+      if (!state.hasCats || !state.cat) return toast("请先创建产品分类");
+      if (!state.name) return toast("请输入产品名称");
+      if (!isRangeMode()) {
+        if (state.price == null || state.price === "") return toast("请设置产品售价");
+      }
+      const priceTxt = isRangeMode()
+        ? `¥${formatYen(state.priceRange.min)}–¥${formatYen(state.priceRange.max)}`
+        : `¥${formatYen(state.price)}`;
+      toast(`已保存（${state.cat} · ${state.name} · ${priceTxt}）`);
+    }
+
+    syncDemoNav();
+    syncMoreUI();
+    render();
+    bindHScrollDrag(document.getElementById("catGrid"));
+    bindHScrollDrag(document.getElementById("nameGrid"));
+    bindHScrollDrag(document.getElementById("priceGrid"));
+    ensureSelectedVisible("catGrid");
+    ensureSelectedVisible("nameGrid");
+  
+    function fitSheetHeight() {
+      const stage = document.querySelector(".stage");
+      const device = document.querySelector(".device");
+      if (!stage || !device) return;
+      const maxH = Math.round(device.clientHeight * 0.8);
+      const scrolls = [...stage.querySelectorAll(".scroll")].filter(el => !el.classList.contains("hidden"));
+      const prevH = stage.getBoundingClientRect().height || maxH;
+      stage.style.transition = "none";
+      stage.style.height = "auto";
+      scrolls.forEach(el => {
+        el.style.flex = "0 0 auto";
+        el.style.overflow = "visible";
+        el.style.maxHeight = "none";
+      });
+      const natural = Math.ceil(stage.getBoundingClientRect().height);
+      scrolls.forEach(el => {
+        el.style.flex = "";
+        el.style.overflow = "";
+        el.style.maxHeight = "";
+      });
+      const target = Math.min(Math.max(natural, 1), maxH);
+      stage.style.height = prevH + "px";
+      void stage.offsetHeight;
+      stage.style.transition = "height .22s ease";
+      stage.style.height = target + "px";
+    }
+    window.addEventListener("resize", () => fitSheetHeight());
+    requestAnimationFrame(() => requestAnimationFrame(() => fitSheetHeight()));
+  </script>
+</body>
+</html>

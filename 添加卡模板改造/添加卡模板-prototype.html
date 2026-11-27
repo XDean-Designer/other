@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>添加卡模板 · 剑琅联盟</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F7F7F7; --brand: #F32F41; --brand-soft: #FFF2F2;
+      --text-title: #333; --text-secondary: #929292; --border: #D7D7D5; --divider: #EDEDED;
+      --radius-input: 8px;
+      --font: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans SC", sans-serif;
+      --card-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font); background: #e8e8e8; color: var(--text-title);
+      -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; align-items: flex-start;
+      gap: 20px; padding: 24px 24px 48px; min-height: 100vh;
+    }
+    .demo-nav {
+      width: 160px; flex-shrink: 0; margin-top: 24px; max-height: calc(100vh - 48px);
+      overflow-y: auto; background: #fff; border-radius: 12px; padding: 12px 10px 16px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.08); scrollbar-width: thin;
+    }
+    .demo-nav .nav-group { margin-bottom: 14px; }
+    .demo-nav .nav-group:last-child { margin-bottom: 0; }
+    .demo-nav .nav-title {
+      font-size: 11px; font-weight: 600; color: #888; margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .demo-nav .nav-hint {
+      font-size: 10px; color: #A0A0A0; line-height: 1.4; margin: -2px 0 8px;
+    }
+    .demo-nav .nav-item {
+      width: 100%; border: 0; background: transparent; text-align: left;
+      padding: 8px 8px; border-radius: 8px; font-size: 12px; font-family: inherit;
+      color: #333; cursor: pointer; margin-bottom: 2px;
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .demo-nav .nav-item:hover { background: #F7F7F7; }
+    .demo-nav .nav-item.on {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+    }
+    .device {
+      width: 390px; height: 844px; position: relative; flex-shrink: 0;
+      background: #F2F2F2; overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+    .device-bg {
+      position: absolute; inset: 0; padding: 72px 24px 0;
+      font-size: 14px; color: #A0A0A0; text-align: center; line-height: 1.6;
+      pointer-events: none;
+    }
+    .page-scrim {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; z-index: 10;
+    }
+    .stage {
+      width: 100%; height: auto; max-height: 80%; background: #fff;
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      border-radius: 16px 16px 0 0;
+      transition: height .22s ease;
+      animation: sheetUp .3s ease;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-handle-top {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px;
+      margin: 8px auto 0; flex-shrink: 0;
+    }
+    .title-bar {
+      height: 44px; background: #fff; display: flex; align-items: center; position: relative; flex-shrink: 0;
+      box-shadow: 0 0.5px 0 var(--divider);
+    }
+    .title-bar .back { width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; }
+    .title-bar .back svg { width: 24px; height: 24px; stroke: #333; stroke-width: 2; fill: none; }
+    .title-bar .title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 500; bottom: 10px; }
+    .scroll {
+      flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; min-height: 0;
+      padding: 0 0 8px; background: #fff; -webkit-overflow-scrolling: touch;
+    }
+    .block { position: relative; padding: 16px; overflow: visible; background: #fff; }
+    .block + .block::before {
+      content: ""; position: absolute; top: 0; left: 16px; right: 16px;
+      height: 0.5px; background: var(--divider); pointer-events: none;
+    }
+    .label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .label { font-size: 15px; font-weight: 600; color: #333; }
+    .label.weak { font-weight: 500; font-size: 14px; color: #666; }
+
+    /* 节奏 B：类型压密 → 金额通栏打断 → 名称再弱 */
+    .type-block {
+      padding-top: 12px; padding-bottom: 12px;
+    }
+    .type-block .label-row { margin-bottom: 8px; }
+    .type-block .label { font-size: 14px; }
+
+    .name-block {
+      padding-top: 12px; padding-bottom: 12px;
+    }
+    .name-block .label-row { margin-bottom: 8px; }
+    .name-block .label.weak {
+      font-size: 13px; font-weight: 500; color: var(--text-secondary);
+    }
+    .name-block .pick-card {
+      min-height: 36px; padding: 7px 12px; font-size: 13px; border-radius: 10px;
+    }
+    .name-block .plus-card {
+      flex-basis: 36px; width: 36px; height: 36px; min-height: 36px; border-radius: 10px;
+    }
+    .name-block .plus-card svg { width: 16px; height: 16px; }
+    .name-block .name-tag {
+      min-height: 36px; padding: 7px 26px 7px 12px; font-size: 13px; border-radius: 10px;
+    }
+
+    .sel-card {
+      position: relative; border: 0; border-radius: 12px; background: #fff; color: #333;
+      font-family: inherit; cursor: pointer;
+      box-shadow: var(--card-shadow), inset 0 0 0 1px var(--border);
+      transition: background .14s ease, box-shadow .14s ease, color .14s ease, transform .1s ease;
+    }
+    .sel-card:active { transform: scale(0.98); }
+    .sel-card.active {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+      box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+
+    /* padding 给自定义 chip 右上角 × 留出空间（overflow-x 会连带裁切 y） */
+    .pick-strip {
+      display: flex; gap: 10px; overflow-x: auto; align-items: center;
+      padding: 8px 8px 4px 0;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      cursor: grab; user-select: none; -webkit-user-select: none;
+    }
+    .pick-strip:active, .pick-strip.dragging { cursor: grabbing; }
+    .pick-strip::-webkit-scrollbar { display: none; }
+    .pick-card {
+      flex: 0 0 auto; min-height: 40px; padding: 9px 14px; font-size: 14px; white-space: nowrap;
+    }
+    .plus-card {
+      flex: 0 0 40px; width: 40px; height: 40px; min-height: 40px; padding: 0;
+      display: grid; place-items: center; color: #999;
+    }
+    .plus-card svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .strip-more {
+      flex: 0 0 auto; align-self: center; border: 0; background: transparent;
+      padding: 0 10px; height: 40px; display: inline-flex; align-items: center;
+      color: var(--text-secondary); font-size: 13px; font-family: inherit;
+      text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+      white-space: nowrap;
+    }
+    .name-tag {
+      position: relative; flex: 0 0 auto; min-height: 40px; padding: 9px 28px 9px 14px; font-size: 14px; white-space: nowrap;
+    }
+    .name-tag .x {
+      position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
+      border: 0; background: #333; color: #fff; cursor: pointer; padding: 0;
+      display: grid; place-items: center;
+    }
+    .name-tag .x svg {
+      width: 10px; height: 10px; stroke: #fff; fill: none; stroke-width: 2.6; stroke-linecap: round;
+    }
+
+    /* 透气锚点 P + 方案 B：白底 + 发丝划线 · 加大触控/留白（禁热点图 / price-big） */
+    .price-block {
+      padding: 28px 16px 32px;
+      background: #fff;
+    }
+    .price-block .label-row { margin-bottom: 16px; }
+    .price-block .label {
+      font-size: 17px; font-weight: 700; letter-spacing: 0.02em;
+    }
+    .price-block .pick-strip { gap: 12px; }
+    .price-block .pick-card,
+    .price-block .yen-entry,
+    .price-block .yen-chip {
+      min-height: 56px; padding: 14px 20px; font-size: 17px; font-weight: 600;
+      border-radius: 16px;
+    }
+    .price-block .yen-chip { padding-right: 32px; }
+
+    .yen-entry { flex: 0 0 auto; min-height: 40px; padding: 9px 14px; font-size: 14px; white-space: nowrap; }
+    .yen-chip { position: relative; flex: 0 0 auto; min-height: 40px; padding: 9px 28px 9px 14px; font-size: 14px; white-space: nowrap; }
+    .yen-chip .x {
+      position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
+      border: 0; background: #333; color: #fff; cursor: pointer; padding: 0;
+      display: grid; place-items: center;
+    }
+    .yen-chip .x svg {
+      width: 10px; height: 10px; stroke: #fff; fill: none; stroke-width: 2.6; stroke-linecap: round;
+    }
+    /* A · chip 变身金额编辑器 */
+    .yen-input {
+      height: 40px; width: 110px; flex: 0 0 auto; padding: 0 12px; border: 0; border-radius: 12px;
+      font-size: 14px; font-family: inherit; color: var(--brand); outline: none;
+      background: var(--brand-soft); box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+    .price-block .yen-input {
+      height: 56px; width: 128px; border-radius: 16px; font-size: 17px; font-weight: 700;
+    }
+
+    .disc-panel { margin-top: 12px; padding: 12px; border-radius: 14px; background: #FAFAFA; }
+    .mode-seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 3px; border-radius: 10px;
+      background: #EFEFF0; margin-bottom: 12px;
+    }
+    .mode-seg button {
+      border: 0; background: transparent; border-radius: 8px; height: 34px;
+      font-size: 13px; font-family: inherit; color: #666; cursor: pointer;
+    }
+    .mode-seg button.on { background: #fff; color: var(--brand); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex-shrink: 0; border: 0; border-radius: 16px; padding: 7px 12px; font-size: 12px;
+      font-family: inherit; background: #fff; color: #666; cursor: pointer;
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+    .cat-pill.active { background: var(--brand-soft); color: var(--brand); font-weight: 500; box-shadow: inset 0 0 0 1.5px var(--brand); }
+    .cat-pill .dv { margin-left: 4px; font-weight: 600; }
+    .disc-track-wrap { position: relative; height: 48px; margin: 8px 4px 4px; touch-action: none; user-select: none; }
+    .disc-track {
+      position: absolute; left: 0; right: 0; top: 22px; height: 4px; border-radius: 2px;
+      background: linear-gradient(90deg, #FFE0E3, #F32F41 45%, #D7D7D5);
+    }
+    .disc-knob {
+      position: absolute; top: 14px; width: 20px; height: 20px; margin-left: -10px;
+      border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--brand), 0 2px 8px rgba(243,47,65,0.25); z-index: 2;
+    }
+    .disc-bubble {
+      position: absolute; top: -2px; transform: translateX(-50%);
+      background: var(--brand); color: #fff; font-size: 11px; font-weight: 500;
+      padding: 3px 7px; border-radius: 7px; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 3;
+    }
+    .disc-bubble.show { opacity: 1; }
+    .disc-ends { display: flex; justify-content: space-between; font-size: 11px; color: #B0B0B0; margin: 0 2px 10px; }
+    .disc-value-row { display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .step-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: 0; background: #fff;
+      color: #333; font-size: 20px; font-family: inherit; cursor: pointer;
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+    .disc-big {
+      border: 0; background: transparent; font-family: inherit; cursor: pointer;
+      font-size: 28px; font-weight: 700; color: #333; min-width: 96px; text-align: center;
+      padding: 4px 8px; border-radius: 10px;
+    }
+    /* B · 折扣面板附属数字输入 */
+    .disc-inline {
+      width: 100px; height: 40px; border: 1px solid var(--border); border-radius: 10px; text-align: center;
+      font-size: 24px; font-weight: 700; font-family: inherit; color: #333;
+      background: #fff; outline: none;
+    }
+    .disc-inline:focus { border-color: #A0A0A0; box-shadow: inset 0 0 0 0.5px #A0A0A0; }
+    .disc-done {
+      width: 100%; margin-top: 14px; height: 44px; border: 0; border-radius: 10px;
+      background: var(--brand); color: #fff; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+
+    .duration-box { margin-top: 12px; padding: 14px 12px; border-radius: 14px; background: #FAFAFA; }
+    .seg {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 3px; border-radius: 10px; background: #EFEFF0; margin-bottom: 16px;
+    }
+    .seg button {
+      border: 0; background: transparent; border-radius: 8px; height: 34px;
+      font-size: 13px; font-family: inherit; color: #666; cursor: pointer;
+    }
+    .seg button.on { background: #fff; color: var(--brand); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .dur-num-row { display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 16px; }
+    .dur-step {
+      width: 40px; height: 40px; border-radius: 50%; border: 0; background: #fff;
+      font-size: 22px; font-family: inherit; cursor: pointer; color: #333;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .dur-big {
+      border: 0; background: transparent; font-size: 36px; font-weight: 700; font-family: inherit;
+      width: 72px; text-align: center; color: #333; outline: none; font-variant-numeric: tabular-nums;
+    }
+    .unit-seg { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 3px; border-radius: 10px; background: #E8E8EA; }
+    .unit-seg button {
+      border: 0; background: transparent; border-radius: 8px; height: 36px;
+      font-size: 14px; font-family: inherit; color: #666; cursor: pointer;
+    }
+    .unit-seg button.on { background: #fff; color: #333; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .expire-row {
+      margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
+      padding: 12px; border-radius: 12px; background: #FAFAFA; font-size: 14px;
+    }
+    .expire-row button { border: 0; background: transparent; color: var(--brand); font-size: 14px; font-family: inherit; cursor: pointer; }
+
+    .item-card-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+    .item-card {
+      box-sizing: border-box;
+      width: calc((100% - 20px) / 3);
+      min-width: 0;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 12px;
+      background: #fff;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      color: #333;
+      box-shadow: var(--card-shadow), inset 0 0 0 1px var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .item-card.compact {
+      min-height: 0;
+      justify-content: center;
+      padding: 10px 12px;
+    }
+    .item-card.with-stepper {
+      min-height: 76px;
+      padding: 10px;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    .item-card.selected {
+      background: var(--brand-soft);
+      color: var(--brand);
+      box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+    .item-card .iname {
+      width: 100%;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.3;
+      word-break: break-all;
+      text-align: center;
+    }
+    .item-card .istep {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      width: 100%;
+      align-self: stretch;
+    }
+    .item-card .istep button {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      border: 0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFAFB 100%);
+      font-size: 16px;
+      font-family: inherit;
+      cursor: pointer;
+      color: #929292;
+      box-shadow:
+        0 1px 2px rgba(0,0,0,0.04),
+        inset 0 0 0 1px rgba(0,0,0,0.08);
+      line-height: 1;
+      padding: 0;
+    }
+    .item-card .istep button:active {
+      color: #6E6E6E;
+      background: #F5F5F6;
+    }
+    .item-card .istep .iqty {
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      border: 0;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      color: var(--brand);
+      font-weight: 600;
+      padding: 0;
+    }
+    .item-card .icount {
+      border: 0;
+      background: rgba(255,255,255,0.7);
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 4px 0;
+      text-align: center;
+      width: 100%;
+      align-self: stretch;
+      border-radius: 6px;
+    }
+    .other-sel-hint { margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
+
+    .times-stepper-wrap {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      padding: 8px 0 4px;
+    }
+    .times-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .times-stepper button {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFAFB 100%);
+      font-size: 22px;
+      font-family: inherit;
+      cursor: pointer;
+      color: #929292;
+      line-height: 1;
+      box-shadow:
+        0 0.5px 0 rgba(255,255,255,0.95) inset,
+        0 1px 2px rgba(0,0,0,0.04),
+        inset 0 0 0 1px rgba(0,0,0,0.08);
+    }
+    .times-stepper button:active {
+      background: linear-gradient(180deg, #F7F7F8 0%, #F0F0F2 100%);
+      color: #6E6E6E;
+      box-shadow:
+        0 1px 1px rgba(0,0,0,0.06) inset,
+        inset 0 0 0 1px rgba(0,0,0,0.1);
+      transform: scale(0.97);
+    }
+    .times-stepper .times-val {
+      min-width: 48px;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #111;
+      letter-spacing: -0.02em;
+    }
+    .times-stepper .times-unit {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: -10px;
+      margin-right: 2px;
+    }
+    .disc-custom-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .entry-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; font-size: 14px; gap: 12px; }
+    .icon-btn {
+      width: 36px; height: 36px; border: 0; background: transparent; border-radius: 10px;
+      display: grid; place-items: center; cursor: pointer; color: var(--brand); padding: 0;
+    }
+    .icon-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .icon-btn.muted { color: var(--text-secondary); }
+    .summary-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .summary-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 8px 10px 12px; border-radius: 10px; background: #FAFAFA; font-size: 13px;
+    }
+
+    .more-head {
+      width: 100%; border: 0; background: transparent; padding: 0;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-family: inherit;
+    }
+    .more-head .t { font-size: 15px; font-weight: 500; }
+    .more-head .chev { width: 16px; height: 16px; color: #929292; transition: transform .18s ease; }
+    .more-head.open .chev { transform: rotate(180deg); }
+    .more-body { display: none; padding-top: 14px; }
+    .more-body.open { display: block; }
+    .more-sec { padding: 12px 0; border-top: 0.5px solid var(--divider); }
+    .more-sec:first-child { border-top: 0; padding-top: 0; }
+    /* B · 附属 textarea */
+    .textarea {
+      width: 100%; min-height: 72px; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit; color: #333; resize: none; outline: none; background: #fff;
+    }
+    .textarea:focus { border-color: #A0A0A0; box-shadow: inset 0 0 0 0.5px #A0A0A0; }
+
+    .bottom-bar { background: #fff; box-shadow: 0 -4px 8px -6px rgba(0,0,0,0.12); padding: 4px 16px 0; flex-shrink: 0; position: relative; z-index: 5; }
+    .bottom-bar .btn-primary {
+      width: 100%; height: 48px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-size: 16px; font-weight: 500;
+      font-family: inherit; cursor: pointer;
+    }
+    .safe-bottom { height: 34px; background: #fff; flex-shrink: 0; }
+    .toast {
+      position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+      background: rgba(51,51,51,0.92); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 8px;
+      display: none; z-index: 90; white-space: nowrap; max-width: 90%;
+    }
+    .hidden { display: none !important; }
+
+    .mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .mask.open { display: flex; }
+    .mask .sheet {
+      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+      max-height: 78%; display: flex; flex-direction: column;
+    }
+    .sheet-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; flex-shrink: 0;
+    }
+    .sheet-head button { border: 0; background: transparent; font-size: 15px; font-family: inherit; cursor: pointer; padding: 0; }
+    .sheet-head .cancel { color: var(--text-secondary); }
+    .sheet-head .ok { color: var(--brand); font-weight: 500; }
+    .sheet-head .st { font-size: 16px; font-weight: 500; }
+    .sheet-tabs { display: flex; gap: 0; overflow-x: auto; padding: 0 8px; flex-shrink: 0; }
+    .sheet-tabs button {
+      flex-shrink: 0; border: 0; background: transparent; padding: 10px 14px; font-size: 14px;
+      font-family: inherit; color: #666; cursor: pointer; position: relative;
+    }
+    .sheet-tabs button.on { color: var(--brand); font-weight: 500; }
+    .sheet-tabs button.on::after {
+      content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px;
+      background: var(--brand); border-radius: 1px;
+    }
+    .sheet-body { overflow-y: auto; padding: 4px 0 20px; flex: 1; min-height: 240px; }
+    .mask .sheet-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 0 16px; padding: 14px 0; gap: 12px; font-size: 14px;
+      border-bottom: 0.5px solid var(--divider); cursor: pointer;
+    }
+    .mask .sheet-row:last-child { border-bottom: 0; }
+    .mask .sheet-row .name { flex: 1; min-width: 0; }
+    .mask .sheet-row.selected .name { color: var(--brand); font-weight: 500; }
+    .stepper { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .stepper button {
+      width: 28px; height: 28px; border-radius: 8px; border: 0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFAFB 100%);
+      font-size: 16px; font-family: inherit; cursor: pointer; color: #929292;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04), inset 0 0 0 1px rgba(0,0,0,0.08);
+    }
+    .stepper button:active { color: #6E6E6E; background: #F5F5F6; }
+    .stepper .qty {
+      width: 36px; height: 28px; border: 0; border-radius: 6px; text-align: center;
+      font-size: 14px; font-family: inherit; background: #F5F5F5; outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .stepper .qty:focus { background: #fff; box-shadow: inset 0 0 0 1.5px #A0A0A0; }
+    .mode-tog { display: flex; padding: 2px; border-radius: 8px; background: #F0F0F0; gap: 2px; flex-shrink: 0; }
+    .mode-tog button {
+      border: 0; background: transparent; border-radius: 6px; padding: 4px 8px;
+      font-size: 12px; font-family: inherit; color: #666; cursor: pointer;
+    }
+    .mode-tog button.on { background: #fff; color: var(--brand); font-weight: 500; }
+    .affix-wrap {
+      display: flex; align-items: center; height: 32px; border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden; background: #fff; flex-shrink: 0;
+    }
+    .affix-wrap:focus-within { border-color: #A0A0A0; box-shadow: inset 0 0 0 0.5px #A0A0A0; }
+    .affix { padding: 0 6px; font-size: 13px; color: var(--text-secondary); flex-shrink: 0; }
+    .affix-wrap .mini-input {
+      width: 56px; height: 30px; border: 0; padding: 0 4px; font-size: 13px;
+      font-family: inherit; outline: none; text-align: center; background: transparent;
+    }
+
+    .date-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 16px; height: 220px; }
+    .date-col { overflow-y: auto; border-radius: 8px; background: #FAFAFA; scroll-snap-type: y mandatory; }
+    .date-col button {
+      display: block; width: 100%; border: 0; background: transparent; padding: 10px 0;
+      font-size: 16px; font-family: inherit; color: #333; cursor: pointer; scroll-snap-align: center;
+    }
+    .date-col button.active { color: var(--brand); font-weight: 600; background: var(--brand-soft); }
+
+    /* 同层 optSheet：列表更多 / 名称新增 */
+    .sheet-mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 60;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-mask.open { display: flex; }
+    .sheet-mask .sheet {
+      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+      padding: 0 16px 24px; max-height: 78%; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .sheet-mask .sheet > .sheet-handle {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px; margin: 10px auto 14px; flex-shrink: 0;
+    }
+    .sheet-title { font-size: 16px; font-weight: 500; text-align: center; margin-bottom: 12px; flex-shrink: 0; }
+    .sheet-pane { display: none; flex: 1; min-height: 0; overflow-y: auto; }
+    .sheet-pane.show { display: block; }
+    .sheet-list { margin: 0 -4px 12px; }
+    .sheet-mask .sheet-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 8px; border-bottom: 0.5px solid var(--divider); cursor: pointer; gap: 10px;
+      font-size: 15px;
+    }
+    .sheet-mask .sheet-row.on { color: var(--brand); font-weight: 500; }
+    .sheet-foot { padding-top: 4px; flex-shrink: 0; }
+    .sheet-foot .btn-primary {
+      width: 100%; height: 44px; border: 0; border-radius: 8px; background: var(--brand);
+      color: #fff; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .sheet-foot .btn-row { display: flex; gap: 10px; }
+    .sheet-foot .btn-ghost {
+      flex: 1; height: 44px; border: 0; border-radius: 8px; background: #F5F5F5;
+      color: #333; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .sheet-foot .btn-row .btn-primary { flex: 1; }
+    /* B · 浮层名称新增等 */
+    .input {
+      width: 100%; height: 40px; border: 1px solid var(--border); border-radius: var(--radius-input);
+      padding: 0 12px; font-size: 14px; font-family: inherit; color: #333; outline: none; background: #fff;
+    }
+    .input:focus { border-color: #A0A0A0; box-shadow: inset 0 0 0 0.5px #A0A0A0; }
+    .suggest-scroll {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .suggest-scroll::-webkit-scrollbar { display: none; }
+    .name-capsule {
+      flex-shrink: 0; border: 0; border-radius: 999px; padding: 8px 14px;
+      font-size: 13px; font-family: inherit; background: #F2F2F7; color: #333; cursor: pointer;
+    }
+    .name-capsule:active { background: var(--brand-soft); color: var(--brand); }
+    .field-count { font-size: 12px; color: var(--text-secondary); text-align: right; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <aside class="demo-nav" aria-label="演示状态">
+    <div class="nav-group" data-group="type">
+      <div class="nav-title">卡类型</div>
+      <div class="nav-hint">B 白底划线：密类型→疏金额→弱名称</div>
+      <button type="button" class="nav-item on" data-key="cardType" data-val="储值卡" onclick="setDemo('cardType','储值卡')">储值卡</button>
+      <button type="button" class="nav-item" data-key="cardType" data-val="计次卡" onclick="setDemo('cardType','计次卡')">计次卡</button>
+      <button type="button" class="nav-item" data-key="cardType" data-val="折扣卡" onclick="setDemo('cardType','折扣卡')">折扣卡</button>
+      <button type="button" class="nav-item" data-key="cardType" data-val="套餐卡" onclick="setDemo('cardType','套餐卡')">套餐卡</button>
+      <button type="button" class="nav-item" data-key="cardType" data-val="周期卡" onclick="setDemo('cardType','周期卡')">周期卡</button>
+    </div>
+    <div class="nav-group" data-group="more">
+      <div class="nav-title">更多设置</div>
+      <button type="button" class="nav-item on" data-key="moreOpen" data-val="0" onclick="setDemo('moreOpen',false)">默认折叠</button>
+      <button type="button" class="nav-item" data-key="moreOpen" data-val="1" onclick="setDemo('moreOpen',true)">默认展开</button>
+    </div>
+    <div class="nav-group" data-group="dup">
+      <div class="nav-title">已有卡名防重</div>
+      <button type="button" class="nav-item on" data-key="nameDupDemo" data-val="1" onclick="setDemo('nameDupDemo',true)">有占用 · 出后缀</button>
+      <button type="button" class="nav-item" data-key="nameDupDemo" data-val="0" onclick="setDemo('nameDupDemo',false)">无占用</button>
+    </div>
+  </aside>
+
+  <div class="device">
+    <div class="device-bg">卡模板列表（底层示意）<br/>点蒙层可关闭添加页</div>
+    <div class="page-scrim" onclick="if(event.target===this)toast('关闭添加卡模板')">
+  <div class="stage" id="stage" onclick="event.stopPropagation()">
+    <div class="sheet-handle-top" aria-hidden="true"></div>
+    <header class="title-bar">
+      <button class="back" type="button" onclick="toast('关闭添加卡模板')" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="title">添加卡模板</div>
+    </header>
+
+    <div class="scroll" id="scroll">
+      <section class="block type-block">
+        <div class="label-row"><div class="label">卡类型</div></div>
+        <div class="pick-strip" id="typeGrid"></div>
+      </section>
+      <section class="block price-block hidden" id="blkRecharge">
+        <div class="label-row"><div class="label">充值金额</div></div>
+        <div class="pick-strip" id="rechargeGrid"></div>
+      </section>
+      <section class="block price-block hidden" id="blkPrice">
+        <div class="label-row"><div class="label">购买价格</div></div>
+        <div class="pick-strip" id="priceGrid"></div>
+      </section>
+      <section class="block name-block" id="blkName">
+        <div class="label-row"><div class="label weak">卡名称</div></div>
+        <div class="pick-strip" id="nameGrid"></div>
+      </section>
+      <section class="block hidden" id="blkMode">
+        <div class="label-row"><div class="label">项目内容</div></div>
+        <div class="pick-strip" id="modeGrid"></div>
+      </section>
+      <section class="block hidden" id="blkCat">
+        <div class="label-row"><div class="label">适用大类</div></div>
+        <div class="pick-strip" id="catGrid"></div>
+      </section>
+      <section class="block hidden" id="blkItems">
+        <div class="label-row"><div class="label" id="itemsLabel">适用项目</div></div>
+        <div id="itemsArea"></div>
+      </section>
+      <section class="block hidden" id="blkTimes">
+        <div class="label-row"><div class="label">购买次数</div></div>
+        <div id="timesArea"></div>
+      </section>
+      <section class="block hidden" id="blkDisc">
+        <div class="label-row"><div class="label">享受折扣</div></div>
+        <div class="pick-strip" id="discGrid"></div>
+        <div id="discPanel" class="disc-panel hidden"></div>
+      </section>
+      <section class="block hidden" id="blkGift">
+        <div class="label-row"><div class="label">赠送金额</div></div>
+        <div class="pick-strip" id="giftGrid"></div>
+      </section>
+      <section class="block hidden" id="blkGiftDisc">
+        <div class="label-row"><div class="label">赠金折扣</div></div>
+        <div class="pick-strip" id="giftDiscGrid"></div>
+        <div id="giftDiscPanel" class="disc-panel hidden"></div>
+      </section>
+
+      <section class="block">
+        <button type="button" class="more-head" id="moreHead" onclick="toggleMore()">
+          <span class="t">更多设置</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="more-body" id="moreBody">
+          <div class="more-sec">
+            <div class="label-row"><div class="label weak">有效期限</div></div>
+            <div class="pick-strip" id="validityGrid"></div>
+            <div id="durationBox" class="duration-box hidden"></div>
+            <div id="expireRow" class="expire-row hidden"></div>
+          </div>
+          <div class="more-sec">
+            <div class="entry-row">
+              <span>赠送项目</span>
+              <button type="button" class="icon-btn" onclick="openGiftSheet()" aria-label="添加">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+            <div class="summary-list" id="giftSummary"></div>
+          </div>
+          <div class="more-sec" id="memberSec">
+            <div class="entry-row">
+              <span>设置会员价</span>
+              <button type="button" class="icon-btn" onclick="openMemberSheet()" aria-label="添加">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+            <div class="summary-list" id="memberSummary"></div>
+          </div>
+          <div class="more-sec">
+            <div class="label-row"><div class="label weak">卡项说明</div></div>
+            <textarea class="textarea" maxlength="100" placeholder="选填"></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom-bar" id="bottomBar">
+      <button class="btn-primary" type="button" onclick="save()">保存</button>
+    </div>
+    <div class="safe-bottom"></div>
+
+    <!-- 同层 sheet：列表更多 / 名称新增 -->
+    <div class="sheet-mask" id="optSheet" onclick="if(event.target===this)closeOptSheet()">
+      <div class="sheet" role="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title" id="optSheetTitle">选择</div>
+
+        <div class="sheet-pane show" id="optListPane">
+          <div class="sheet-list" id="optList"></div>
+          <div class="sheet-foot">
+            <button type="button" class="btn-primary" onclick="confirmOptPick()">完成</button>
+          </div>
+        </div>
+
+        <div class="sheet-pane" id="optAddPane">
+          <input class="input" id="optInput" placeholder="请输入卡名称" maxlength="16" />
+          <div class="field-count" id="optCount">0/16</div>
+          <div class="suggest-scroll" id="optSuggest"></div>
+          <div class="sheet-foot" style="margin-top:16px">
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" onclick="exitOptAdd()">取消</button>
+              <button type="button" class="btn-primary" onclick="confirmOptAdd()">完成</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- 赠送项目 sheet；点蒙层空白 = 取消 -->
+    <div class="mask" id="giftMask" onclick="if(event.target===this)closeGiftSheet()">
+      <div class="sheet">
+        <div class="sheet-handle-top" style="margin:8px auto 0" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <button type="button" class="cancel" onclick="closeGiftSheet()">取消</button>
+          <span class="st">赠送项目</span>
+          <button type="button" class="ok" onclick="confirmGiftSheet()">确认</button>
+        </div>
+        <div class="sheet-tabs" id="giftTabs"></div>
+        <div class="sheet-body" id="giftSheetBody"></div>
+      </div>
+    </div>
+
+    <div class="mask" id="memberMask" onclick="if(event.target===this)closeMemberSheet()">
+      <div class="sheet">
+        <div class="sheet-handle-top" style="margin:8px auto 0" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <button type="button" class="cancel" onclick="closeMemberSheet()">取消</button>
+          <span class="st">设置会员价</span>
+          <button type="button" class="ok" onclick="confirmMemberSheet()">确认</button>
+        </div>
+        <div class="sheet-tabs" id="memberTabs"></div>
+        <div class="sheet-body" id="memberSheetBody"></div>
+      </div>
+    </div>
+
+    <div class="mask" id="dateMask" onclick="if(event.target===this)closeDateSheet()">
+      <div class="sheet" style="max-height:none">
+        <div class="sheet-handle-top" style="margin:8px auto 0" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <button type="button" class="cancel" onclick="closeDateSheet()">取消</button>
+          <span class="st">选择到期日</span>
+          <button type="button" class="ok" onclick="confirmDateSheet()">确定</button>
+        </div>
+        <div class="date-cols">
+          <div class="date-col" id="colY"></div>
+          <div class="date-col" id="colM"></div>
+          <div class="date-col" id="colD"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <script>
+    const PLUS_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+    const CLOSE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+    const TRASH = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M8 7l1 12h6l1-12"/></svg>`;
+    const PLUS = PLUS_SVG;
+    const TYPES = ["储值卡", "计次卡", "折扣卡", "套餐卡", "周期卡"];
+    const PACKAGE_MODES = ["空白次卡", "适用项目", "适用范围", "项目通用"];
+    const CYCLE_MODES = ["项目通用", "适用范围"];
+    /* 精选名称：克制、偏内容；禁止与场上选项/类型默认名重名 */
+    const SUGGEST = {
+      "储值卡": ["充值500", "充值1000", "开卡储值", "日常储值", "到店储值"],
+      "计次卡": ["剪发10次", "洗吹5次", "护理8次", "烫染3次", "造型6次"],
+      "折扣卡": ["全场9折", "护理8折", "烫染85折", "会员9折", "剪发8折"],
+      "套餐卡": ["剪发加护理", "烫染套餐", "洗剪吹套餐", "头皮护理套", "剪烫组合"],
+      "周期卡": ["按月不限次", "按季不限次", "按年不限次", "双月通卡", "周通卡"]
+    };
+    const MONEY = {
+      "储值卡": "500", "储值1000": "1000", "储值500": "500", "开卡充值": "300", "会员储值卡": "800", "新人储值礼": "200",
+      "计次卡": "398", "洗剪吹10次卡": "580", "护理次卡": "680", "剪发次卡": "398", "烫染次卡": "1280", "洗吹次卡": "280",
+      "折扣卡": "199", "全场8折卡": "199", "会员折扣卡": "99", "年卡9折": "299", "护理折扣卡": "159", "店员折扣卡": "0",
+      "套餐卡": "880", "烫染套餐卡": "1280", "护理套餐": "880", "新人套餐卡": "198", "洗剪吹套餐": "398", "明星套餐": "1680",
+      "周期卡": "398", "月卡不限次": "398", "季卡": "998", "年卡不限次": "2880", "周卡": "128", "双月卡": "698"
+    };
+    /** 金额常用三档（对齐项目时长）；自定义经 ¥输入并入后再升序取可见三 */
+    const AMOUNT_COMMON = {
+      recharge: ["200", "500", "1000"],
+      gift: ["30", "50", "100"],
+      price: ["99", "198", "398"]
+    };
+    const GIFT_SUG = { "储值卡": "50", "储值1000": "100", "储值500": "50", "开卡充值": "30", "会员储值卡": "80", "新人储值礼": "20" };
+    const EXISTING_CARD_NAMES_FULL = ["储值卡", "计次卡", "折扣卡", "储值卡2"];
+    const EXISTING_CARD_NAMES_EMPTY = [];
+    let EXISTING_CARD_NAMES = EXISTING_CARD_NAMES_FULL.slice();
+    function resolveDefaultCardName(type, existingNames) {
+      const set = new Set(existingNames || []);
+      if (!set.has(type)) return type;
+      let i = 2;
+      while (set.has(`${type}${i}`)) i += 1;
+      return `${type}${i}`;
+    }
+    const CATS = ["洗吹", "剪发", "烫染", "护理"];
+    const ITEMS = {
+      "洗吹": ["精致洗吹", "快速洗吹", "头皮护理洗吹"],
+      "剪发": ["设计师剪发", "精剪造型", "儿童剪发"],
+      "烫染": ["烫发", "染发", "挑染"],
+      "护理": ["深层护理", "发膜护理", "头皮护理"]
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(window.__t); window.__t = setTimeout(() => (el.style.display = "none"), 1800);
+    }
+    function escAttr(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+    function nextYearEnd() { return `${new Date().getFullYear() + 1}-12-31`; }
+    function fmtDisc(v) {
+      const n = Math.round(Number(v) * 10) / 10;
+      if (n <= 0) return "免费";
+      if (n >= 10) return "原价";
+      return (Number.isInteger(n) ? String(n) : n.toFixed(1)) + "折";
+    }
+    function clampDisc(v) {
+      v = Math.round(Number(v) * 10) / 10;
+      if (!Number.isFinite(v)) v = 8.8;
+      return Math.max(0, Math.min(10, v));
+    }
+    function cloneDisc(d) { return { mode: d.mode, preset: d.preset, all: d.all, byCat: { ...d.byCat }, editingCat: d.editingCat }; }
+    function makeDisc(preset) {
+      const p = preset || "8.8";
+      const all = p === "none" ? 10 : p === "9" ? 9 : 8.8;
+      return { mode: "统一", preset: p, all, byCat: {}, editingCat: CATS[0] };
+    }
+    function makeEnjoyDisc(type) {
+      return type === "储值卡" ? makeDisc("none") : makeDisc("8.8");
+    }
+
+    function ensureSelectedVisible(stripId) {
+      const strip = document.getElementById(stripId);
+      if (!strip) return;
+      const active = strip.querySelector(".sel-card.active");
+      if (!active) return;
+      requestAnimationFrame(() => {
+        const sRect = strip.getBoundingClientRect();
+        const aRect = active.getBoundingClientRect();
+        if (aRect.left < sRect.left || aRect.right > sRect.right) {
+          active.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+        }
+      });
+    }
+    function bindHScrollDrag(el) {
+      if (!el || el.__hDragBound) return;
+      el.__hDragBound = true;
+      let down = false, moved = false, startX = 0, startScroll = 0;
+      const THRESHOLD = 6;
+      el.addEventListener("mousedown", e => {
+        if (e.button !== 0) return;
+        down = true; moved = false;
+        startX = e.clientX; startScroll = el.scrollLeft;
+        el.classList.add("dragging");
+      });
+      window.addEventListener("mousemove", e => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > THRESHOLD) moved = true;
+        if (moved) { el.scrollLeft = startScroll - dx; e.preventDefault(); }
+      });
+      window.addEventListener("mouseup", () => {
+        if (!down) return;
+        down = false; el.classList.remove("dragging");
+      });
+      el.addEventListener("click", e => {
+        if (!moved) return;
+        e.preventDefault(); e.stopPropagation(); moved = false;
+      }, true);
+      el.addEventListener("dragstart", e => e.preventDefault());
+    }
+
+    const state = {
+      type: "储值卡",
+      mode: null,
+      nameSource: "default",
+      defaultName: "储值卡",
+      customName: null,
+      nameDupDemo: true,
+      sheetKind: null,
+      sheetMode: "list",
+      sheetDraft: null,
+      recharge: "500", rechargeCustom: null, rechargeEditing: false, rechargeBefore: null,
+      gift: "", giftCustom: null, giftEditing: false, giftBefore: null, giftSuggest: "50",
+      price: "500", priceCustom: null, priceEditing: false, priceBefore: null,
+      times: 10, timesCustom: null, timesEditing: false, timesBefore: null,
+      category: "洗吹", itemMode: "全部", itemSelected: [],
+      pkgItems: {},
+      categoryItems: {},
+      disc: makeDisc("none"), discDraft: null, discPanelOpen: false, discEditingNum: false,
+      giftDisc: makeDisc(), giftDiscDraft: null, giftDiscPanelOpen: false, giftDiscEditingNum: false,
+      validity: "永久有效",
+      durAnchor: "开卡起计算", durValue: 1, durUnit: "年",
+      expireDate: nextYearEnd(), dateDraft: { y: null, m: null, d: null },
+      giftItems: {},
+      memberItems: {}, memberDraft: {}, memberTab: "洗吹",
+      pkgFocus: null,
+      pkgDraft: 0,
+      pkgIgnoreBlur: false,
+      giftDraft: {},
+      giftTab: "洗吹",
+      giftFocus: null,
+      moreOpen: false,
+      drag: null
+    };
+
+    function currentName() {
+      if (state.nameSource === "custom" && state.customName) return state.customName;
+      return state.defaultName || state.type;
+    }
+    function refreshDefaultName() {
+      state.defaultName = resolveDefaultCardName(state.type, EXISTING_CARD_NAMES);
+    }
+    function moneySuggest() { return MONEY[currentName()] || MONEY[state.type] || "500"; }
+    function showMember() { return state.type === "储值卡" || state.type === "折扣卡"; }
+    function allowDiscByCat() { return state.type === "储值卡"; }
+
+    function syncBottomBar() {
+      const hide = document.getElementById("optSheet").classList.contains("open")
+        && state.sheetMode === "add" && state.sheetKind === "name";
+      document.getElementById("bottomBar").style.visibility = hide ? "hidden" : "";
+    }
+
+    function syncDemoNav() {
+      document.querySelectorAll(".demo-nav .nav-item").forEach(el => {
+        const key = el.getAttribute("data-key");
+        const val = el.getAttribute("data-val");
+        let on = false;
+        if (key === "cardType") on = state.type === val;
+        else if (key === "moreOpen") on = state.moreOpen === (val === "1");
+        else if (key === "nameDupDemo") on = state.nameDupDemo === (val === "1");
+        el.classList.toggle("on", on);
+      });
+    }
+    function syncMoreUI() {
+      document.getElementById("moreHead").classList.toggle("open", state.moreOpen);
+      document.getElementById("moreBody").classList.toggle("open", state.moreOpen);
+      if (state.moreOpen) {
+        renderValidity();
+        bindHScrollDrag(document.getElementById("validityGrid"));
+      }
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+    function setDemo(key, value) {
+      if (key === "cardType") {
+        if (!TYPES.includes(value)) return;
+        pickType(value);
+        return;
+      }
+      if (key === "moreOpen") {
+        state.moreOpen = !!value;
+      } else if (key === "nameDupDemo") {
+        state.nameDupDemo = !!value;
+        EXISTING_CARD_NAMES = state.nameDupDemo
+          ? EXISTING_CARD_NAMES_FULL.slice()
+          : EXISTING_CARD_NAMES_EMPTY.slice();
+        if (state.nameSource === "default") refreshDefaultName();
+      }
+      syncDemoNav();
+      syncMoreUI();
+      render();
+    }
+
+    function render() {
+      renderTypes(); renderNames(); renderMode(); renderCat(); renderItemsArea();
+      renderYen("recharge"); renderYen("gift"); renderYen("price"); renderTimes();
+      renderDisc("main"); renderDisc("gift");
+      renderValidity(); renderGiftSummary(); renderMemberSummary();
+      layoutVisibility();
+      syncDemoNav();
+      [
+        "typeGrid", "nameGrid", "modeGrid", "catGrid",
+        "rechargeGrid", "giftGrid", "priceGrid", "discGrid", "giftDiscGrid", "validityGrid", "countItemStrip"
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { bindHScrollDrag(el); ensureSelectedVisible(id); }
+      });
+    }
+
+    function layoutVisibility() {
+      const t = state.type;
+      const isStore = t === "储值卡", isCount = t === "计次卡", isDisc = t === "折扣卡";
+      const isPkg = t === "套餐卡", isCycle = t === "周期卡";
+      const needCat = isCount
+        || (isPkg && (state.mode === "适用项目" || state.mode === "适用范围"))
+        || (isCycle && state.mode === "适用范围");
+      const needItems = isCount || (isPkg && (state.mode === "适用项目" || state.mode === "适用范围" || state.mode === "空白次卡"))
+        || (isCycle && state.mode === "适用范围");
+      const needTimes = isCount
+        || (isPkg && (state.mode === "适用范围" || state.mode === "项目通用"))
+        || isCycle;
+      document.getElementById("blkMode").classList.toggle("hidden", !(isPkg || isCycle));
+      document.getElementById("blkCat").classList.toggle("hidden", !needCat);
+      document.getElementById("blkItems").classList.toggle("hidden", !needItems);
+      document.getElementById("blkTimes").classList.toggle("hidden", !needTimes);
+      document.getElementById("blkRecharge").classList.toggle("hidden", !isStore);
+      document.getElementById("blkGift").classList.toggle("hidden", !isStore);
+      document.getElementById("blkGiftDisc").classList.toggle("hidden", !(isStore && state.gift !== ""));
+      document.getElementById("blkPrice").classList.toggle("hidden", isStore);
+      document.getElementById("blkDisc").classList.toggle("hidden", !(isStore || isDisc));
+      document.getElementById("memberSec").classList.toggle("hidden", !showMember());
+      const lab = document.getElementById("itemsLabel");
+      if (isPkg && state.mode === "空白次卡") lab.textContent = "包含项目";
+      else if (isPkg) lab.textContent = "包含项目";
+      else lab.textContent = "适用项目";
+    }
+
+    function renderTypes() {
+      document.getElementById("typeGrid").innerHTML = TYPES.map(t =>
+        `<button type="button" class="sel-card pick-card ${state.type === t ? "active" : ""}" onclick="pickType('${t}')">${t}</button>`
+      ).join("");
+      ensureSelectedVisible("typeGrid");
+    }
+    function pickType(t) {
+      closeOptSheet();
+      state.type = t;
+      resetDefaults();
+      syncDemoNav();
+      render();
+    }
+    function resetDefaults() {
+      state.nameSource = "default";
+      state.customName = null;
+      refreshDefaultName();
+      state.mode = state.type === "套餐卡" ? "空白次卡" : state.type === "周期卡" ? "项目通用" : null;
+      state.recharge = moneySuggest(); state.rechargeCustom = null; state.rechargeEditing = false;
+      state.gift = ""; state.giftCustom = null; state.giftEditing = false;
+      state.giftSuggest = GIFT_SUG[currentName()] || "50";
+      state.price = moneySuggest(); state.priceCustom = null; state.priceEditing = false;
+      state.times = state.type === "周期卡" ? "不限次" : 10;
+      state.timesCustom = null; state.timesEditing = false;
+      state.category = "洗吹"; state.itemMode = "全部"; state.itemSelected = [];
+      state.pkgItems = {};
+      state.disc = makeEnjoyDisc(state.type); state.discDraft = null; state.discPanelOpen = false;
+      state.giftDisc = makeDisc(); state.giftDiscDraft = null; state.giftDiscPanelOpen = false;
+      state.validity = "永久有效";
+      state.durAnchor = "开卡起计算"; state.durValue = 1; state.durUnit = "年";
+      state.expireDate = nextYearEnd();
+      state.giftItems = {}; state.memberItems = {};
+    }
+
+    /* —— 卡名称 —— */
+    function renderNames() {
+      const grid = document.getElementById("nameGrid");
+      const defActive = state.nameSource === "default";
+      const defLabel = state.defaultName || state.type;
+      let html = `<button type="button" class="sel-card pick-card ${defActive ? "active" : ""}" onclick="pickDefaultName()">${escHtml(defLabel)}</button>`;
+      if (state.customName) {
+        const cusActive = state.nameSource === "custom";
+        html += `<button type="button" class="sel-card name-tag ${cusActive ? "active" : ""}" onclick="pickCustomName()">${escHtml(state.customName)}<span class="x" onclick="event.stopPropagation();clearCustomName()" aria-label="删除">${CLOSE_SVG}</span></button>`;
+      } else {
+        html += `<button type="button" class="sel-card plus-card" onclick="openAddSheet('name')" aria-label="自定义">${PLUS}</button>`;
+      }
+      grid.innerHTML = html;
+      ensureSelectedVisible("nameGrid");
+    }
+    function pickDefaultName() {
+      state.nameSource = "default";
+      syncMoney();
+      render();
+    }
+    function pickCustomName() {
+      if (!state.customName) return;
+      state.nameSource = "custom";
+      renderNames();
+      syncMoney();
+      renderYen("recharge"); renderYen("price"); renderYen("gift"); renderTimes();
+    }
+    function clearCustomName() {
+      state.customName = null;
+      state.nameSource = "default";
+      syncMoney();
+      render();
+    }
+    function commitCustomName(v) {
+      const name = String(v || "").trim().slice(0, 16);
+      if (!name) return toast("请输入卡名称");
+      state.customName = name;
+      state.nameSource = "custom";
+      syncMoney();
+      render();
+    }
+    function syncMoney() {
+      if (state.type === "储值卡") {
+        state.recharge = MONEY[currentName()] || moneySuggest();
+        state.rechargeCustom = null;
+        state.giftSuggest = GIFT_SUG[currentName()] || "50";
+      } else {
+        state.price = MONEY[currentName()] || moneySuggest();
+        state.priceCustom = null;
+        if (state.type === "计次卡") state.times = 10;
+      }
+    }
+
+    /* —— 同层 sheet：列表 / 新增 —— */
+    function syncSheetPane() {
+      const list = state.sheetMode === "list";
+      document.getElementById("optListPane").classList.toggle("show", list);
+      document.getElementById("optAddPane").classList.toggle("show", !list);
+      syncBottomBar();
+    }
+    function openListSheet(kind) {
+      state.sheetKind = kind;
+      state.sheetMode = "list";
+      if (kind === "recharge") state.sheetDraft = state.rechargeCustom != null ? state.rechargeCustom : state.recharge;
+      else if (kind === "gift") state.sheetDraft = state.giftCustom != null ? state.giftCustom : state.gift;
+      else if (kind === "price") state.sheetDraft = state.priceCustom != null ? state.priceCustom : state.price;
+      else if (kind === "type") state.sheetDraft = state.type;
+      else if (kind === "mode") state.sheetDraft = state.mode;
+      else if (kind === "cat") state.sheetDraft = state.category;
+      else if (kind === "validity") state.sheetDraft = state.validity;
+      else if (kind === "countItem") {
+        state.sheetDraft = state.itemMode === "全部" ? `__all__${state.category}` : (state.itemSelected[0] || "");
+      }
+      const titles = {
+        recharge: "选择充值金额", gift: "选择赠送金额", price: "选择购买价格",
+        type: "选择卡类型", mode: "选择项目内容", cat: "选择适用大类",
+        validity: "选择有效期限", countItem: "选择适用项目"
+      };
+      document.getElementById("optSheetTitle").textContent = titles[kind] || "选择";
+      renderOptList();
+      syncSheetPane();
+      document.getElementById("optSheet").classList.add("open");
+      syncBottomBar();
+    }
+    function openAddSheet(kind) {
+      if (kind !== "name") return;
+      if (state.customName) return;
+      state.sheetKind = "name";
+      state.sheetMode = "add";
+      document.getElementById("optSheetTitle").textContent = "新增卡名称";
+      const input = document.getElementById("optInput");
+      input.value = "";
+      input.inputMode = "text";
+      input.maxLength = 16;
+      input.placeholder = "请输入卡名称";
+      document.getElementById("optCount").textContent = "0/16";
+      renderOptSuggest();
+      syncSheetPane();
+      document.getElementById("optSheet").classList.add("open");
+      syncBottomBar();
+      setTimeout(() => input.focus(), 0);
+    }
+    function closeOptSheet() {
+      document.getElementById("optSheet").classList.remove("open");
+      state.sheetKind = null;
+      state.sheetMode = "list";
+      syncBottomBar();
+    }
+    function exitOptAdd() {
+      if (state.sheetMode === "add") closeOptSheet();
+    }
+    function yenAmountPool(kind) {
+      const sug = kind === "gift" ? state.giftSuggest : moneySuggest();
+      const commons = AMOUNT_COMMON[kind] || [];
+      const set = new Set();
+      const out = [];
+      const push = v => {
+        const s = String(v);
+        if (!s || set.has(s)) return;
+        set.add(s); out.push(s);
+      };
+      push(sug);
+      commons.forEach(push);
+      if (kind === "recharge" && state.rechargeCustom) push(state.rechargeCustom);
+      if (kind === "gift" && state.giftCustom) push(state.giftCustom);
+      if (kind === "price" && state.priceCustom) push(state.priceCustom);
+      if (kind === "recharge" && state.recharge) push(state.recharge);
+      if (kind === "gift" && state.gift) push(state.gift);
+      if (kind === "price" && state.price) push(state.price);
+      return out.sort((a, b) => Number(a) - Number(b));
+    }
+    /** 金额档对齐项目时长：升序后主路径最多 3；已选不在前三用最近邻凑满 */
+    function visibleYenAmounts(kind) {
+      const sorted = yenAmountPool(kind);
+      if (sorted.length <= 3) return sorted;
+      const cur = kind === "recharge" ? (state.rechargeCustom != null ? state.rechargeCustom : state.recharge)
+        : kind === "gift" ? (state.giftCustom != null ? state.giftCustom : state.gift)
+        : (state.priceCustom != null ? state.priceCustom : state.price);
+      const sel = cur != null && cur !== "" ? String(cur) : null;
+      const selIdx = sel ? sorted.indexOf(sel) : -1;
+      if (selIdx < 0 || selIdx < 3) return sorted.slice(0, 3);
+      const scored = sorted.map((id, i) => ({ id, dist: Math.abs(i - selIdx) }));
+      scored.sort((a, b) => a.dist - b.dist || Number(a.id) - Number(b.id));
+      return scored.slice(0, 3).map(x => x.id).sort((a, b) => Number(a) - Number(b));
+    }
+    function renderOptList() {
+      const kind = state.sheetKind;
+      let items = [];
+      if (kind === "type") items = TYPES.map(id => ({ id, label: id }));
+      else if (kind === "mode") {
+        const modes = state.type === "套餐卡" ? PACKAGE_MODES : state.type === "周期卡" ? CYCLE_MODES : [];
+        items = modes.map(id => ({ id, label: id }));
+      } else if (kind === "cat") items = CATS.map(id => ({ id, label: id }));
+      else if (kind === "validity") items = ["永久有效", "固定时长", "设置到期日"].map(id => ({ id, label: id }));
+      else if (kind === "countItem") {
+        items = [{ id: `__all__${state.category}`, label: `全部${state.category}` }]
+          .concat(itemsInCat(state.category).map(id => ({ id, label: id })));
+      } else if (kind === "recharge" || kind === "gift" || kind === "price") {
+        if (kind === "gift") items.push({ id: "", label: "不赠送" });
+        yenAmountPool(kind).filter(v => v !== "").forEach(v => items.push({ id: v, label: `¥${v}` }));
+      }
+      document.getElementById("optList").innerHTML = items.map(it =>
+        `<div class="sheet-row ${String(state.sheetDraft) === String(it.id) ? "on" : ""}" onclick="state.sheetDraft='${escAttr(it.id)}';renderOptList()">${escHtml(it.label)}</div>`
+      ).join("");
+    }
+    function renderOptSuggest() {
+      const blocked = new Set([
+        state.type,
+        state.defaultName,
+        state.customName
+      ].filter(Boolean));
+      const list = (SUGGEST[state.type] || []).filter(n => !blocked.has(n)).slice(0, 5);
+      document.getElementById("optSuggest").innerHTML = list.map(n =>
+        `<button type="button" class="name-capsule" onclick="pickSheetSuggest('${escAttr(n)}')">${escHtml(n)}</button>`
+      ).join("");
+    }
+    function confirmOptPick() {
+      if (state.sheetDraft == null) return toast("请先选择");
+      const kind = state.sheetKind;
+      const id = state.sheetDraft;
+      closeOptSheet();
+      if (kind === "type") pickType(id);
+      else if (kind === "mode") pickMode(id);
+      else if (kind === "cat") pickCat(id);
+      else if (kind === "validity") pickValidity(id);
+      else if (kind === "countItem") {
+        if (String(id).startsWith("__all__")) pickItemAll();
+        else { state.itemMode = "部分"; state.itemSelected = [id]; renderItemsArea(); }
+      } else if (kind === "recharge" || kind === "gift" || kind === "price") {
+        pickYen(kind, id);
+      }
+    }
+    function pickSheetSuggest(text) {
+      closeOptSheet();
+      commitCustomName(text);
+    }
+    function confirmOptAdd() {
+      const input = document.getElementById("optInput");
+      const v = (input.value || "").trim();
+      if (!v) return toast("请输入卡名称");
+      closeOptSheet();
+      commitCustomName(v);
+    }
+    document.getElementById("optInput").addEventListener("input", e => {
+      const max = 16;
+      let v = (e.target.value || "").slice(0, max);
+      e.target.value = v;
+      document.getElementById("optCount").textContent = `${v.length}/${max}`;
+    });
+    document.getElementById("optInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); confirmOptAdd(); }
+    });
+
+    function renderMode() {
+      const modes = state.type === "套餐卡" ? PACKAGE_MODES : state.type === "周期卡" ? CYCLE_MODES : [];
+      const cards = modes.map(m =>
+        `<button type="button" class="sel-card pick-card ${state.mode === m ? "active" : ""}" onclick="pickMode('${m}')">${m}</button>`
+      );
+      if (modes.length > 6) {
+        cards.push(`<button type="button" class="strip-more" onclick="openListSheet('mode')">更多</button>`);
+      }
+      document.getElementById("modeGrid").innerHTML = cards.join("");
+      ensureSelectedVisible("modeGrid");
+    }
+    function pickMode(m) {
+      state.mode = m;
+      state.pkgItems = {};
+      state.pkgFocus = null;
+      state.pkgDraft = 0;
+      if (state.type === "周期卡") state.times = "不限次";
+      if (state.type === "套餐卡" && (m === "适用范围" || m === "项目通用")) {
+        state.times = 10;
+      }
+      render();
+    }
+
+    function renderCat() {
+      const cards = CATS.map(c =>
+        `<button type="button" class="sel-card pick-card ${state.category === c ? "active" : ""}" onclick="pickCat('${c}')">${c}</button>`
+      );
+      if (CATS.length > 6) {
+        cards.push(`<button type="button" class="strip-more" onclick="openListSheet('cat')">更多</button>`);
+      }
+      document.getElementById("catGrid").innerHTML = cards.join("");
+      ensureSelectedVisible("catGrid");
+    }
+    function pickCat(c) {
+      state.category = c;
+      state.itemMode = "全部";
+      state.itemSelected = [];
+      state.pkgFocus = null;
+      renderCat();
+      renderItemsArea();
+    }
+
+    function itemsInCat(cat) { return ITEMS[cat] || []; }
+    function scopeSelectedSummary() {
+      const names = Object.keys(state.pkgItems).filter(k => !!state.pkgItems[k]);
+      return names.length ? names.join("、") : "";
+    }
+    function pkgItemsSelectedSummary() {
+      const parts = Object.entries(state.pkgItems)
+        .filter(([, n]) => Number(n) > 0)
+        .map(([name, n]) => `${name}×${n}`);
+      return parts.length ? parts.join("、") : "";
+    }
+
+    function renderItemsArea() {
+      const area = document.getElementById("itemsArea");
+      const t = state.type, m = state.mode;
+      if (t === "套餐卡" && m === "空白次卡") {
+        area.innerHTML = `<button type="button" class="sel-card pick-card active" disabled>不包含任何项目</button>`;
+        return;
+      }
+      if (t === "套餐卡" && m === "适用项目") {
+        const items = itemsInCat(state.category);
+        let html = `<div class="item-card-grid">`;
+        html += items.map(it => {
+          const committed = state.pkgItems[it] || 0;
+          const focusing = state.pkgFocus === it;
+          const draft = focusing ? state.pkgDraft : committed;
+          const showStepper = focusing;
+          const showCount = !focusing && committed > 0;
+          const tall = showStepper || showCount;
+          const selected = (focusing && draft > 0) || (!focusing && committed > 0);
+          let body = `<div class="iname">${it}</div>`;
+          if (showStepper) {
+            body += `<div class="istep" onmousedown="event.preventDefault();event.stopPropagation()" onclick="event.stopPropagation()">
+              <button type="button" onmousedown="event.preventDefault()" onclick="nudgePkg('${it}',-1)">−</button>
+              <input class="iqty" id="pkgQty_${it}" inputmode="numeric" value="${draft}"
+                onmousedown="event.stopPropagation()"
+                oninput="onPkgQtyInput('${it}', this)"
+                onblur="blurPkgQty('${it}', this)" />
+              <button type="button" onmousedown="event.preventDefault()" onclick="nudgePkg('${it}',1)">+</button>
+            </div>`;
+          } else if (showCount) {
+            body += `<button type="button" class="icount" onclick="event.stopPropagation();focusPkgItem('${it}')">${committed}次</button>`;
+          }
+          const hClass = tall ? "with-stepper" : "compact";
+          return `<div class="item-card ${hClass} ${selected ? "selected" : ""}" role="button" tabindex="0" onclick="tapPkgItem('${it}')">${body}</div>`;
+        }).join("");
+        html += `</div>`;
+        const sum = pkgItemsSelectedSummary();
+        if (sum) html += `<div class="other-sel-hint">${sum}</div>`;
+        area.innerHTML = html;
+        if (state.pkgFocus) {
+          const q = document.getElementById(`pkgQty_${state.pkgFocus}`);
+          if (q) setTimeout(() => { q.focus(); q.select(); }, 0);
+        }
+        return;
+      }
+      if ((t === "套餐卡" && m === "适用范围") || (t === "周期卡" && m === "适用范围")) {
+        const items = itemsInCat(state.category);
+        let html = `<div class="item-card-grid">`;
+        html += items.map(it => {
+          const on = !!state.pkgItems[it];
+          return `<div class="item-card compact ${on ? "selected" : ""}" role="button" tabindex="0" onclick="toggleScopeCard('${it}')">
+            <div class="iname">${it}</div>
+          </div>`;
+        }).join("");
+        html += `</div>`;
+        const sum = scopeSelectedSummary();
+        if (sum) html += `<div class="other-sel-hint">${sum}</div>`;
+        area.innerHTML = html;
+        return;
+      }
+      /* 计次：chip 横滑单选 */
+      const items = itemsInCat(state.category);
+      const selectedOne = state.itemMode !== "全部" && state.itemSelected[0];
+      const cards = [];
+      cards.push(`<button type="button" class="sel-card pick-card ${state.itemMode === "全部" ? "active" : ""}" onclick="pickItemAll()">全部${state.category}</button>`);
+      items.forEach(it => {
+        cards.push(`<button type="button" class="sel-card pick-card ${selectedOne === it ? "active" : ""}" onclick="toggleItem('${it}')">${it}</button>`);
+      });
+      const optCount = 1 + items.length;
+      if (optCount > 6) {
+        cards.push(`<button type="button" class="strip-more" onclick="openListSheet('countItem')">更多</button>`);
+      }
+      area.innerHTML = `<div class="pick-strip" id="countItemStrip">${cards.join("")}</div>`;
+      bindHScrollDrag(document.getElementById("countItemStrip"));
+      ensureSelectedVisible("countItemStrip");
+    }
+    function pickItemAll() { state.itemMode = "全部"; state.itemSelected = []; renderItemsArea(); }
+    function toggleItem(it) {
+      if (state.itemMode !== "全部" && state.itemSelected[0] === it) {
+        state.itemMode = "全部";
+        state.itemSelected = [];
+      } else {
+        state.itemMode = "部分";
+        state.itemSelected = [it];
+      }
+      renderItemsArea();
+    }
+    function commitPkgFocus() {
+      if (!state.pkgFocus) return;
+      const it = state.pkgFocus;
+      let n = Math.round(Number(state.pkgDraft));
+      if (!Number.isFinite(n) || n < 0) n = 0;
+      n = Math.min(999, n);
+      if (n > 0) state.pkgItems[it] = n;
+      else delete state.pkgItems[it];
+      state.pkgFocus = null;
+      state.pkgDraft = 0;
+    }
+    function tapPkgItem(it) {
+      if (state.pkgFocus === it) return;
+      if (state.pkgFocus) commitPkgFocus();
+      state.pkgFocus = it;
+      state.pkgDraft = state.pkgItems[it] || 0;
+      renderItemsArea();
+    }
+    function focusPkgItem(it) {
+      if (state.pkgFocus && state.pkgFocus !== it) commitPkgFocus();
+      state.pkgFocus = it;
+      state.pkgDraft = state.pkgItems[it] || 0;
+      renderItemsArea();
+    }
+    function syncPkgDraftUI(it, n) {
+      state.pkgDraft = n;
+      const input = document.getElementById(`pkgQty_${it}`);
+      const card = input && input.closest(".item-card");
+      if (input && input.value !== String(n)) input.value = String(n);
+      if (card) card.classList.toggle("selected", n > 0);
+    }
+    function onPkgQtyInput(it, input) {
+      let n = parseInt((input.value || "").trim(), 10);
+      if (!Number.isFinite(n) || n < 0) n = 0;
+      n = Math.min(999, n);
+      syncPkgDraftUI(it, n);
+    }
+    function nudgePkg(it, d) {
+      state.pkgIgnoreBlur = true;
+      if (state.pkgFocus !== it) {
+        if (state.pkgFocus) commitPkgFocus();
+        state.pkgFocus = it;
+        state.pkgDraft = state.pkgItems[it] || 0;
+        renderItemsArea();
+        state.pkgIgnoreBlur = false;
+        const input = document.getElementById(`pkgQty_${it}`);
+        if (input) {
+          let n = Math.max(0, Math.min(999, (Number(state.pkgDraft) || 0) + d));
+          syncPkgDraftUI(it, n);
+        }
+        return;
+      }
+      let n = Math.max(0, Math.min(999, (Number(state.pkgDraft) || 0) + d));
+      syncPkgDraftUI(it, n);
+      setTimeout(() => { state.pkgIgnoreBlur = false; }, 0);
+    }
+    function blurPkgQty(it, input) {
+      if (state.pkgIgnoreBlur) return;
+      let n = parseInt((input.value || "").trim(), 10);
+      if (!Number.isFinite(n) || n < 0) n = 0;
+      n = Math.min(999, n);
+      state.pkgDraft = n;
+      setTimeout(() => {
+        if (state.pkgIgnoreBlur) return;
+        if (state.pkgFocus !== it) return;
+        commitPkgFocus();
+        renderItemsArea();
+      }, 120);
+    }
+    function toggleScopeCard(it) {
+      if (state.pkgItems[it]) delete state.pkgItems[it];
+      else state.pkgItems[it] = 1;
+      renderItemsArea();
+    }
+
+    function openGiftSheet() {
+      state.giftDraft = { ...state.giftItems };
+      state.giftTab = CATS[0];
+      state.giftFocus = null;
+      renderGiftSheet();
+      document.getElementById("giftMask").classList.add("open");
+    }
+    function closeGiftSheet() {
+      document.getElementById("giftMask").classList.remove("open");
+      state.giftFocus = null;
+    }
+    function renderGiftSheet() {
+      document.getElementById("giftTabs").innerHTML = CATS.map(c =>
+        `<button type="button" class="${state.giftTab === c ? "on" : ""}" onclick="state.giftTab='${c}';renderGiftSheet()">${c}</button>`
+      ).join("");
+      document.getElementById("giftSheetBody").innerHTML = (ITEMS[state.giftTab] || []).map(it => {
+        const n = state.giftDraft[it] || 0;
+        const selected = n > 0;
+        return `<div class="sheet-row ${selected ? "selected" : ""}">
+          <span class="name">${it}</span>
+          <div class="stepper">
+            <button type="button" onclick="nudgeGift('${it}',-1)">−</button>
+            <input class="qty" inputmode="numeric" value="${n}"
+              onchange="setGiftQty('${it}', this.value)" onblur="setGiftQty('${it}', this.value)" />
+            <button type="button" onclick="nudgeGift('${it}',1)">+</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+    function setGiftQty(it, raw) {
+      let n = parseInt(String(raw || "").trim(), 10);
+      if (!Number.isFinite(n) || n < 0) n = 0;
+      n = Math.min(999, n);
+      if (n === 0) delete state.giftDraft[it];
+      else state.giftDraft[it] = n;
+      renderGiftSheet();
+    }
+    function nudgeGift(it, d) {
+      let n = (state.giftDraft[it] || 0) + d;
+      n = Math.max(0, Math.min(999, n));
+      if (n === 0) delete state.giftDraft[it];
+      else state.giftDraft[it] = n;
+      renderGiftSheet();
+    }
+    function confirmGiftSheet() {
+      const next = {};
+      Object.keys(state.giftDraft).forEach(k => {
+        const n = state.giftDraft[k];
+        if (typeof n === "number" && n > 0) next[k] = n;
+      });
+      state.giftItems = next;
+      closeGiftSheet();
+      renderGiftSummary();
+    }
+
+    function renderTimes() {
+      const area = document.getElementById("timesArea");
+      if (!area) return;
+      if (state.type === "周期卡") {
+        area.innerHTML = `<button type="button" class="sel-card pick-card active" disabled>不限次</button>`;
+        return;
+      }
+      const n = Math.max(1, parseInt(state.times, 10) || 10);
+      state.times = n;
+      area.innerHTML = `<div class="times-stepper-wrap"><div class="times-stepper">
+        <button type="button" onclick="nudgeTimes(-1)" aria-label="减少">−</button>
+        <span class="times-val">${n}</span>
+        <span class="times-unit">次</span>
+        <button type="button" onclick="nudgeTimes(1)" aria-label="增加">+</button>
+      </div></div>`;
+    }
+    function nudgeTimes(d) {
+      let n = (parseInt(state.times, 10) || 10) + d;
+      state.times = Math.max(1, Math.min(999, n));
+      renderTimes();
+    }
+
+    /* ¥ 输入横滑 strip */
+    function renderYen(kind) {
+      const meta = {
+        recharge: ["rechargeGrid", () => [state.recharge, state.rechargeCustom, state.rechargeEditing], () => moneySuggest()],
+        gift: ["giftGrid", () => [state.gift, state.giftCustom, state.giftEditing], () => state.giftSuggest],
+        price: ["priceGrid", () => [state.price, state.priceCustom, state.priceEditing], () => moneySuggest()]
+      }[kind];
+      if (!meta) return;
+      const grid = document.getElementById(meta[0]);
+      if (!grid) return;
+      const [val, custom, editing] = meta[1]();
+      const sug = meta[2]();
+      const visible = visibleYenAmounts(kind);
+      const cards = [];
+      if (kind === "gift") {
+        cards.push(`<button type="button" class="sel-card pick-card ${val === "" && !editing ? "active" : ""}" onclick="pickYen('gift','')">不赠送</button>`);
+      }
+      visible.forEach(amt => {
+        if (custom && custom === amt) return;
+        const active = !editing && val === amt && custom == null;
+        cards.push(`<button type="button" class="sel-card pick-card ${active ? "active" : ""}" onclick="pickYen('${kind}','${amt}')">¥${amt}</button>`);
+      });
+      if (custom != null && !editing) {
+        cards.push(`<button type="button" class="sel-card yen-chip active">¥${custom}<span class="x" onclick="clearYenCustom('${kind}')" aria-label="删除">${CLOSE_SVG}</span></button>`);
+      } else if (editing) {
+        cards.push(`<input class="yen-input" id="yenInline_${kind}" inputmode="decimal" placeholder="金额" />`);
+      } else {
+        cards.push(`<button type="button" class="sel-card yen-entry" onclick="startYenEdit('${kind}')">¥输入</button>`);
+      }
+      /* 金额档无「更多」（全局数值≤3 规则） */
+      grid.innerHTML = cards.join("");
+      ensureSelectedVisible(meta[0]);
+      if (editing) {
+        const input = document.getElementById(`yenInline_${kind}`);
+        setTimeout(() => input.focus(), 0);
+        input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); commitYenEdit(kind); } });
+        input.addEventListener("blur", () => setTimeout(() => commitYenEdit(kind), 120));
+      }
+    }
+    function setYen(kind, p) {
+      const keys = {
+        recharge: ["recharge", "rechargeCustom", "rechargeEditing", "rechargeBefore"],
+        gift: ["gift", "giftCustom", "giftEditing", "giftBefore"],
+        price: ["price", "priceCustom", "priceEditing", "priceBefore"]
+      }[kind];
+      if (!keys) return;
+      if (p.val !== undefined) state[keys[0]] = p.val;
+      if (p.custom !== undefined) state[keys[1]] = p.custom;
+      if (p.editing !== undefined) state[keys[2]] = p.editing;
+      if (p.before !== undefined) state[keys[3]] = p.before;
+    }
+    function snapYen(kind) {
+      return {
+        recharge: { val: state.recharge, custom: state.rechargeCustom },
+        gift: { val: state.gift, custom: state.giftCustom },
+        price: { val: state.price, custom: state.priceCustom }
+      }[kind];
+    }
+    function pickYen(kind, v) { setYen(kind, { val: v, custom: null, editing: false }); render(); }
+    function startYenEdit(kind) { setYen(kind, { editing: true, before: snapYen(kind) }); renderYen(kind); layoutVisibility(); }
+    function cancelYenEdit(kind) {
+      const before = state[kind === "recharge" ? "rechargeBefore" : kind === "gift" ? "giftBefore" : "priceBefore"] || snapYen(kind);
+      setYen(kind, { editing: false, val: before.val, custom: before.custom });
+      render();
+    }
+    function commitYenEdit(kind) {
+      const editingKey = kind === "recharge" ? "rechargeEditing" : kind === "gift" ? "giftEditing" : "priceEditing";
+      if (!state[editingKey]) return;
+      const input = document.getElementById(`yenInline_${kind}`);
+      if (!input) { setYen(kind, { editing: false }); return; }
+      const raw = (input.value || "").trim();
+      if (!raw) { cancelYenEdit(kind); return; }
+      if (!/^\d+(\.\d{1,2})?$/.test(raw)) { toast("请输入有效金额"); input.focus(); return; }
+      setYen(kind, { val: raw, custom: raw, editing: false });
+      render();
+    }
+    function clearYenCustom(kind) {
+      setYen(kind, { custom: null, val: kind === "gift" ? "" : moneySuggest(), editing: false });
+      render();
+    }
+
+    /* 折扣 */
+    function discBag(which) {
+      return which === "gift"
+        ? { key: "giftDisc", draft: "giftDiscDraft", open: "giftDiscPanelOpen", editing: "giftDiscEditingNum", grid: "giftDiscGrid", panel: "giftDiscPanel" }
+        : { key: "disc", draft: "discDraft", open: "discPanelOpen", editing: "discEditingNum", grid: "discGrid", panel: "discPanel" };
+    }
+    function liveDisc(which) {
+      const f = discBag(which);
+      return state[f.open] && state[f.draft] ? state[f.draft] : state[f.key];
+    }
+    function currentVal(which) {
+      const d = liveDisc(which);
+      if (d.mode === "统一") return d.all;
+      return d.byCat[d.editingCat] != null ? d.byCat[d.editingCat] : 10;
+    }
+    function setLiveVal(which, v) {
+      v = clampDisc(v);
+      const f = discBag(which);
+      if (!state[f.draft]) state[f.draft] = cloneDisc(state[f.key]);
+      const d = state[f.draft];
+      d.preset = "custom";
+      if (d.mode === "统一") d.all = v; else d.byCat[d.editingCat] = v;
+    }
+    function discCustomLabel(d) {
+      if (d.mode === "按大类") return "按大类";
+      return fmtDisc(d.all);
+    }
+    function discByCatHint(d) {
+      const parts = CATS.filter(c => d.byCat[c] != null).map(c => `${c}${fmtDisc(d.byCat[c])}`);
+      return parts.length ? parts.join(" · ") : "尚未设置各大类折扣";
+    }
+    function renderDisc(which) {
+      const f = discBag(which);
+      const grid = document.getElementById(f.grid);
+      const panel = document.getElementById(f.panel);
+      if (!grid || !panel) return;
+      const committed = state[f.key];
+      const open = state[f.open];
+      const isCustom = committed.preset === "custom";
+      let html = ["none|无", "9|9折", "8.8|8.8折"].map(s => {
+        const [id, label] = s.split("|");
+        return `<button type="button" class="sel-card pick-card ${!open && committed.preset === id ? "active" : ""}" onclick="pickDiscPreset('${which}','${id}')">${label}</button>`;
+      }).join("");
+      if (isCustom && !open) {
+        html += `<button type="button" class="sel-card name-tag active" onclick="openDiscPanel('${which}')">${escHtml(discCustomLabel(committed))}<span class="x" onclick="event.stopPropagation();clearCustomDisc('${which}')" aria-label="删除">${CLOSE_SVG}</span></button>`;
+      } else {
+        html += `<button type="button" class="sel-card plus-card ${open ? "active" : ""}" onclick="openDiscPanel('${which}')" aria-label="自定义折扣">${PLUS}</button>`;
+      }
+      grid.innerHTML = html;
+      ensureSelectedVisible(f.grid);
+
+      if (!open) {
+        if (isCustom && committed.mode === "按大类") {
+          panel.classList.remove("hidden");
+          panel.style.background = "transparent";
+          panel.style.padding = "0";
+          panel.innerHTML = `<div class="disc-custom-hint">${discByCatHint(committed)}</div>`;
+        } else {
+          panel.classList.add("hidden");
+          panel.innerHTML = "";
+          panel.style.background = "";
+          panel.style.padding = "";
+        }
+        return;
+      }
+      panel.classList.remove("hidden");
+      panel.style.background = "";
+      panel.style.padding = "";
+      const d = state[f.draft];
+      const allowCat = allowDiscByCat();
+      const val = currentVal(which);
+      const pct = (val / 10) * 100;
+      let modeHtml = allowCat ? `<div class="mode-seg">
+        <button type="button" class="${d.mode === "统一" ? "on" : ""}" onclick="setDiscMode('${which}','统一')">统一折扣</button>
+        <button type="button" class="${d.mode === "按大类" ? "on" : ""}" onclick="setDiscMode('${which}','按大类')">按大类</button>
+      </div>` : "";
+      let catHtml = "";
+      if (allowCat && d.mode === "按大类") {
+        catHtml = `<div class="cat-strip">${CATS.map(c => {
+          const has = d.byCat[c] != null;
+          return `<button type="button" class="cat-pill ${d.editingCat === c ? "active" : ""}" onclick="pickDiscCat('${which}','${c}')">${c}${has ? `<span class="dv">${fmtDisc(d.byCat[c])}</span>` : ""}</button>`;
+        }).join("")}</div>`;
+      }
+      const big = state[f.editing]
+        ? `<input class="disc-inline" id="discInline_${which}" inputmode="decimal" value="${val}" />`
+        : `<button type="button" class="disc-big" onclick="startDiscNumEdit('${which}')">${fmtDisc(val)}</button>`;
+      panel.innerHTML = `${modeHtml}${catHtml}
+        <div class="disc-track-wrap" data-disc="${which}">
+          <div class="disc-bubble" id="discBubble_${which}">${fmtDisc(val)}</div>
+          <div class="disc-track"></div>
+          <div class="disc-knob" id="discKnob_${which}" style="left:${pct}%"></div>
+        </div>
+        <div class="disc-ends"><span>免费</span><span>原价</span></div>
+        <div class="disc-value-row">
+          <button type="button" class="step-btn" onclick="nudgeDisc('${which}',-0.1)">−</button>${big}
+          <button type="button" class="step-btn" onclick="nudgeDisc('${which}',0.1)">+</button>
+        </div>
+        <button type="button" class="disc-done" onclick="commitDiscPanel('${which}')">完成</button>`;
+      if (state[f.editing]) {
+        const input = document.getElementById(`discInline_${which}`);
+        setTimeout(() => { input.focus(); input.select(); }, 0);
+        input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); commitDiscNumEdit(which); } });
+        input.addEventListener("blur", () => setTimeout(() => commitDiscNumEdit(which), 0));
+      }
+    }
+    function openDiscPanel(which) {
+      const f = discBag(which);
+      if (which === "main" && state.giftDiscPanelOpen) rollbackDisc("gift");
+      if (which === "gift" && state.discPanelOpen) rollbackDisc("main");
+      state[f.open] = true;
+      state[f.draft] = cloneDisc(state[f.key]);
+      if (!allowDiscByCat()) state[f.draft].mode = "统一";
+      state[f.editing] = false;
+      renderDisc(which);
+    }
+    function rollbackDisc(which) {
+      const f = discBag(which);
+      state[f.open] = false; state[f.draft] = null; state[f.editing] = false;
+    }
+    function commitDiscPanel(which) {
+      const f = discBag(which);
+      if (state[f.draft]) { state[f.key] = cloneDisc(state[f.draft]); state[f.key].preset = "custom"; }
+      state[f.open] = false; state[f.draft] = null; state[f.editing] = false;
+      renderDisc(which);
+    }
+    function pickDiscPreset(which, id) {
+      rollbackDisc(which);
+      const d = state[discBag(which).key];
+      d.mode = "统一"; d.byCat = {}; d.preset = id;
+      d.all = id === "none" ? 10 : id === "9" ? 9 : 8.8;
+      renderDisc(which);
+    }
+    /** 删除自定义折扣结果卡 → 回类型默认预设，加号再现 */
+    function clearCustomDisc(which) {
+      const f = discBag(which);
+      state[f.key] = which === "main" ? makeEnjoyDisc(state.type) : makeDisc("none");
+      state[f.draft] = null;
+      state[f.open] = false;
+      state[f.editing] = false;
+      renderDisc(which);
+      layoutVisibility();
+    }
+    function setDiscMode(which, mode) {
+      const d = state[discBag(which).draft];
+      if (!d || d.mode === mode) return;
+      if (mode === "统一") d.byCat = {};
+      d.mode = mode; d.preset = "custom";
+      renderDisc(which);
+    }
+    function pickDiscCat(which, c) { state[discBag(which).draft].editingCat = c; renderDisc(which); }
+    function nudgeDisc(which, delta) { setLiveVal(which, currentVal(which) + delta); renderDisc(which); }
+    function startDiscNumEdit(which) { state[discBag(which).editing] = true; renderDisc(which); }
+    function commitDiscNumEdit(which) {
+      const f = discBag(which);
+      if (!state[f.editing]) return;
+      const input = document.getElementById(`discInline_${which}`);
+      state[f.editing] = false;
+      if (input) {
+        const raw = (input.value || "").trim().replace(/折$/, "");
+        if (raw === "免费") setLiveVal(which, 0);
+        else if (raw === "原价") setLiveVal(which, 10);
+        else { const n = parseFloat(raw); if (Number.isFinite(n)) setLiveVal(which, n); }
+      }
+      renderDisc(which);
+    }
+    function discMoveTo(which, clientX) {
+      const wrap = document.querySelector(`.disc-track-wrap[data-disc="${which}"]`);
+      const knob = document.getElementById(`discKnob_${which}`);
+      const bubble = document.getElementById(`discBubble_${which}`);
+      if (!wrap || !knob) return;
+      const rect = wrap.getBoundingClientRect();
+      const r = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const v = clampDisc(Math.round(r * 100) / 10);
+      setLiveVal(which, v);
+      knob.style.left = `${(v / 10) * 100}%`;
+      bubble.style.left = `${(v / 10) * 100}%`;
+      bubble.textContent = fmtDisc(v);
+      bubble.classList.add("show");
+      const big = wrap.parentElement.querySelector(".disc-big");
+      if (big) big.textContent = fmtDisc(v);
+    }
+    document.addEventListener("mousedown", e => {
+      const wrap = e.target.closest?.(".disc-track-wrap");
+      if (!wrap) return;
+      state.drag = wrap.dataset.disc;
+      discMoveTo(state.drag, e.clientX);
+      e.preventDefault();
+    });
+    document.addEventListener("touchstart", e => {
+      const wrap = e.target.closest?.(".disc-track-wrap");
+      if (!wrap) return;
+      state.drag = wrap.dataset.disc;
+      discMoveTo(state.drag, e.touches[0].clientX);
+      e.preventDefault();
+    }, { passive: false });
+    window.addEventListener("mousemove", e => { if (state.drag) discMoveTo(state.drag, e.clientX); });
+    window.addEventListener("touchmove", e => { if (!state.drag) return; discMoveTo(state.drag, e.touches[0].clientX); e.preventDefault(); }, { passive: false });
+    function endDiscDrag() {
+      if (!state.drag) return;
+      const which = state.drag; state.drag = null;
+      const bubble = document.getElementById(`discBubble_${which}`);
+      setTimeout(() => bubble && bubble.classList.remove("show"), 600);
+      renderDisc(which);
+    }
+    window.addEventListener("mouseup", endDiscDrag);
+    window.addEventListener("touchend", endDiscDrag);
+    document.addEventListener("mousedown", e => {
+      if (!state.discPanelOpen && !state.giftDiscPanelOpen) return;
+      if (e.target.closest?.("#discPanel") || e.target.closest?.("#giftDiscPanel")) return;
+      if (e.target.closest?.("#discGrid") || e.target.closest?.("#giftDiscGrid")) return;
+      if (state.discPanelOpen) { rollbackDisc("main"); renderDisc("main"); }
+      if (state.giftDiscPanelOpen) { rollbackDisc("gift"); renderDisc("gift"); }
+    });
+
+    /* 期限 */
+    function renderValidity() {
+      document.getElementById("validityGrid").innerHTML = ["永久有效", "固定时长", "设置到期日"].map(o =>
+        `<button type="button" class="sel-card pick-card ${state.validity === o ? "active" : ""}" onclick="pickValidity('${o}')">${o}</button>`
+      ).join("");
+      ensureSelectedVisible("validityGrid");
+      const box = document.getElementById("durationBox");
+      const exp = document.getElementById("expireRow");
+      if (state.validity === "固定时长") {
+        box.classList.remove("hidden"); exp.classList.add("hidden");
+        box.innerHTML = `
+          <div class="seg">
+            <button type="button" class="${state.durAnchor === "开卡起计算" ? "on" : ""}" onclick="setDurAnchor('开卡起计算')">开卡起计算</button>
+            <button type="button" class="${state.durAnchor === "首次使用起计算" ? "on" : ""}" onclick="setDurAnchor('首次使用起计算')">首次使用起计算</button>
+          </div>
+          <div class="dur-num-row">
+            <button type="button" class="dur-step" onclick="nudgeDur(-1)">−</button>
+            <input class="dur-big" id="durBig" inputmode="numeric" value="${state.durValue}" />
+            <button type="button" class="dur-step" onclick="nudgeDur(1)">+</button>
+          </div>
+          <div class="unit-seg">
+            ${["日","月","年"].map(u => `<button type="button" class="${state.durUnit === u ? "on" : ""}" onclick="setDurUnit('${u}')">${u}</button>`).join("")}
+          </div>`;
+        document.getElementById("durBig").addEventListener("change", e => {
+          const v = parseInt(e.target.value, 10);
+          state.durValue = Number.isFinite(v) && v > 0 ? v : 1;
+          e.target.value = state.durValue;
+        });
+      } else if (state.validity === "设置到期日") {
+        box.classList.add("hidden"); exp.classList.remove("hidden");
+        exp.innerHTML = `<span>${state.expireDate}</span><button type="button" onclick="openDateSheet()">更改</button>`;
+      } else { box.classList.add("hidden"); exp.classList.add("hidden"); }
+    }
+    function pickValidity(id) { state.validity = id; renderValidity(); }
+    function setDurAnchor(a) { state.durAnchor = a; renderValidity(); }
+    function setDurUnit(u) { state.durUnit = u; renderValidity(); }
+    function nudgeDur(d) { state.durValue = Math.max(1, state.durValue + d); renderValidity(); }
+    function openDateSheet() {
+      const [y, m, d] = state.expireDate.split("-").map(Number);
+      state.dateDraft = { y, m, d }; renderDateCols();
+      document.getElementById("dateMask").classList.add("open");
+    }
+    function closeDateSheet() { document.getElementById("dateMask").classList.remove("open"); }
+    function renderDateCols() {
+      const nowY = new Date().getFullYear();
+      const years = Array.from({ length: 8 }, (_, i) => nowY + i);
+      const months = Array.from({ length: 12 }, (_, i) => i + 1);
+      const dim = new Date(state.dateDraft.y, state.dateDraft.m, 0).getDate();
+      if (state.dateDraft.d > dim) state.dateDraft.d = dim;
+      const days = Array.from({ length: dim }, (_, i) => i + 1);
+      const fill = (el, list, key, lab) => {
+        el.innerHTML = list.map(v =>
+          `<button type="button" class="${state.dateDraft[key] === v ? "active" : ""}" onclick="setDateDraft('${key}',${v})">${lab(v)}</button>`
+        ).join("");
+      };
+      fill(document.getElementById("colY"), years, "y", v => v + "年");
+      fill(document.getElementById("colM"), months, "m", v => v + "月");
+      fill(document.getElementById("colD"), days, "d", v => v + "日");
+    }
+    function setDateDraft(key, v) { state.dateDraft[key] = v; renderDateCols(); }
+    function confirmDateSheet() {
+      const { y, m, d } = state.dateDraft;
+      state.expireDate = `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+      closeDateSheet(); renderValidity();
+    }
+
+    function renderGiftSummary() {
+      document.getElementById("giftSummary").innerHTML = Object.keys(state.giftItems).map(k =>
+        `<div class="summary-item"><span>${k} ×${state.giftItems[k]}</span>
+          <button type="button" class="icon-btn muted" onclick="delete state.giftItems['${k}'];renderGiftSummary()" aria-label="删除">${TRASH}</button></div>`
+      ).join("");
+    }
+
+    function openMemberSheet() {
+      state.memberDraft = JSON.parse(JSON.stringify(state.memberItems));
+      state.memberTab = CATS[0];
+      renderMemberSheet();
+      document.getElementById("memberMask").classList.add("open");
+    }
+    function closeMemberSheet() { document.getElementById("memberMask").classList.remove("open"); }
+    function ensureMember(it) {
+      if (!state.memberDraft[it]) state.memberDraft[it] = { mode: "金额", value: "" };
+      return state.memberDraft[it];
+    }
+    function renderMemberSheet() {
+      document.getElementById("memberTabs").innerHTML = CATS.map(c =>
+        `<button type="button" class="${state.memberTab === c ? "on" : ""}" onclick="state.memberTab='${c}';renderMemberSheet()">${c}</button>`
+      ).join("");
+      document.getElementById("memberSheetBody").innerHTML = (ITEMS[state.memberTab] || []).map(it => {
+        const row = ensureMember(it);
+        const left = row.mode === "金额" ? `<span class="affix">¥</span>` : "";
+        const right = row.mode === "折扣" ? `<span class="affix">折</span>` : "";
+        return `<div class="sheet-row" style="cursor:default">
+          <span class="name">${it}</span>
+          <div class="mode-tog">
+            <button type="button" class="${row.mode === "金额" ? "on" : ""}" onclick="setMemberMode('${it}','金额')">金额</button>
+            <button type="button" class="${row.mode === "折扣" ? "on" : ""}" onclick="setMemberMode('${it}','折扣')">折扣</button>
+          </div>
+          <div class="affix-wrap">${left}<input class="mini-input" inputmode="decimal" placeholder="0" value="${row.value}" oninput="setMemberVal('${it}',this.value)" />${right}</div>
+        </div>`;
+      }).join("");
+    }
+    function setMemberMode(it, mode) { const r = ensureMember(it); r.mode = mode; r.value = ""; renderMemberSheet(); }
+    function setMemberVal(it, v) { ensureMember(it).value = v; }
+    function confirmMemberSheet() {
+      const next = {};
+      Object.keys(state.memberDraft).forEach(k => {
+        const row = state.memberDraft[k];
+        if (row && String(row.value).trim() !== "") next[k] = { mode: row.mode, value: String(row.value).trim() };
+      });
+      state.memberItems = next;
+      closeMemberSheet();
+      renderMemberSummary();
+    }
+    function renderMemberSummary() {
+      document.getElementById("memberSummary").innerHTML = Object.keys(state.memberItems).map(k => {
+        const row = state.memberItems[k];
+        const text = row.mode === "金额" ? `¥${row.value}` : `${row.value}折`;
+        return `<div class="summary-item"><span>${k} ${text}</span>
+          <button type="button" class="icon-btn muted" onclick="delete state.memberItems['${k}'];renderMemberSummary()" aria-label="取消">${TRASH}</button></div>`;
+      }).join("");
+    }
+
+    function toggleMore() {
+      state.moreOpen = !state.moreOpen;
+      syncDemoNav();
+      syncMoreUI();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+    function save() {
+      if (!currentName()) return toast("请填写卡名称");
+      toast(`已保存（${state.type} · ${currentName()}）`);
+    }
+
+    resetDefaults();
+    syncDemoNav();
+    syncMoreUI();
+    render();
+  
+    function fitSheetHeight() {
+      const stage = document.querySelector(".stage");
+      const device = document.querySelector(".device");
+      if (!stage || !device) return;
+      const maxH = Math.round(device.clientHeight * 0.8);
+      const scrolls = [...stage.querySelectorAll(".scroll")].filter(el => !el.classList.contains("hidden"));
+      const prevH = stage.getBoundingClientRect().height || maxH;
+      stage.style.transition = "none";
+      stage.style.height = "auto";
+      scrolls.forEach(el => {
+        el.style.flex = "0 0 auto";
+        el.style.overflow = "visible";
+        el.style.maxHeight = "none";
+      });
+      const natural = Math.ceil(stage.getBoundingClientRect().height);
+      scrolls.forEach(el => {
+        el.style.flex = "";
+        el.style.overflow = "";
+        el.style.maxHeight = "";
+      });
+      const target = Math.min(Math.max(natural, 1), maxH);
+      stage.style.height = prevH + "px";
+      void stage.offsetHeight;
+      stage.style.transition = "height .22s ease";
+      stage.style.height = target + "px";
+    }
+    window.addEventListener("resize", () => fitSheetHeight());
+    requestAnimationFrame(() => requestAnimationFrame(() => fitSheetHeight()));
+  </script>
+</body>
+</html>

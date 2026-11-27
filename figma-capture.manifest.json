@@ -1,0 +1,28 @@
+{
+  "fileKey": "mB3cgWws5oaLuqzk5IbNva",
+  "nodeId": "0:1",
+  "port": 8765,
+  "basePath": "/privacy-figma-capture.html",
+  "selector": "#frame",
+  "frameWidth": 390,
+  "gap": 80,
+  "fontFamily": "Noto Sans SC",
+  "bitmapPlaceholder": "#E8E8E8",
+  "iconsMustBeSvg": true,
+  "sliceBitmapsOnlyWhenUserAsks": false,
+  "keepRealBitmaps": true,
+  "screens": [
+    {
+      "capture": "privacy-before",
+      "name": "隐私-现状-用户隐私政策概要",
+      "captureId": "52222c15-9636-4a36-a45c-b731e278c603",
+      "delay": 2000
+    },
+    {
+      "capture": "privacy-after",
+      "name": "隐私-优化-使用前须知",
+      "captureId": "24597a77-eaf3-47af-9652-2ffa52ee9f5b",
+      "delay": 2000
+    }
+  ]
+}

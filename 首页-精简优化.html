@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>首页精简优化 · 结构示意</title>
+  <style>
+    :root {
+      --ink: #1a1a1a;
+      --muted: #6b6b6b;
+      --line: #ebebeb;
+      --page: #f3f2ef;
+      --device-bg: #f2f2f7;
+      --card: #ffffff;
+      --must: #d8efe3;
+      --must-bd: #9ec9b3;
+      --must-ink: #1a4d36;
+      --data: #e4ecf7;
+      --data-bd: #b4c5dc;
+      --data-ink: #2a4060;
+      --nice: #f3e8d2;
+      --nice-bd: #d4bc8e;
+      --nice-ink: #5a4520;
+      --weak: #f0f0f0;
+      --weak-ink: #777;
+      --brand: #c45c26;
+      --hero-a: #e8b8b8;
+      --hero-b: #d99a9a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--page);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 20px 72px; }
+    h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .lead { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+    .lead a { color: var(--ink); }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 10px 18px;
+      font-size: 12px; color: var(--muted); margin-bottom: 22px;
+    }
+    .sw {
+      display: inline-block; width: 12px; height: 12px; border-radius: 3px;
+      vertical-align: -2px; margin-right: 5px; border: 1px solid rgba(0,0,0,.06);
+    }
+    .sw.must { background: var(--must); }
+    .sw.data { background: var(--data); }
+    .sw.nice { background: var(--nice); }
+    .sw.weak { background: var(--weak); }
+    .gallery { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+    .shot { width: 390px; }
+    .cap { font-size: 12px; font-weight: 600; margin: 0 0 10px; color: #333; }
+
+    /* —— 390×844 机框 —— */
+    .device {
+      position: relative;
+      width: 390px; height: 844px;
+      border: 2.5px solid #1c1c1c; border-radius: 32px;
+      background: var(--device-bg);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: 0 12px 32px rgba(0,0,0,.08);
+    }
+    .status {
+      height: 44px; background: #fff; flex-shrink: 0;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      padding: 0 22px 6px; font-size: 12px; font-weight: 600; color: #111;
+    }
+    .status .right { letter-spacing: 0.04em; font-size: 11px; color: #555; }
+    .scroll {
+      flex: 1; min-height: 0;
+      display: flex; flex-direction: column;
+      /* 对齐 FloatingTabBarInsets：内容底垫 = Tab 高 60 + 外沿 4 */
+      padding: 0 0 64px;
+      overflow: hidden;
+    }
+    .scroll-body {
+      flex: 1; display: flex; flex-direction: column; gap: 8px;
+      padding: 0 14px;
+    }
+    .scroll-body.staff { justify-content: flex-start; }
+    /* 底栏：叠在内容上（现网 BlurView），不另占一截空白 */
+    .tabbar-wrap {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      z-index: 5;
+      padding: 0 10px 4px;
+      background: transparent;
+      pointer-events: none;
+    }
+    .tabbar {
+      height: 60px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      background: rgba(255,255,255,.72);
+      border-radius: 30px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.08);
+      border: 0.5px solid rgba(255,255,255,.8);
+      overflow: hidden;
+    }
+    .tabbar .ti {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; height: 52px; border: 0; background: transparent;
+      font-family: inherit; font-size: 11px; color: #999; cursor: default;
+    }
+    .tabbar .ti .ico {
+      width: 22px; height: 22px; border-radius: 6px;
+      background: #e8e8e8; border: 1px solid #d2d2d2;
+    }
+    .tabbar .ti.on {
+      color: #BE0D34;
+      font-weight: 600;
+    }
+    .tabbar .ti.on .ico {
+      background: #f4d0d8;
+      border-color: #BE0D34;
+    }
+    /* AI：更大色块 + 文案「AI」 */
+    .tabbar .ti.ai {
+      color: #999;
+      font-size: 11px; font-weight: 600;
+    }
+    .tabbar .ti.ai .ico {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: #ececec; border-color: #cfcfcf;
+    }
+
+    /* 顶栏 */
+    .topbar {
+      flex-shrink: 0;
+      background: #fff;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      align-items: center; gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 0.5px solid var(--line);
+    }
+    .topbar .shop {
+      font-size: 13px; font-weight: 600; color: var(--must-ink);
+      background: var(--must); border: 1px solid var(--must-bd);
+      border-radius: 8px; padding: 7px 10px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 148px;
+    }
+    .topbar .weak-ico {
+      font-size: 10px; color: var(--weak-ink); background: var(--weak);
+      border-radius: 8px; padding: 7px 8px; white-space: nowrap;
+    }
+    .topbar .msg {
+      font-size: 10px; font-weight: 600; color: var(--data-ink);
+      background: var(--data); border: 1px solid var(--data-bd);
+      border-radius: 8px; padding: 7px 10px; position: relative;
+    }
+    .topbar .msg .dot {
+      position: absolute; top: 4px; right: 4px;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--brand); box-shadow: 0 0 0 2px #fff;
+    }
+
+    /* 头图：不标注 */
+    .hero {
+      flex-shrink: 0; height: 72px; margin: 0 0 8px;
+      background:
+        radial-gradient(ellipse 80% 120% at 20% 20%, rgba(255,255,255,.35), transparent 55%),
+        linear-gradient(145deg, var(--hero-a) 0%, #e0a8a8 50%, var(--hero-b) 100%);
+    }
+
+    /* 卡片通用 */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+      overflow: hidden;
+    }
+
+    .brief-split { display: flex; }
+    .brief-split > div {
+      flex: 1; padding: 12px 12px; text-align: center;
+      background: var(--data);
+    }
+    .brief-split > div + div { border-left: 1px solid var(--data-bd); }
+    .brief-split .lab {
+      font-size: 11px; color: #5a7190; margin-bottom: 6px; font-weight: 500;
+    }
+    .brief-split .amt {
+      font-size: 20px; font-weight: 700; color: var(--data-ink);
+      letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+    }
+
+    .store-bar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; background: var(--data);
+    }
+    .store-bar .lab { font-size: 11px; color: #5a7190; font-weight: 500; flex-shrink: 0; }
+    .store-bar .amt {
+      font-size: 17px; font-weight: 700; color: var(--data-ink);
+      letter-spacing: -0.02em; margin-left: auto;
+    }
+    .store-bar .sub {
+      font-size: 11px; color: #7a8fa8;
+      background: rgba(255,255,255,.55); border-radius: 6px; padding: 3px 8px;
+    }
+
+    /* 待处理自助订单：两行网格 + 可横滑 */
+    .sp-block {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 10px 0 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .sp-block .hd {
+      font-size: 11px; font-weight: 600; color: var(--nice-ink);
+      padding: 0 12px; margin: 0 0 8px;
+    }
+    .sp-host {
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      margin: 0;
+      padding: 0 12px;
+    }
+    .sp-host::-webkit-scrollbar { display: none; }
+    .sp-grid {
+      display: grid;
+      grid-template-rows: repeat(2, auto);
+      grid-auto-flow: column;
+      grid-auto-columns: 100px;
+      gap: 8px;
+      width: max-content;
+      padding-bottom: 2px;
+    }
+    .sp-ticket {
+      width: 100px;
+      min-height: 88px;
+      box-sizing: border-box;
+      border-radius: 10px;
+      padding: 8px 8px 6px;
+      background: var(--nice);
+      border: 1px solid var(--nice-bd);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sp-ticket .no {
+      font-size: 15px; font-weight: 700; color: var(--nice-ink);
+      line-height: 1.15; letter-spacing: 0.02em;
+      /* 订单号固定两行 */
+      height: 2.3em;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-all;
+    }
+    .sp-ticket .meta {
+      font-size: 9px; color: #8a7348; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sp-ticket .item {
+      flex: 1;
+      font-size: 9px; color: #7a6640;
+      background: rgba(255,255,255,.45);
+      border-radius: 6px;
+      padding: 4px 5px;
+      line-height: 1.25;
+      min-height: 22px;
+    }
+    .sp-ticket .amt {
+      font-size: 12px; font-weight: 700; color: var(--brand);
+      letter-spacing: -0.02em;
+      align-self: flex-end;
+    }
+
+    /* 开卡左窄 · 开单右宽 */
+    .cta-row { display: flex; gap: 8px; align-items: stretch; }
+    .cta-card {
+      flex: 1; min-width: 0;
+      background: var(--nice); border: 1.5px solid var(--nice-bd);
+      border-radius: 14px; color: var(--nice-ink); font-weight: 600;
+      font-size: 14px; display: flex; align-items: center; justify-content: center;
+      min-height: 56px;
+      box-shadow: 0 2px 6px rgba(180,140,80,.12);
+    }
+    .cta-open {
+      flex: 2; min-width: 0;
+      background: linear-gradient(180deg, #e5f6ec 0%, var(--must) 100%);
+      border: 1.5px solid var(--must-bd);
+      border-radius: 14px; color: var(--must-ink); font-weight: 700;
+      font-size: 18px; display: flex; align-items: center; justify-content: center;
+      min-height: 56px; letter-spacing: 0.06em;
+      box-shadow: 0 3px 10px rgba(60,140,100,.16);
+    }
+
+    .tools {
+      display: flex; gap: 6px;
+      background: var(--card);
+      border-radius: 14px; padding: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .tools .t {
+      flex: 1; min-width: 0; text-align: center;
+      font-size: 10px; font-weight: 600; color: var(--must-ink);
+      background: var(--must); border: 1px solid var(--must-bd);
+      border-radius: 10px; padding: 10px 2px; line-height: 1.3;
+    }
+    .tools .t.work {
+      background: #cfe9db; border-color: #8fbfa5;
+    }
+
+    .ops {
+      background: var(--card);
+      border-radius: 14px; padding: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .ops .hd {
+      font-size: 11px; font-weight: 600; color: var(--nice-ink);
+      margin: 0 0 8px; padding: 0 2px;
+    }
+    .ops .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px;
+    }
+    .ops .m {
+      background: var(--nice); border: 1px solid var(--nice-bd);
+      border-radius: 10px; padding: 8px 4px; text-align: center;
+    }
+    .ops .m .k { font-size: 10px; color: #7a6640; }
+    .ops .m .v {
+      font-size: 13px; font-weight: 700; color: var(--nice-ink);
+      margin-top: 4px; letter-spacing: -0.02em;
+    }
+    .ops .rank {
+      background: #faf7f2; border-radius: 10px; padding: 8px 10px;
+      font-size: 11px; color: var(--nice-ink);
+    }
+    .ops .rank .line {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; border-bottom: 1px dashed rgba(0,0,0,.07);
+    }
+    .ops .rank .line:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .ops .rank .bar {
+      width: 48px; height: 4px; border-radius: 2px; background: #e0d0b0;
+    }
+
+    .note {
+      margin-top: 22px; font-size: 12px; color: var(--muted); max-width: 900px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>首页精简优化 · 结构示意</h1>
+    <p class="lead">口径见 <a href="./首页-精简优化-PRD.md">首页-精简优化-PRD.md</a>。390×844；L2：开卡左窄、开单右宽；店主 / 店长 / 店员分帧。</p>
+
+    <div class="legend">
+      <span><i class="sw must"></i>最需要入口</span>
+      <span><i class="sw data"></i>数据显示</span>
+      <span><i class="sw nice"></i>比较需要</span>
+      <span><i class="sw weak"></i>弱化入口</span>
+    </div>
+
+    <div class="gallery">
+      <!-- 店主 -->
+      <div class="shot">
+        <p class="cap">店主（合伙人同）· 已开通收款</p>
+        <div class="device">
+          <div class="status"><span>9:41</span><span class="right">▌▌▌ 100%</span></div>
+          <div class="topbar">
+            <span class="shop">店名 · 切店</span>
+            <span class="weak-ico">收款码</span>
+            <span class="weak-ico">扫码</span>
+            <span class="msg">消息<span class="dot"></span></span>
+          </div>
+          <div class="scroll">
+            <div class="hero" aria-hidden="true"></div>
+            <div class="scroll-body">
+              <div class="card">
+                <div class="brief-split">
+                  <div>
+                    <div class="lab">门店业绩</div>
+                    <div class="amt">¥12,580</div>
+                  </div>
+                  <div>
+                    <div class="lab">客次</div>
+                    <div class="amt">86</div>
+                  </div>
+                </div>
+              </div>
+              <div class="sp-block" aria-label="待处理自助订单">
+                <div class="hd">待处理自助订单</div>
+                <div class="sp-host">
+                  <div class="sp-grid">
+                    <div class="sp-ticket"><div class="no">10<br>18</div><div class="meta">会员 · 14:20</div><div class="item">洗剪吹</div><div class="amt">¥128</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>22</div><div class="meta">散客 · 14:05</div><div class="item">未填项目</div><div class="amt">¥68</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>31</div><div class="meta">会员 · 13:48</div><div class="item">烫染护理</div><div class="amt">¥680</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>36</div><div class="meta">散客 · 13:12</div><div class="item">头皮护理</div><div class="amt">¥198</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>41</div><div class="meta">会员 · 12:50</div><div class="item">洗剪吹</div><div class="amt">¥98</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>45</div><div class="meta">散客 · 12:20</div><div class="item">快捷开单</div><div class="amt">¥56</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="cta-row">
+                <div class="cta-card">开卡</div>
+                <div class="cta-open">开单</div>
+              </div>
+              <div class="tools">
+                <span class="t">预约</span>
+                <span class="t">验券</span>
+                <span class="t">订单流水</span>
+                <span class="t work">工作台</span>
+              </div>
+              <div class="ops">
+                <div class="hd">经营数据</div>
+                <div class="metrics">
+                  <div class="m"><div class="k">劳动业绩</div><div class="v">¥8,200</div></div>
+                  <div class="m"><div class="k">产品业绩</div><div class="v">¥2,100</div></div>
+                  <div class="m"><div class="k">卡业绩</div><div class="v">¥2,280</div></div>
+                </div>
+                <div class="rank">
+                  <div class="line"><span>项目排行 1</span><span class="bar"></span></div>
+                  <div class="line"><span>项目排行 2</span><span class="bar" style="width:36px;opacity:.75"></span></div>
+                  <div class="line"><span>项目排行 3</span><span class="bar" style="width:24px;opacity:.5"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar-wrap">
+            <div class="tabbar" aria-label="现网悬浮底栏（色块示意）">
+              <div class="ti on"><span class="ico" aria-hidden="true"></span>首页</div>
+              <div class="ti"><span class="ico" aria-hidden="true"></span>客户</div>
+              <div class="ti ai"><span class="ico" aria-hidden="true"></span>AI</div>
+              <div class="ti"><span class="ico" aria-hidden="true"></span>小店</div>
+              <div class="ti"><span class="ico" aria-hidden="true"></span>获客</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 店长 -->
+      <div class="shot">
+        <p class="cap">店长 · 已开通收款</p>
+        <div class="device">
+          <div class="status"><span>9:41</span><span class="right">▌▌▌ 100%</span></div>
+          <div class="topbar">
+            <span class="shop">店名 · 切店</span>
+            <span class="weak-ico">收款码</span>
+            <span class="weak-ico">扫码</span>
+            <span class="msg">消息<span class="dot"></span></span>
+          </div>
+          <div class="scroll">
+            <div class="hero" aria-hidden="true"></div>
+            <div class="scroll-body">
+              <div class="card">
+                <div class="brief-split">
+                  <div>
+                    <div class="lab">我的业绩</div>
+                    <div class="amt">¥4,120</div>
+                  </div>
+                  <div>
+                    <div class="lab">我的提成</div>
+                    <div class="amt">¥1,180</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="store-bar">
+                  <span class="lab">今日门店业绩</span>
+                  <span class="amt">¥12,580</span>
+                  <span class="sub">客次 86</span>
+                </div>
+              </div>
+              <div class="sp-block" aria-label="待处理自助订单">
+                <div class="hd">待处理自助订单</div>
+                <div class="sp-host">
+                  <div class="sp-grid">
+                    <div class="sp-ticket"><div class="no">10<br>18</div><div class="meta">会员 · 14:20</div><div class="item">洗剪吹</div><div class="amt">¥128</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>22</div><div class="meta">散客 · 14:05</div><div class="item">未填项目</div><div class="amt">¥68</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>31</div><div class="meta">会员 · 13:48</div><div class="item">烫染护理</div><div class="amt">¥680</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>36</div><div class="meta">散客 · 13:12</div><div class="item">头皮护理</div><div class="amt">¥198</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>41</div><div class="meta">会员 · 12:50</div><div class="item">洗剪吹</div><div class="amt">¥98</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>45</div><div class="meta">散客 · 12:20</div><div class="item">快捷开单</div><div class="amt">¥56</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="cta-row">
+                <div class="cta-card">开卡</div>
+                <div class="cta-open">开单</div>
+              </div>
+              <div class="tools">
+                <span class="t">预约</span>
+                <span class="t">验券</span>
+                <span class="t">订单流水</span>
+                <span class="t work">工作台</span>
+              </div>
+              <div class="ops">
+                <div class="hd">经营数据</div>
+                <div class="metrics">
+                  <div class="m"><div class="k">劳动业绩</div><div class="v">¥8,200</div></div>
+                  <div class="m"><div class="k">产品业绩</div><div class="v">¥2,100</div></div>
+                  <div class="m"><div class="k">卡业绩</div><div class="v">¥2,280</div></div>
+                </div>
+                <div class="rank">
+                  <div class="line"><span>项目排行 1</span><span class="bar"></span></div>
+                  <div class="line"><span>项目排行 2</span><span class="bar" style="width:36px;opacity:.75"></span></div>
+                  <div class="line"><span>项目排行 3</span><span class="bar" style="width:24px;opacity:.5"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar-wrap">
+            <div class="tabbar" aria-label="现网悬浮底栏（色块示意）">
+              <div class="ti on"><span class="ico" aria-hidden="true"></span>首页</div>
+              <div class="ti"><span class="ico" aria-hidden="true"></span>客户</div>
+              <div class="ti ai"><span class="ico" aria-hidden="true"></span>AI</div>
+              <div class="ti"><span class="ico" aria-hidden="true"></span>小店</div>
+              <div class="ti"><span class="ico" aria-hidden="true"></span>获客</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 店员 -->
+      <div class="shot">
+        <p class="cap">店员 · 典型</p>
+        <div class="device">
+          <div class="status"><span>9:41</span><span class="right">▌▌▌ 100%</span></div>
+          <div class="topbar">
+            <span class="shop">店名</span>
+            <span class="weak-ico">收款码</span>
+            <span class="weak-ico">扫码</span>
+            <span class="msg">消息<span class="dot"></span></span>
+          </div>
+          <div class="scroll">
+            <div class="hero" aria-hidden="true"></div>
+            <div class="scroll-body staff">
+              <div class="card">
+                <div class="brief-split">
+                  <div>
+                    <div class="lab">我的业绩</div>
+                    <div class="amt">¥3,260</div>
+                  </div>
+                  <div>
+                    <div class="lab">我的提成</div>
+                    <div class="amt">¥980</div>
+                  </div>
+                </div>
+              </div>
+              <div class="sp-block" aria-label="待处理自助订单">
+                <div class="hd">待处理自助订单</div>
+                <div class="sp-host">
+                  <div class="sp-grid">
+                    <div class="sp-ticket"><div class="no">10<br>18</div><div class="meta">会员 · 14:20</div><div class="item">洗剪吹</div><div class="amt">¥128</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>22</div><div class="meta">散客 · 14:05</div><div class="item">未填项目</div><div class="amt">¥68</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>31</div><div class="meta">会员 · 13:48</div><div class="item">烫染护理</div><div class="amt">¥680</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>36</div><div class="meta">散客 · 13:12</div><div class="item">头皮护理</div><div class="amt">¥198</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>41</div><div class="meta">会员 · 12:50</div><div class="item">洗剪吹</div><div class="amt">¥98</div></div>
+                    <div class="sp-ticket"><div class="no">10<br>45</div><div class="meta">散客 · 12:20</div><div class="item">快捷开单</div><div class="amt">¥56</div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="cta-row">
+                <div class="cta-card">开卡</div>
+                <div class="cta-open">开单</div>
+              </div>
+              <div class="tools">
+                <span class="t">预约</span>
+                <span class="t">验券</span>
+                <span class="t">订单流水</span>
+                <span class="t work">工作台</span>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar-wrap">
+            <div class="tabbar" aria-label="现网悬浮底栏（色块示意）">
+              <div class="ti on"><span class="ico" aria-hidden="true"></span>首页</div>
+              <div class="ti"><span class="ico" aria-hidden="true"></span>客户</div>
+              <div class="ti ai"><span class="ico" aria-hidden="true"></span>AI</div>
+              <div class="ti"><span class="ico" aria-hidden="true"></span>小店</div>
+              <div class="ti"><span class="ico" aria-hidden="true"></span>获客</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">
+      底栏对齐现网悬浮 Tab（本期不改）。简报下为「待处理自助订单」两行网格可横滑；其后开卡左·开单右；头图保留不标注。口径见 PRD。
+    </p>
+  </div>
+</body>
+</html>

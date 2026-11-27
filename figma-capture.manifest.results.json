@@ -1,0 +1,25 @@
+{
+  "finishedAt": "2026-11-19T06:15:32.680Z",
+  "results": [
+    {
+      "capture": "privacy-before",
+      "name": "隐私-现状-用户隐私政策概要",
+      "captureId": "52222c15-9636-4a36-a45c-b731e278c603",
+      "pageUrl": "http://127.0.0.1:8765/privacy-figma-capture.html?capture=privacy-before",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 7920
+    },
+    {
+      "capture": "privacy-after",
+      "name": "隐私-优化-使用前须知",
+      "captureId": "24597a77-eaf3-47af-9652-2ffa52ee9f5b",
+      "pageUrl": "http://127.0.0.1:8765/privacy-figma-capture.html?capture=privacy-after",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 7621
+    }
+  ]
+}

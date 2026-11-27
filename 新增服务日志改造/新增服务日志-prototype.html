@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>新增服务日志 · 剑琅联盟</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F7F7F7; --brand: #F32F41; --brand-soft: #FFF2F2;
+      --text-title: #333; --text-secondary: #929292; --border: #D7D7D5; --divider: #EDEDED;
+      --radius-input: 8px;
+      --font: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans SC", sans-serif;
+      --card-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font); background: #e8e8e8; color: var(--text-title);
+      -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; align-items: flex-start;
+      gap: 20px; padding: 24px 24px 48px; min-height: 100vh;
+    }
+    .demo-nav {
+      width: 160px; flex-shrink: 0; margin-top: 24px; max-height: calc(100vh - 48px);
+      overflow-y: auto; background: #fff; border-radius: 12px; padding: 12px 10px 16px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.08); scrollbar-width: thin;
+    }
+    .demo-nav .nav-group { margin-bottom: 14px; }
+    .demo-nav .nav-group:last-child { margin-bottom: 0; }
+    .demo-nav .nav-title {
+      font-size: 11px; font-weight: 600; color: #888; margin-bottom: 6px; letter-spacing: 0.04em;
+    }
+    .demo-nav .nav-hint {
+      font-size: 10px; color: #A0A0A0; line-height: 1.4; margin: -2px 0 8px;
+    }
+    .demo-nav .nav-item {
+      width: 100%; border: 0; background: transparent; text-align: left;
+      padding: 8px 8px; border-radius: 8px; font-size: 12px; font-family: inherit;
+      color: #333; cursor: pointer; margin-bottom: 2px;
+    }
+    .demo-nav .nav-item:hover { background: #F7F7F7; }
+    .demo-nav .nav-item.on { background: var(--brand-soft); color: var(--brand); font-weight: 500; }
+    .device {
+      width: 390px; height: 844px; position: relative; flex-shrink: 0;
+      background: #F2F2F2; overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+    .device-bg {
+      position: absolute; inset: 0; padding: 72px 24px 0;
+      font-size: 14px; color: #A0A0A0; text-align: center; line-height: 1.6;
+      pointer-events: none;
+    }
+    .page-scrim {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; z-index: 10;
+    }
+    .stage {
+      width: 100%; height: auto; max-height: 80%; background: #fff;
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      border-radius: 16px 16px 0 0;
+      transition: height .22s ease;
+      animation: sheetUp .3s ease;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-handle-top {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px;
+      margin: 8px auto 0; flex-shrink: 0;
+    }
+    .title-bar {
+      height: 44px; background: #fff; display: flex; align-items: center; position: relative; flex-shrink: 0;
+      box-shadow: 0 0.5px 0 var(--divider);
+    }
+    .title-bar .back {
+      width: 44px; height: 44px; border: 0; background: transparent;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .title-bar .back svg { width: 24px; height: 24px; stroke: #333; stroke-width: 2; fill: none; }
+    .title-bar .title {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      font-size: 18px; font-weight: 500; bottom: 10px;
+    }
+    .edit-time {
+      text-align: center; font-size: 13px; color: rgba(51,51,51,0.7);
+      padding: 0 16px 10px; flex-shrink: 0;
+    }
+    .edit-time.hidden { display: none; }
+    .scroll {
+      flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; min-height: 0;
+      padding: 0 0 8px; background: #fff; -webkit-overflow-scrolling: touch;
+    }
+    .block { position: relative; padding: 16px; overflow: visible; background: #fff; }
+    .block + .block::before {
+      content: ""; position: absolute; top: 0; left: 16px; right: 16px;
+      height: 0.5px; background: var(--divider); pointer-events: none;
+    }
+    .label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+    .label { font-size: 15px; font-weight: 600; color: #333; }
+
+    .chain-head {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      border: 0; background: transparent; padding: 0; font-family: inherit; cursor: pointer; text-align: left;
+    }
+    .chain-head .lab { flex: 1; font-size: 15px; font-weight: 600; color: #333; }
+    .chain-head .ico {
+      width: 16px; height: 16px; color: var(--brand); flex-shrink: 0;
+    }
+    .chain-head .ico svg, .chain-head .chev svg {
+      width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; display: block;
+    }
+    .chain-head .chev { color: #C0C0C0; flex-shrink: 0; }
+    .chain-head.locked { cursor: default; opacity: 0.85; }
+    .chain-body {
+      margin-top: 10px; padding-left: 24px; display: flex; align-items: flex-start; gap: 8px;
+    }
+    .chain-body .val {
+      flex: 1; min-width: 0; font-size: 14px; color: #333; line-height: 1.45; word-break: break-all;
+    }
+    .chain-body .val.muted { color: var(--text-secondary); }
+    .chain-body .clear-btn {
+      width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent;
+      color: var(--text-secondary); cursor: pointer; padding: 0; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .chain-body .clear-btn svg {
+      width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8;
+    }
+    .chain-body .clear-btn.hidden { display: none; }
+
+    /* 透气锚点 A：服务日记 · 加大留白 + 更高编辑区（白底+发丝） */
+    .diary-block {
+      padding-top: 22px; padding-bottom: 24px;
+    }
+    .diary-block .label { font-size: 16px; }
+    .diary-block .label-row { margin-bottom: 14px; }
+    .diary-wrap { position: relative; }
+    .diary-block .textarea {
+      width: 100%; min-height: 140px; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 12px 28px; font-size: 15px; font-family: inherit; color: #333;
+      line-height: 1.55; resize: none; outline: none; background: #fff;
+    }
+    .diary-block .textarea:focus {
+      border-color: #A0A0A0; box-shadow: inset 0 0 0 0.5px #A0A0A0;
+    }
+    .diary-block .textarea::placeholder { color: #B0B0B0; }
+    .field-count {
+      position: absolute; right: 10px; bottom: 8px;
+      font-size: 12px; color: var(--text-secondary); pointer-events: none;
+    }
+
+    .img-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 4px;
+    }
+    .img-cell {
+      aspect-ratio: 1; border-radius: 8px; background: #F5F5F5; position: relative;
+      overflow: hidden; border: 0; padding: 0; cursor: pointer; font-family: inherit;
+    }
+    .img-cell.add {
+      display: grid; place-items: center; color: #999;
+      box-shadow: inset 0 0 0 1px var(--border); background: #fff;
+    }
+    .img-cell.add svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .img-cell .thumb {
+      width: 100%; height: 100%;
+      background: linear-gradient(145deg, #FFE8EA 0%, #F0F0F0 100%);
+    }
+    .img-cell .rm {
+      position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%;
+      border: 0; background: rgba(51,51,51,0.85); color: #fff; padding: 0;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .img-cell .rm svg {
+      width: 9px; height: 9px; stroke: #fff; fill: none; stroke-width: 2.4; stroke-linecap: round;
+    }
+
+    .bottom-bar {
+      background: #fff; box-shadow: 0 -4px 8px -6px rgba(0,0,0,0.12);
+      padding: 4px 16px 0; flex-shrink: 0; position: relative; z-index: 5;
+    }
+    .bottom-bar .btn-primary {
+      width: 100%; height: 48px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 8px; background: var(--brand); color: #fff;
+      font-size: 16px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .bottom-bar .btn-primary.hidden { display: none; }
+    .bottom-bar .btn-row { display: flex; gap: 10px; margin-bottom: 8px; }
+    .bottom-bar .btn-row.hidden { display: none; }
+    .bottom-bar .btn-row .btn-ghost {
+      flex: 0 0 96px; height: 48px; border: 0; border-radius: 8px; background: #fff;
+      color: var(--brand); font-size: 16px; font-weight: 500; font-family: inherit; cursor: pointer;
+      box-shadow: inset 0 0 0 1.5px var(--brand);
+    }
+    .bottom-bar .btn-row .btn-primary { flex: 1; margin: 0; }
+    .safe-bottom { height: 34px; background: #fff; flex-shrink: 0; }
+    .toast {
+      position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+      background: rgba(51,51,51,0.92); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 8px;
+      display: none; z-index: 90; white-space: nowrap; max-width: 90%;
+    }
+
+    .sheet-mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 60;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-mask.open { display: flex; }
+    .sheet-mask .sheet {
+      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+      padding: 0 16px 24px; max-height: 78%; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .sheet-mask .sheet-handle {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px; margin: 10px auto 14px; flex-shrink: 0;
+    }
+    .sheet-title { font-size: 16px; font-weight: 500; text-align: center; margin-bottom: 12px; flex-shrink: 0; }
+    .sheet-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -4px 12px; }
+    .sheet-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 8px; border-bottom: 0.5px solid var(--divider); cursor: pointer; gap: 10px;
+      font-size: 15px; font-family: inherit; width: 100%; border-left: 0; border-right: 0; border-top: 0;
+      background: transparent; text-align: left; color: #333;
+    }
+    .sheet-row.on { color: var(--brand); font-weight: 500; }
+    .sheet-row .meta { font-size: 12px; color: var(--text-secondary); font-weight: 400; margin-top: 2px; }
+    .sheet-row .check {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      box-shadow: inset 0 0 0 1.5px var(--border); background: #fff;
+      display: grid; place-items: center;
+    }
+    .sheet-row.on .check { background: var(--brand); box-shadow: none; color: #fff; }
+    .sheet-row .check svg {
+      width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.4; display: none;
+    }
+    .sheet-row.on .check svg { display: block; }
+    .sheet-foot { flex-shrink: 0; }
+    .sheet-foot .btn-primary {
+      width: 100%; height: 44px; border: 0; border-radius: 8px; background: var(--brand);
+      color: #fff; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .confirm-box { padding: 8px 4px 16px; text-align: center; }
+    .confirm-box .t { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+    .confirm-box .s { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px; }
+    .confirm-box .btn-row { display: flex; gap: 10px; }
+    .confirm-box .btn-ghost {
+      flex: 1; height: 44px; border: 0; border-radius: 8px; background: #F5F5F5;
+      color: #333; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .confirm-box .btn-danger {
+      flex: 1; height: 44px; border: 0; border-radius: 8px; background: var(--brand);
+      color: #fff; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <aside class="demo-nav" aria-label="演示状态">
+    <div class="nav-group">
+      <div class="nav-title">模式</div>
+      <div class="nav-hint">编辑显时间与删除</div>
+      <button type="button" class="nav-item on" data-key="mode" data-val="create" onclick="setDemo('mode','create')">新建</button>
+      <button type="button" class="nav-item" data-key="mode" data-val="edit" onclick="setDemo('mode','edit')">编辑</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">关联订单</div>
+      <button type="button" class="nav-item on" data-key="order" data-val="0" onclick="setDemo('order',false)">无订单</button>
+      <button type="button" class="nav-item" data-key="order" data-val="1" onclick="setDemo('order',true)">有订单</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">服务项目</div>
+      <div class="nav-hint">有订单时跟单只读</div>
+      <button type="button" class="nav-item on" data-key="items" data-val="0" onclick="setDemo('items',false)">无项目</button>
+      <button type="button" class="nav-item" data-key="items" data-val="1" onclick="setDemo('items',true)">有项目</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">服务日记</div>
+      <button type="button" class="nav-item on" data-key="diary" data-val="0" onclick="setDemo('diary',false)">空</button>
+      <button type="button" class="nav-item" data-key="diary" data-val="1" onclick="setDemo('diary',true)">有内容</button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">效果图</div>
+      <button type="button" class="nav-item on" data-key="imgs" data-val="0" onclick="setDemo('imgs',0)">无图</button>
+      <button type="button" class="nav-item" data-key="imgs" data-val="2" onclick="setDemo('imgs',2)">2 张</button>
+      <button type="button" class="nav-item" data-key="imgs" data-val="9" onclick="setDemo('imgs',9)">满 9 张</button>
+    </div>
+  </aside>
+
+  <div class="device">
+    <div class="device-bg">顾客详情 · 服务日志<br/>点蒙层可关闭</div>
+    <div class="page-scrim" onclick="if(event.target===this)toast('关闭')">
+      <div class="stage" id="stage" onclick="event.stopPropagation()">
+        <div class="sheet-handle-top" aria-hidden="true"></div>
+        <header class="title-bar">
+          <button class="back" type="button" onclick="toast('关闭')" aria-label="关闭">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div class="title" id="pageTitle">新增服务日志</div>
+        </header>
+        <div class="edit-time hidden" id="editTime">2023-10-10 15:27</div>
+
+        <div class="scroll" id="scroll">
+          <section class="block">
+            <button type="button" class="chain-head" id="orderHead" onclick="openOrderSheet()">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01"/></svg></span>
+              <span class="lab">关联订单</span>
+              <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </button>
+            <div class="chain-body">
+              <div class="val muted" id="orderVal">请选择订单</div>
+              <button type="button" class="clear-btn hidden" id="orderClear" onclick="clearOrder()" aria-label="清空订单">
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              </button>
+            </div>
+          </section>
+
+          <section class="block">
+            <button type="button" class="chain-head" id="itemHead" onclick="openItemSheet()">
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h14"/></svg></span>
+              <span class="lab">服务项目</span>
+              <span class="chev" id="itemChev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+            </button>
+            <div class="chain-body">
+              <div class="val muted" id="itemVal">请选择服务项目</div>
+            </div>
+          </section>
+
+          <section class="block diary-block">
+            <div class="label-row"><div class="label">服务日记</div></div>
+            <div class="diary-wrap">
+              <textarea class="textarea" id="diaryInput" maxlength="200" placeholder="记录关于客户的信息，如皮肤状态、偏好等" oninput="onDiaryInput()"></textarea>
+              <div class="field-count" id="diaryCount">0/200</div>
+            </div>
+          </section>
+
+          <section class="block">
+            <div class="label-row"><div class="label">效果图</div></div>
+            <div class="img-grid" id="imgGrid"></div>
+          </section>
+        </div>
+
+        <div class="bottom-bar" id="bottomBar">
+          <button class="btn-primary" type="button" id="btnSaveOnly" onclick="save()">保存</button>
+          <div class="btn-row hidden" id="btnEditRow">
+            <button type="button" class="btn-ghost" onclick="openDeleteConfirm()">删除</button>
+            <button type="button" class="btn-primary" onclick="save()">保存</button>
+          </div>
+        </div>
+        <div class="safe-bottom"></div>
+
+        <div class="sheet-mask" id="optSheet" onclick="if(event.target===this)closeOptSheet()">
+          <div class="sheet" role="dialog">
+            <div class="sheet-handle"></div>
+            <div class="sheet-title" id="optTitle">选择</div>
+            <div class="sheet-list" id="optList"></div>
+            <div class="sheet-foot" id="optFoot"></div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHECK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>`;
+    const CLOSE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+    const PLUS_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+
+    const DEMO_ORDERS = [
+      { id: "R20231010001", items: ["洗剪吹", "护理"] },
+      { id: "R20231009018", items: ["烫发", "护发精油"] },
+      { id: "R20231008007", items: ["染发"] }
+    ];
+    const DEMO_ITEMS = ["洗剪吹", "日式离子烫", "护理", "烫发", "染发", "头皮护理", "造型"];
+
+    const state = {
+      mode: "create",
+      orderId: "",
+      items: [],
+      diary: "",
+      imgs: 0,
+      draftItems: [],
+      sheetKind: null
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(window.__t); window.__t = setTimeout(() => (el.style.display = "none"), 1800);
+    }
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+
+    function setDemo(key, value) {
+      if (key === "mode") {
+        state.mode = value;
+        if (value === "edit" && !state.diary) state.diary = "顾客发质偏干，建议加强护理。";
+      } else if (key === "order") {
+        if (value) {
+          const o = DEMO_ORDERS[0];
+          state.orderId = o.id;
+          state.items = o.items.slice();
+        } else {
+          state.orderId = "";
+        }
+      } else if (key === "items") {
+        if (state.orderId) return toast("有关联订单时项目跟单，请先清订单");
+        state.items = value ? ["洗剪吹", "日式离子烫"] : [];
+      } else if (key === "diary") {
+        state.diary = value ? "顾客发质偏干，建议加强护理；偏好自然风。" : "";
+      } else if (key === "imgs") {
+        state.imgs = Number(value) || 0;
+      }
+      render();
+    }
+
+    function syncDemoNav() {
+      document.querySelectorAll(".demo-nav .nav-item").forEach(btn => {
+        const k = btn.dataset.key, v = btn.dataset.val;
+        let on = false;
+        if (k === "mode") on = state.mode === v;
+        if (k === "order") on = (!!state.orderId) === (v === "1");
+        if (k === "items") on = (state.items.length > 0) === (v === "1");
+        if (k === "diary") on = (!!state.diary.trim()) === (v === "1");
+        if (k === "imgs") on = String(state.imgs) === v;
+        btn.classList.toggle("on", on);
+      });
+    }
+
+    function render() {
+      const isEdit = state.mode === "edit";
+      document.getElementById("pageTitle").textContent = isEdit ? "修改服务日志" : "新增服务日志";
+      document.getElementById("editTime").classList.toggle("hidden", !isEdit);
+      document.getElementById("btnSaveOnly").classList.toggle("hidden", isEdit);
+      document.getElementById("btnEditRow").classList.toggle("hidden", !isEdit);
+
+      const orderVal = document.getElementById("orderVal");
+      const orderClear = document.getElementById("orderClear");
+      if (state.orderId) {
+        orderVal.textContent = state.orderId;
+        orderVal.classList.remove("muted");
+        orderClear.classList.remove("hidden");
+      } else {
+        orderVal.textContent = "请选择订单";
+        orderVal.classList.add("muted");
+        orderClear.classList.add("hidden");
+      }
+
+      const locked = !!state.orderId;
+      const itemHead = document.getElementById("itemHead");
+      itemHead.classList.toggle("locked", locked);
+      document.getElementById("itemChev").style.visibility = locked ? "hidden" : "visible";
+      const itemVal = document.getElementById("itemVal");
+      if (state.items.length) {
+        itemVal.textContent = state.items.join("/");
+        itemVal.classList.remove("muted");
+      } else {
+        itemVal.textContent = "请选择服务项目";
+        itemVal.classList.add("muted");
+      }
+
+      const diary = document.getElementById("diaryInput");
+      if (diary.value !== state.diary) diary.value = state.diary;
+      onDiaryInput(false);
+      renderImgs();
+      syncDemoNav();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+
+    function onDiaryInput(syncState = true) {
+      const el = document.getElementById("diaryInput");
+      if (syncState) state.diary = el.value;
+      document.getElementById("diaryCount").textContent = `${el.value.length}/200`;
+    }
+
+    function renderImgs() {
+      const grid = document.getElementById("imgGrid");
+      const n = Math.min(9, Math.max(0, state.imgs));
+      let html = "";
+      for (let i = 0; i < n; i++) {
+        html += `<div class="img-cell" role="img" aria-label="效果图${i + 1}">
+          <div class="thumb"></div>
+          <button type="button" class="rm" onclick="removeImg(${i})" aria-label="删除">${CLOSE_SVG}</button>
+        </div>`;
+      }
+      if (n < 9) {
+        html += `<button type="button" class="img-cell add" onclick="addImg()" aria-label="添加效果图">${PLUS_SVG}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+    function addImg() {
+      if (state.imgs >= 9) return toast("最多 9 张");
+      state.imgs += 1;
+      render();
+    }
+    function removeImg(i) {
+      state.imgs = Math.max(0, state.imgs - 1);
+      render();
+    }
+
+    function clearOrder() {
+      state.orderId = "";
+      state.items = [];
+      render();
+    }
+
+    function openOrderSheet() {
+      state.sheetKind = "order";
+      document.getElementById("optTitle").textContent = "选择订单";
+      const list = document.getElementById("optList");
+      list.innerHTML = DEMO_ORDERS.map(o => {
+        const on = state.orderId === o.id ? "on" : "";
+        return `<button type="button" class="sheet-row ${on}" onclick="pickOrder('${o.id}')">
+          <div><div>${escHtml(o.id)}</div><div class="meta">${escHtml(o.items.join(" / "))}</div></div>
+          <div class="check">${CHECK_SVG}</div>
+        </button>`;
+      }).join("");
+      document.getElementById("optFoot").innerHTML = "";
+      document.getElementById("optSheet").classList.add("open");
+    }
+    function pickOrder(id) {
+      const o = DEMO_ORDERS.find(x => x.id === id);
+      if (!o) return;
+      state.orderId = o.id;
+      state.items = o.items.slice();
+      closeOptSheet();
+      render();
+    }
+
+    function openItemSheet() {
+      if (state.orderId) return toast("已关联订单，项目不可改选");
+      state.sheetKind = "items";
+      state.draftItems = state.items.slice();
+      document.getElementById("optTitle").textContent = "选择服务项目";
+      renderItemSheetList();
+      document.getElementById("optFoot").innerHTML =
+        `<button type="button" class="btn-primary" onclick="confirmItems()">完成</button>`;
+      document.getElementById("optSheet").classList.add("open");
+    }
+    function renderItemSheetList() {
+      const list = document.getElementById("optList");
+      list.innerHTML = DEMO_ITEMS.map((name, idx) => {
+        const on = state.draftItems.includes(name) ? "on" : "";
+        return `<button type="button" class="sheet-row ${on}" onclick="toggleDraftItem(${idx})">
+          <span>${escHtml(name)}</span><div class="check">${CHECK_SVG}</div>
+        </button>`;
+      }).join("");
+    }
+    function toggleDraftItem(idx) {
+      const name = DEMO_ITEMS[idx];
+      if (!name) return;
+      const i = state.draftItems.indexOf(name);
+      if (i >= 0) state.draftItems.splice(i, 1);
+      else state.draftItems.push(name);
+      renderItemSheetList();
+    }
+    function confirmItems() {
+      state.items = state.draftItems.slice();
+      closeOptSheet();
+      render();
+    }
+
+    function closeOptSheet() {
+      document.getElementById("optSheet").classList.remove("open");
+      state.sheetKind = null;
+    }
+
+    function openDeleteConfirm() {
+      state.sheetKind = "delete";
+      document.getElementById("optTitle").textContent = "确认删除";
+      document.getElementById("optList").innerHTML = `<div class="confirm-box">
+        <div class="t">确认删除</div>
+        <div class="s">删除服务日志后无法恢复，确认删除？</div>
+        <div class="btn-row">
+          <button type="button" class="btn-ghost" onclick="closeOptSheet()">取消</button>
+          <button type="button" class="btn-danger" onclick="confirmDelete()">确认</button>
+        </div>
+      </div>`;
+      document.getElementById("optFoot").innerHTML = "";
+      document.getElementById("optSheet").classList.add("open");
+    }
+    function confirmDelete() {
+      closeOptSheet();
+      toast("删除成功");
+    }
+
+    function save() {
+      const diary = (document.getElementById("diaryInput").value || "").trim();
+      if (!diary) return toast("服务日记不能为空");
+      state.diary = diary;
+      toast(state.mode === "edit" ? "修改成功" : "新增成功");
+    }
+
+    function fitSheetHeight() {
+      const stage = document.querySelector(".stage");
+      const device = document.querySelector(".device");
+      if (!stage || !device) return;
+      const maxH = Math.round(device.clientHeight * 0.8);
+      const scrolls = [...stage.querySelectorAll(".scroll")];
+      const prevH = stage.getBoundingClientRect().height || maxH;
+      stage.style.transition = "none";
+      stage.style.height = "auto";
+      scrolls.forEach(el => {
+        el.style.flex = "0 0 auto";
+        el.style.overflow = "visible";
+        el.style.maxHeight = "none";
+      });
+      const natural = Math.ceil(stage.getBoundingClientRect().height);
+      scrolls.forEach(el => {
+        el.style.flex = "";
+        el.style.overflow = "";
+        el.style.maxHeight = "";
+      });
+      const target = Math.min(Math.max(natural, 1), maxH);
+      stage.style.height = prevH + "px";
+      void stage.offsetHeight;
+      stage.style.transition = "height .22s ease";
+      stage.style.height = target + "px";
+    }
+
+    window.addEventListener("resize", () => fitSheetHeight());
+    render();
+    requestAnimationFrame(() => requestAnimationFrame(() => fitSheetHeight()));
+  </script>
+</body>
+</html>

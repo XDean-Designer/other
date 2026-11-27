@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>剑琅联盟 · 新用户体验优化方案</title>
+  <style>
+
+    :root {
+      --ink: #1a1a1a;
+      --muted: #5c5c5c;
+      --line: #e6e6e6;
+      --bg: #f7f6f3;
+      --paper: #ffffff;
+      --accent: #c45c26;
+      --dot: #ff3b30;
+      --bubble-bg: #383b44;
+      --bubble-ink: #ffffff;
+      --ok: #2f6b4f;
+      --home-order-bg: #fae2ce;
+      --home-order-title: #803512;
+      --home-order-sub: #ac4f28;
+      --home-card-bg: #fbe7eb;
+      --home-card-title: #ae2340;
+      --home-card-sub: #d74c73;
+      --label: #333333;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, #efe6dc 0%, transparent 55%),
+        radial-gradient(ellipse 60% 40% at 100% 0%, #e8eee9 0%, transparent 45%),
+        var(--bg);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+    header.doc-head {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 20px;
+      margin-bottom: 36px;
+    }
+    header.doc-head .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin: 0 0 8px;
+    }
+    header.doc-head h1 {
+      font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif;
+      font-size: clamp(26px, 4vw, 34px);
+      font-weight: 700;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif;
+      font-size: 22px;
+      margin: 48px 0 16px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    h2:first-of-type { border-top: none; padding-top: 0; }
+    h3 {
+      font-size: 16px;
+      margin: 28px 0 12px;
+      color: var(--ink);
+    }
+    h4 { margin: 0 0 12px; font-size: 14px; }
+    p, li { color: var(--ink); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 18px 20px;
+      margin: 12px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--paper);
+      font-size: 13.5px;
+      margin: 12px 0 20px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f0eeea;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+    code, .id {
+      font-family: ui-monospace, "SF Mono", Consolas, monospace;
+      font-size: 12px;
+      background: #f0eeea;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .tag-dot { background: #ffe5e3; color: #c62828; }
+    .tag-bubble { background: #383b44; color: #fff; }
+    ol.flow { padding-left: 22px; }
+    ol.flow li { margin: 6px 0; }
+    .param-table td:first-child {
+      white-space: nowrap;
+      font-weight: 600;
+      width: 38%;
+      background: #faf9f7;
+    }
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      vertical-align: -1px;
+      margin-right: 4px;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .note {
+      font-size: 13px;
+      color: var(--muted);
+      border-left: 3px solid var(--accent);
+      padding: 8px 12px;
+      margin: 12px 0;
+      background: #faf7f4;
+    }
+    .xor-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .xor-item {
+      flex: 1;
+      min-width: 140px;
+      text-align: center;
+      padding: 12px;
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .xor-item .mini {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 48px;
+      margin: 8px auto;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+    }
+    footer {
+      margin-top: 56px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .toc {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      font-size: 14px;
+    }
+    .toc ol { margin: 8px 0 0; padding-left: 20px; }
+    .toc a { color: var(--ink); text-decoration: none; border-bottom: 1px solid #ccc; }
+    .toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* —— 现网首页局部示意 —— */
+    .phone-frame {
+      max-width: 390px;
+      margin: 0 auto 20px;
+      background: #f5f5f5;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    .phone-caption {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+    .home-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px 12px 8px;
+      margin-bottom: 12px;
+    }
+    .shortcut-row {
+      display: flex;
+      gap: 12px;
+      height: 74px;
+    }
+    .shortcut-order,
+    .shortcut-card {
+      flex: 1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px 0 16px;
+      gap: 10px;
+      position: relative;
+    }
+    .shortcut-order { background: var(--home-order-bg); }
+    .shortcut-card { background: var(--home-card-bg); }
+    .shortcut-order img,
+    .shortcut-card img { width: 34px; height: 33px; object-fit: contain; }
+    .shortcut-order .t1 { color: var(--home-order-title); font-size: 18px; font-weight: 600; line-height: 1.2; }
+    .shortcut-order .t2 { color: var(--home-order-sub); font-size: 13px; margin-top: 2px; }
+    .shortcut-card .t1 { color: var(--home-card-title); font-size: 18px; font-weight: 600; line-height: 1.2; }
+    .shortcut-card .t2 { color: var(--home-card-sub); font-size: 13px; margin-top: 2px; }
+
+    .wb-row {
+      display: flex;
+      padding: 8px 4px 12px;
+      gap: 0;
+    }
+    .wb-cell {
+      flex: 1;
+      height: 70px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      gap: 5px;
+    }
+    .wb-icon-wrap {
+      position: relative;
+      width: 32px;
+      height: 32px;
+    }
+    .wb-icon-wrap img,
+    .wb-icon-wrap svg {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
+    .wb-cell .label {
+      font-size: 13px;
+      color: var(--label);
+      line-height: 1.2;
+    }
+
+    /* 红点：8px，压住图标右上角（有重叠） */
+    .guide-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dot);
+      top: -2px;
+      right: -2px;
+      z-index: 2;
+    }
+    .guide-dot.on-shortcut {
+      top: 8px;
+      right: 10px;
+    }
+
+    /* 深灰气泡 + 白字 + 气泡箭头（caret） */
+    .guide-bubble {
+      position: absolute;
+      z-index: 3;
+      max-width: 220px;
+      background: var(--bubble-bg);
+      color: var(--bubble-ink);
+      font-size: 13px;
+      line-height: 1.4;
+      padding: 10px 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .guide-bubble.above {
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .guide-bubble.above::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translateX(-50%);
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 6px solid var(--bubble-bg);
+    }
+    /* 贴左边：气泡右移防出屏，箭头左偏仍对准目标 */
+    .guide-bubble.above.clamp-left {
+      left: 0;
+      transform: none;
+      width: 200px;
+    }
+    .guide-bubble.above.clamp-left::after {
+      left: 16px;
+      transform: none;
+    }
+    .guide-bubble.below {
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .guide-bubble.below::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 100%;
+      transform: translateX(-50%);
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 6px solid var(--bubble-bg);
+    }
+    .home-demo-stack { position: relative; }
+    .home-demo-stack + .home-demo-stack { margin-top: 28px; }
+    .demo-label {
+      font-size: 12px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+    .legend-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    @media (max-width: 720px) {
+      .legend-split { grid-template-columns: 1fr; }
+    }
+    .legend-panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 16px;
+    }
+  
+
+    /* —— 页面优化：真机还原 —— */
+    .part-banner {
+      display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+      margin: 40px 0 8px; padding-top: 8px; border-top: 2px solid var(--ink);
+    }
+    .part-banner:first-of-type { border-top: none; margin-top: 8px; }
+    .part-banner .part-no {
+      font-family: "Source Han Serif SC", "Noto Serif SC", "Songti SC", serif;
+      font-size: 22px; font-weight: 700; margin: 0;
+    }
+    .part-banner .part-desc { color: var(--muted); font-size: 13px; margin: 0; }
+    .device-390 {
+      width: 390px;
+      height: 844px;
+      max-width: 100%;
+      margin: 16px auto 12px;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid #d8d8d8;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+      background: #fff;
+      position: relative;
+      box-sizing: border-box;
+    }
+    .device-390 .screen {
+      position: relative;
+      background: #fff;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      box-sizing: border-box;
+    }
+    .device-caption { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 20px; }
+
+    .privacy-screen {
+      height: 100%;
+      min-height: 0;
+      background: #1a1a1a center/cover no-repeat;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .device-390 .screen.privacy-screen-opt {
+      background: #8E8E93;
+    }
+    .privacy-screen .mute-chip {
+      position: absolute; top: 52px; right: 16px;
+      background: rgba(0,0,0,0.35); color: #fff; font-size: 11px;
+      padding: 4px 10px; border-radius: 14px; z-index: 2;
+    }
+    .privacy-card {
+      width: 343px; max-width: calc(100% - 32px);
+      height: 482px;
+      background: #fff; border-radius: 16px;
+      box-sizing: border-box; padding: 28px 0 0;
+      position: relative;
+      display: flex; flex-direction: column;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.28);
+    }
+    .privacy-card .ptitle {
+      text-align: center; font-size: 16px; font-weight: 700; color: #333; margin: 0 17px 8px;
+    }
+    .privacy-card .pbody {
+      flex: 1; overflow: auto; margin: 0 17px 8px; height: 320px;
+      font-size: 14px; line-height: 1.65; color: #333;
+    }
+    .privacy-card .pbody p { margin: 0 0 10px; }
+    .privacy-card .plink-row {
+      margin: 0 17px; font-size: 12px; color: #333; line-height: 1.5;
+    }
+    .privacy-card .plink-row a { color: #0091FF; text-decoration: none; }
+    .privacy-card .pbtns {
+      display: flex; gap: 20px; align-items: center;
+      margin: 16px 17px 25px; height: 50px;
+    }
+    .privacy-card .pbtns .btn {
+      flex: 1; height: 50px; border-radius: 24px; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .privacy-card .pbtns .btn-cancel {
+      background: #fff; color: #3D3D3D; border: 1px solid #3D3D3D;
+    }
+    .privacy-card .pbtns .btn-ok {
+      background: #3D3D3D; color: #fff; border: none;
+    }
+    .live-shot {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .shot-label {
+      font-size: 12px; font-weight: 600; margin: 18px 0 8px; color: var(--ink);
+    }
+
+    .onekey-screen {
+      height: 100%;
+      min-height: 0;
+      background: #fff;
+      position: relative;
+      padding: 0 0 40px;
+      box-sizing: border-box;
+    }
+    .onekey-logo {
+      display: block; width: 120px; height: 120px; margin: 100px auto 0; object-fit: contain;
+      background: transparent;
+    }
+    .onekey-phone {
+      text-align: center; font-size: 35px; color: #222; font-weight: 500;
+      margin-top: 24px; letter-spacing: 1px; line-height: 1.2;
+    }
+    .onekey-btn-primary {
+      margin: 28px 32px 0; height: 44px; border-radius: 12px;
+      background: #F32F41; color: #fff; font-size: 17px; font-weight: 500;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .onekey-btn-sms {
+      margin: 20px 32px 0; height: 44px; border-radius: 12px;
+      background: #fff; color: #F32F41; font-size: 17px; font-weight: 500;
+      border: 1px solid #F32F41;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .onekey-invite { margin: 12px 32px 0; }
+    .onekey-invite .line { height: 1px; background: #F5F5F5; }
+    .onekey-invite .row {
+      height: 55px; display: flex; align-items: center; gap: 10px;
+    }
+    .onekey-invite .row img { width: 16px; height: 16px; margin: 0 4px; opacity: 0.7; }
+    .onekey-invite .hint { color: #AAAAAA; font-size: 15px; }
+    .onekey-privacy {
+      margin: 28px 32px 0; display: flex; align-items: flex-start; gap: 8px;
+      font-size: 12px; color: #9CA3AF; line-height: 1.55;
+    }
+    .onekey-privacy img { width: 13px; height: 13px; margin-top: 2px; flex-shrink: 0; }
+    .onekey-privacy a { color: #F32F41; text-decoration: none; }
+    .onekey-bottom {
+      position: absolute; left: 0; right: 0; bottom: 30px;
+      display: flex; justify-content: center; align-items: center; gap: 10px;
+      font-size: 14px; color: #666;
+    }
+    .onekey-bottom a { color: #666; text-decoration: underline; padding: 4px; }
+    .meta-table td:first-child { width: 28%; font-weight: 600; background: #faf9f7; }
+
+    /* —— 左右对照：现状 | 优化 —— */
+    .compare-row {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      margin: 8px 0 8px;
+    }
+    .compare-col {
+      flex: 0 1 390px;
+      max-width: 390px;
+      width: 100%;
+    }
+    .compare-col .device-390 { margin-top: 8px; }
+    .compare-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 3px;
+      margin-bottom: 4px;
+    }
+    .compare-badge.before { background: #eee; color: #555; }
+    .compare-badge.after { background: #e8f2ec; color: #2f6b4f; }
+
+    /* 隐私优化：轻量短提示浮窗 */
+    .privacy-card.opt {
+      height: auto;
+      min-height: 0;
+      padding: 24px 0 0;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+      position: relative;
+      z-index: 2;
+    }
+    .privacy-card.opt .ptitle {
+      font-size: 17px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 16px;
+    }
+    .privacy-card.opt .pbullets {
+      list-style: none;
+      margin: 0 20px 16px;
+      padding: 0;
+    }
+    .privacy-card.opt .pbullets li {
+      position: relative;
+      padding: 0 0 0 14px;
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #555;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .privacy-card.opt .pbullets li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.55em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #C5C5C5;
+    }
+    .privacy-card.opt .plink-row {
+      margin: 0 20px 4px;
+      font-size: 12px;
+      color: #888;
+    }
+    .privacy-card.opt .pbtns {
+      margin: 18px 20px 22px;
+      height: 44px;
+      gap: 12px;
+    }
+    .privacy-card.opt .pbtns .btn {
+      height: 44px;
+      font-size: 15px;
+      border-radius: 22px;
+    }
+
+    /* 一键登录优化：除主按钮外视觉降级；主操作区垂直居中 */
+    .onekey-screen.opt {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 0;
+    }
+    .onekey-screen.opt .onekey-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 0 72px;
+      box-sizing: border-box;
+    }
+    .onekey-screen.opt .onekey-logo {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto;
+      opacity: 1;
+    }
+    .onekey-screen.opt .onekey-phone {
+      font-size: 28px;
+      color: #666;
+      font-weight: 400;
+      margin-top: 18px;
+      letter-spacing: 0.5px;
+      opacity: 1;
+    }
+    .onekey-screen.opt .onekey-btn-primary {
+      margin-top: 28px;
+    }
+    .onekey-screen.opt .onekey-sms-link {
+      margin: 18px 32px 0;
+      text-align: center;
+      font-size: 14px;
+      color: #B0B0B0;
+      text-decoration: none;
+      display: block;
+    }
+    .onekey-screen.opt .onekey-invite {
+      margin-top: 8px;
+      opacity: 0.55;
+    }
+    .onekey-screen.opt .onekey-invite .row {
+      height: 44px;
+    }
+    .onekey-screen.opt .onekey-invite .hint {
+      font-size: 13px;
+      color: #C0C0C0;
+    }
+    .onekey-screen.opt .onekey-invite .line {
+      background: #F0F0F0;
+    }
+    .onekey-screen.opt .onekey-privacy {
+      margin-top: 22px;
+      font-size: 11px;
+      color: #C0C0C0;
+      opacity: 0.9;
+    }
+    .onekey-screen.opt .onekey-privacy img {
+      opacity: 0.55;
+    }
+    .onekey-screen.opt .onekey-privacy a {
+      color: #E08A92;
+    }
+    .onekey-screen.opt .onekey-bottom {
+      font-size: 12px;
+    }
+    .onekey-screen.opt .onekey-bottom a {
+      color: #B0B0B0;
+      text-decoration: underline;
+    }
+    @media (max-width: 860px) {
+      .compare-col { max-width: 100%; }
+      .device-390 {
+        width: min(390px, 100%);
+        height: auto;
+        aspect-ratio: 390 / 844;
+      }
+    }
+
+    /* —— 首页工具条对照 —— */
+    .home-shortcut-screen {
+      background: #f2f2f2;
+      padding: 56px 12px 20px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .hs-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px 12px 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .hs-big-row {
+      display: flex;
+      gap: 12px;
+      height: 74px;
+    }
+    .hs-big {
+      flex: 1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px 0 16px;
+      gap: 10px;
+    }
+    .hs-big img { width: 34px; height: 33px; object-fit: contain; }
+    .hs-big.order { background: #fae2ce; }
+    .hs-big.card { background: #fbe7eb; }
+    .hs-big .t1 { font-size: 18px; font-weight: 600; line-height: 1.2; }
+    .hs-big .t2 { font-size: 13px; margin-top: 2px; }
+    .hs-big.order .t1 { color: #803512; }
+    .hs-big.order .t2 { color: #ac4f28; }
+    .hs-big.card .t1 { color: #ae2340; }
+    .hs-big.card .t2 { color: #d74c73; }
+    .hs-divider {
+      height: 1px;
+      background: #eee;
+      margin: 16px 0;
+    }
+    .hs-tools-clip {
+      overflow: hidden;
+      width: 100%;
+    }
+    .hs-tools {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      height: 60px;
+      width: max-content;
+    }
+    .hs-cell {
+      width: 72px;
+      flex: 0 0 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .hs-cell + .hs-cell { margin-left: 14px; }
+    .hs-cell img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      display: block;
+    }
+    .hs-cell .lab {
+      font-size: 12px;
+      color: #333;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .hs-cell.pin .lab { font-weight: 600; }
+    .hs-indicator {
+      width: 36px;
+      height: 3px;
+      border-radius: 2px;
+      background: #e5e5e5;
+      margin: 10px auto 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hs-indicator::after {
+      content: "";
+      position: absolute;
+      left: 0; top: 0;
+      width: 14px; height: 100%;
+      border-radius: 2px;
+      background: #ccc;
+    }
+    .hs-full-order {
+      margin: 14px 4px 0;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.92);
+      border-radius: 8px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #555;
+    }
+    .hs-full-order strong { color: #222; font-weight: 600; }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="doc-head">
+      <p class="eyebrow">Product Spec · RTA Android</p>
+      <h1>剑琅联盟 · 新用户体验优化方案</h1>
+    </header>
+
+    <nav class="toc" aria-label="目录">
+      <strong>目录</strong>
+      <ol>
+        <li><a href="#part1">页面优化</a>
+          <ol>
+            <li><a href="#p1-1">隐私浮窗（使用前须知）</a></li>
+            <li><a href="#p1-2">登录页 · 本机号码一键登录</a></li>
+            <li><a href="#p1-3">首页工具条顺序 · 工作台钉左</a></li>
+          </ol>
+        </li>
+        <li><a href="#part2">新手引导方案</a>
+          <ol>
+            <li><a href="#g1">目标与原则</a></li>
+            <li><a href="#g2">完成判定与续导规则</a></li>
+            <li><a href="#g3">路径 A（已导入）</a></li>
+            <li><a href="#g4">路径 B（未导入）</a></li>
+            <li><a href="#g5">开单页引导（共用）</a></li>
+            <li><a href="#g6">全量气泡文案表</a></li>
+            <li><a href="#g7">红点与气泡 UI 规范</a></li>
+            <li><a href="#g8">交互规则示意</a></li>
+          </ol>
+        </li>
+      </ol>
+    </nav>
+
+
+    <div class="part-banner" id="part1">
+      <h2 class="part-no" style="border:0;padding:0;margin:0;">1. 页面优化</h2>
+      <p class="part-desc">左：现状 · 右：优化稿（本轮仅方案示意，未改 App 源码）</p>
+    </div>
+
+    <h3 id="p1-1">1.1 用户隐私政策概要 → 使用前须知</h3>
+    <div class="card">
+      <ul>
+        <li><strong>优化目标</strong>：降低首次阅读心理负担，改为短提示浮窗；完整条款仍通过蓝链进入。</li>
+        <li><strong>正文规则</strong>：条目化，≤5 条，每条一行。</li>
+        <li><strong>现状落点</strong>：<code>PrivacyAgreementDialogFragment</code> + <code>STATIC_HOST/RTBDialog</code>。</li>
+      </ul>
+    </div>
+
+    <div class="compare-row">
+      <div class="compare-col">
+        <span class="compare-badge before">现状</span>
+        <p class="shot-label" style="margin-top:6px">实机截图</p>
+        <div class="device-390">
+          <img class="live-shot" src="assets/new-user-experience/privacy-dialog-live.png" alt="用户隐私政策概要实机截图" />
+        </div>
+        <p class="device-caption">标题「用户隐私政策概要」+ 长文滚动正文。</p>
+      </div>
+      <div class="compare-col">
+        <span class="compare-badge after">优化</span>
+        <p class="shot-label" style="margin-top:6px">轻量提示浮窗</p>
+        <div class="device-390">
+          <div class="screen privacy-screen privacy-screen-opt">
+            <div class="privacy-card opt">
+              <div class="ptitle">使用前须知</div>
+              <ul class="pbullets">
+                <li>使用需联网，流量费用以运营商为准</li>
+                <li>登录后可用开单、商品、客户等门店功能</li>
+                <li>仅在相关场景申请位置、相机、存储等权限</li>
+                <li>信息用于提供服务与保障账号、资金安全</li>
+                <li>完整条款可通过下方链接随时查看</li>
+              </ul>
+              <div class="plink-row">
+                前往查看<a href="javascript:void(0)">《用户协议》</a>和<a href="javascript:void(0)">《隐私政策》</a>、<a href="javascript:void(0)">《友盟政策》</a>
+              </div>
+              <div class="pbtns">
+                <div class="btn btn-cancel">取消</div>
+                <div class="btn btn-ok">同意并继续</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="device-caption">底层纯灰底；标题「使用前须知」；5 条短句 + 蓝链。</p>
+      </div>
+    </div>
+
+    <h3 id="p1-2">1.2 登录页 · 本机号码一键登录</h3>
+    <div class="card">
+      <ul>
+        <li><strong>优化目标</strong>：突出「本机号码一键登录」；其余元素视觉降级，减少干扰。</li>
+        <li><strong>主按钮</strong>：保持现网样式（#F32F41 / 44dp / 圆角 12）。</li>
+        <li><strong>「手机验证码登录」</strong>：由描边按钮降为灰色文字链。</li>
+        <li><strong>本帧</strong>：邀请码区仍展开（选填态）。</li>
+      </ul>
+    </div>
+
+    <div class="compare-row">
+      <div class="compare-col">
+        <span class="compare-badge before">现状</span>
+        <p class="shot-label" style="margin-top:6px">现网还原（含邀请码）</p>
+        <div class="device-390">
+          <div class="screen onekey-screen">
+            <img class="onekey-logo" src="assets/new-user-experience/one_click_login_logo.png" alt="剑琅联盟" />
+            <div class="onekey-phone">138****5678</div>
+            <div class="onekey-btn-primary">本机号码一键登录</div>
+            <div class="onekey-btn-sms">手机验证码登录</div>
+            <div class="onekey-invite">
+              <div class="line"></div>
+              <div class="row">
+                <img src="assets/new-user-experience/icon_gray_vector.png" alt="" />
+                <span class="hint">请输入邀请码（选填）</span>
+              </div>
+              <div class="line"></div>
+            </div>
+            <div class="onekey-privacy">
+              <img src="assets/new-user-experience/icon_privacy_deselect.png" alt="" />
+              <div>勾选表示同意剑琅联盟<a href="javascript:void(0)">《用户协议》</a><a href="javascript:void(0)">《隐私政策》</a>和<a href="javascript:void(0)">《中国移动认证服务条款》</a></div>
+            </div>
+            <div class="onekey-bottom">
+              <a href="javascript:void(0)">一键体验</a>
+              <a href="javascript:void(0)">供应商登录</a>
+            </div>
+          </div>
+        </div>
+        <p class="device-caption">Logo / 号码 / 次按钮与主按钮竞争注意力。</p>
+      </div>
+      <div class="compare-col">
+        <span class="compare-badge after">优化</span>
+        <p class="shot-label" style="margin-top:6px">主按钮突出 · 其余降级</p>
+        <div class="device-390">
+          <div class="screen onekey-screen opt">
+            <div class="onekey-main">
+              <img class="onekey-logo" src="assets/new-user-experience/one_click_login_logo.png" alt="剑琅联盟" />
+              <div class="onekey-phone">138****5678</div>
+              <div class="onekey-btn-primary">本机号码一键登录</div>
+              <a class="onekey-sms-link" href="javascript:void(0)">手机验证码登录</a>
+              <div class="onekey-invite">
+                <div class="line"></div>
+                <div class="row">
+                  <img src="assets/new-user-experience/icon_gray_vector.png" alt="" />
+                  <span class="hint">请输入邀请码（选填）</span>
+                </div>
+                <div class="line"></div>
+              </div>
+              <div class="onekey-privacy">
+                <img src="assets/new-user-experience/icon_privacy_deselect.png" alt="" />
+                <div>勾选表示同意剑琅联盟<a href="javascript:void(0)">《用户协议》</a><a href="javascript:void(0)">《隐私政策》</a>和<a href="javascript:void(0)">《中国移动认证服务条款》</a></div>
+              </div>
+            </div>
+            <div class="onekey-bottom">
+              <a href="javascript:void(0)">一键体验</a>
+              <a href="javascript:void(0)">供应商登录</a>
+            </div>
+          </div>
+        </div>
+        <p class="device-caption">Logo 100px、号码 28px，不透明度 100%；主操作区垂直居中；验证码为灰链；邀请码/协议/底栏仍降级。</p>
+      </div>
+    </div>
+
+    <h3 id="p1-3">1.3 首页工具条顺序 · 「更多」→「工作台」钉左</h3>
+    <div class="card">
+      <ul>
+        <li><strong>范围</strong>：开单 / 开卡大按钮下方的横向工具条（管理端）；本轮不做店员端。</li>
+        <li><strong>改名</strong>：「更多」→「工作台」（仍进入完整工作台页）。</li>
+        <li><strong>钉死</strong>：「工作台」固定在此行<strong>最左侧</strong>，不可拖走；红点置顶也不挤占该位。</li>
+        <li><strong>开通收款</strong>：未开通时必须出现在<strong>第一屏</strong>（紧挨工作台右侧）；已开通则<strong>隐藏</strong>，为其它功能让位。</li>
+        <li><strong>现状问题摘要</strong>：价目表偏后难进首屏；配置/作业混排；「更多」被钉在末尾，首屏难见。</li>
+      </ul>
+    </div>
+
+    <p class="shot-label">场景 A · 尚未开通收款（第一屏须露出「开通收款」）</p>
+    <div class="compare-row">
+      <div class="compare-col">
+        <span class="compare-badge before">现状</span>
+        <p class="shot-label" style="margin-top:6px">默认顺序 · 「更多」在末尾</p>
+        <div class="device-390">
+          <div class="screen home-shortcut-screen">
+            <div class="hs-card">
+              <div class="hs-big-row">
+                <div class="hs-big order">
+                  <img src="assets/new-user-experience/home-tools/icon_new_home_order_art.png" alt="" />
+                  <div><div class="t1">开单</div><div class="t2">开单/记账</div></div>
+                </div>
+                <div class="hs-big card">
+                  <img src="assets/new-user-experience/home-tools/icon_new_home_card_art.png" alt="" />
+                  <div><div class="t1">开卡</div><div class="t2">办卡/充值</div></div>
+                </div>
+              </div>
+              <div class="hs-divider"></div>
+              <div class="hs-tools-clip">
+                <div class="hs-tools">
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_verify.png" alt="" /><span class="lab">验券</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_appoint.png" alt="" /><span class="lab">预约</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_guadan.png" alt="" /><span class="lab">挂单</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_membercard.png" alt="" /><span class="lab">会员卡</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_voucher.png" alt="" /><span class="lab">优惠券</span></div>
+                </div>
+              </div>
+              <div class="hs-indicator" aria-hidden="true"></div>
+            </div>
+            <div class="hs-full-order">
+              <strong>完整默认顺序：</strong>验券 → 预约 → 挂单 → 会员卡 → 优惠券 → 价目表 → 经营分析 → 订单流水 → <strong>开通收款</strong> → 员工薪资 → 员工管理 → 支出管理 → 学习培训 → <strong>更多</strong>（钉末）
+            </div>
+          </div>
+        </div>
+        <p class="device-caption">首屏约 4.5 格；开通收款与「更多」均不在首屏。</p>
+      </div>
+      <div class="compare-col">
+        <span class="compare-badge after">优化</span>
+        <p class="shot-label" style="margin-top:6px">「工作台」钉左 · 开通收款进第一屏</p>
+        <div class="device-390">
+          <div class="screen home-shortcut-screen">
+            <div class="hs-card">
+              <div class="hs-big-row">
+                <div class="hs-big order">
+                  <img src="assets/new-user-experience/home-tools/icon_new_home_order_art.png" alt="" />
+                  <div><div class="t1">开单</div><div class="t2">开单/记账</div></div>
+                </div>
+                <div class="hs-big card">
+                  <img src="assets/new-user-experience/home-tools/icon_new_home_card_art.png" alt="" />
+                  <div><div class="t1">开卡</div><div class="t2">办卡/充值</div></div>
+                </div>
+              </div>
+              <div class="hs-divider"></div>
+              <div class="hs-tools-clip">
+                <div class="hs-tools">
+                  <div class="hs-cell pin"><img src="assets/new-user-experience/home-tools/icon_new_home_more.png" alt="" /><span class="lab">工作台</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_open_payment.png" alt="" /><span class="lab">开通收款</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_price.png" alt="" /><span class="lab">价目表</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_membercard.png" alt="" /><span class="lab">会员卡</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_appoint.png" alt="" /><span class="lab">预约</span></div>
+                </div>
+              </div>
+              <div class="hs-indicator" aria-hidden="true"></div>
+            </div>
+            <div class="hs-full-order">
+              <strong>完整顺序：</strong><strong>工作台</strong>（钉左）→ <strong>开通收款</strong> → 价目表 → 会员卡 → 预约 → 验券 → 挂单 → 优惠券 → 经营分析 → 订单流水 → 员工管理 → 员工薪资 → 支出管理 → 学习培训
+            </div>
+          </div>
+        </div>
+        <p class="device-caption">第一屏可见：工作台、开通收款、价目表、会员卡（及预约半格）。</p>
+      </div>
+    </div>
+
+    <p class="shot-label">场景 B · 已开通收款（入口隐藏，让位给其它功能）</p>
+    <div class="compare-row">
+      <div class="compare-col">
+        <span class="compare-badge before">现状</span>
+        <p class="shot-label" style="margin-top:6px">无开通收款项 · 「更多」仍在末尾</p>
+        <div class="device-390">
+          <div class="screen home-shortcut-screen">
+            <div class="hs-card">
+              <div class="hs-big-row">
+                <div class="hs-big order">
+                  <img src="assets/new-user-experience/home-tools/icon_new_home_order_art.png" alt="" />
+                  <div><div class="t1">开单</div><div class="t2">开单/记账</div></div>
+                </div>
+                <div class="hs-big card">
+                  <img src="assets/new-user-experience/home-tools/icon_new_home_card_art.png" alt="" />
+                  <div><div class="t1">开卡</div><div class="t2">办卡/充值</div></div>
+                </div>
+              </div>
+              <div class="hs-divider"></div>
+              <div class="hs-tools-clip">
+                <div class="hs-tools">
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_verify.png" alt="" /><span class="lab">验券</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_appoint.png" alt="" /><span class="lab">预约</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_guadan.png" alt="" /><span class="lab">挂单</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_membercard.png" alt="" /><span class="lab">会员卡</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_voucher.png" alt="" /><span class="lab">优惠券</span></div>
+                </div>
+              </div>
+              <div class="hs-indicator" aria-hidden="true"></div>
+            </div>
+            <div class="hs-full-order">
+              <strong>完整默认顺序：</strong>验券 → 预约 → 挂单 → 会员卡 → 优惠券 → 价目表 → 经营分析 → 订单流水 → 员工薪资 → 员工管理 → 支出管理 → 学习培训 → <strong>更多</strong>（钉末）
+            </div>
+          </div>
+        </div>
+        <p class="device-caption">首屏与未开通时相同；价目表、工作台入口仍不在首屏。</p>
+      </div>
+      <div class="compare-col">
+        <span class="compare-badge after">优化</span>
+        <p class="shot-label" style="margin-top:6px">隐藏开通收款 · 首屏让位给价目表等</p>
+        <div class="device-390">
+          <div class="screen home-shortcut-screen">
+            <div class="hs-card">
+              <div class="hs-big-row">
+                <div class="hs-big order">
+                  <img src="assets/new-user-experience/home-tools/icon_new_home_order_art.png" alt="" />
+                  <div><div class="t1">开单</div><div class="t2">开单/记账</div></div>
+                </div>
+                <div class="hs-big card">
+                  <img src="assets/new-user-experience/home-tools/icon_new_home_card_art.png" alt="" />
+                  <div><div class="t1">开卡</div><div class="t2">办卡/充值</div></div>
+                </div>
+              </div>
+              <div class="hs-divider"></div>
+              <div class="hs-tools-clip">
+                <div class="hs-tools">
+                  <div class="hs-cell pin"><img src="assets/new-user-experience/home-tools/icon_new_home_more.png" alt="" /><span class="lab">工作台</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_price.png" alt="" /><span class="lab">价目表</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_membercard.png" alt="" /><span class="lab">会员卡</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_appoint.png" alt="" /><span class="lab">预约</span></div>
+                  <div class="hs-cell"><img src="assets/new-user-experience/home-tools/icon_new_home_verify.png" alt="" /><span class="lab">验券</span></div>
+                </div>
+              </div>
+              <div class="hs-indicator" aria-hidden="true"></div>
+            </div>
+            <div class="hs-full-order">
+              <strong>完整顺序：</strong><strong>工作台</strong>（钉左）→ 价目表 → 会员卡 → 预约 → 验券 → 挂单 → 优惠券 → 经营分析 → 订单流水 → 员工管理 → 员工薪资 → 支出管理 → 学习培训（无开通收款）
+            </div>
+          </div>
+        </div>
+        <p class="device-caption">第一屏可见：工作台、价目表、会员卡、预约（及验券半格）。</p>
+      </div>
+    </div>
+
+    <div class="part-banner" id="part2">
+      <h2 class="part-no" style="border:0;padding:0;margin:0;">2. 新手引导方案</h2>
+      <p class="part-desc">已确认终稿（红点 / 气泡 / 路径 A·B）；作为本方案第二大板块</p>
+    </div>
+
+<h2 id="g1">2.1 目标与原则</h2>
+    <div class="card">
+      <ul>
+        <li><strong>对象</strong>：店主新账号，首次进入「剑琅联盟」首页后触发。</li>
+        <li><strong>成功标准</strong>：进入开单结算页（开单第二页）即全部结束；结算页内不再出引导。</li>
+        <li><strong>交互件</strong>：原则上仅使用「入口右上角小红点」与「深灰会话气泡（白字 + 气泡箭头）」；尽量轻量。</li>
+        <li><strong>互斥</strong>：同一对象、同一时刻只出现红点或气泡二者之一，不同时出现在同一入口上。</li>
+        <li><strong>首页步骤落地</strong>：每一步只用一种标记——说明性步骤用气泡；最后「开单」只用红点。</li>
+        <li><strong>路径分流</strong>：本账号曾成功完成至少一次数据导入（服务端标记）→ 路径 A，否则路径 B；互斥，走完即结束。</li>
+      </ul>
+    </div>
+
+    <h2 id="g2">2.2 完成判定与续导规则</h2>
+    <table>
+      <thead>
+        <tr><th>场景</th><th>判定</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>路径 A 三类查看</td>
+          <td>进入对应页再返回首页即可</td>
+        </tr>
+        <tr>
+          <td>路径 B 价目表</td>
+          <td>依次点到「编辑分类」「添加项目」「产品」Tab 即可；不要求保存成功。点到「产品」Tab 一次即完成本段，可回首页续导</td>
+        </tr>
+        <tr>
+          <td>路径 B 员工 / 会员卡 / 开通收款</td>
+          <td>点击进入对应页或按钮即可，不要求提交成功或收款开通完成</td>
+        </tr>
+        <tr>
+          <td>跳过</td>
+          <td>无跳过按钮；用户可点其他入口，当前目标引导标记保留直到该步完成</td>
+        </tr>
+        <tr>
+          <td>中断</td>
+          <td>从断点续导</td>
+        </tr>
+        <tr>
+          <td>首页气泡点击</td>
+          <td>点气泡 = 仅关闭；必须再点目标入口才推进</td>
+        </tr>
+        <tr>
+          <td>开单页气泡</td>
+          <td>点任意处切换下一条；不校验是否点了对应控件。「下一步」气泡仅在按钮已变为「下一步」后出现</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="g3">2.3 路径 A（已导入）</h2>
+    <ol class="flow">
+      <li>首页 <span class="tag tag-bubble">气泡</span> 引导「价目表」→ 进入再返回</li>
+      <li>首页 <span class="tag tag-bubble">气泡</span> 引导「会员卡」（卡模板）→ 进入再返回</li>
+      <li>首页 <span class="tag tag-bubble">气泡</span> 引导「会员管理」（会员列表）→ 进入再返回</li>
+      <li>首页「开单」<span class="tag tag-dot">仅红点</span> → 进入开单页</li>
+      <li>开单页引导（§2.5）→ 进入结算页 → <strong>结束</strong></li>
+    </ol>
+    <p class="note">路径 A 进入价目表 / 会员卡 / 会员管理后，页内不再出气泡。</p>
+
+    <h2 id="g4">2.4 路径 B（未导入）</h2>
+    <ol class="flow">
+      <li>首页 <span class="tag tag-bubble">气泡</span> →「价目表」</li>
+      <li>价目表内依次：
+        <ol>
+          <li><span class="id">B-P1</span> 编辑分类</li>
+          <li><span class="id">B-P2</span> 添加项目</li>
+          <li><span class="id">B-P1b</span>「产品」Tab（点一次即完成本段）</li>
+        </ol>
+        然后回首页
+      </li>
+      <li>首页 →「员工管理」→ 页内引导「创建员工」→ 回首页</li>
+      <li>首页 →「会员卡」→ 顶部 Tab →「添加卡」→ 回首页</li>
+      <li>首页 →「开通收款」→ 再回首页 →「开单」<span class="tag tag-dot">仅红点</span></li>
+      <li>开单页引导（§2.5）→ 进入结算页 → <strong>结束</strong></li>
+    </ol>
+
+    <h2 id="g5">2.5 开单页引导（路径 A / B 共用）</h2>
+    <ul>
+      <li>全程 <span class="tag tag-bubble">仅气泡</span>，不用红点。</li>
+      <li>顺序：选择顾客 → 快捷开单 → 价目表右侧红按钮 →（条件）下一步。</li>
+      <li>进入开单结算页 → 引导全部结束。</li>
+    </ul>
+
+    <h2 id="g6">2.6 全量气泡文案表</h2>
+
+    <h3>2.6.1 路径 A · 首页</h3>
+    <table>
+      <thead>
+        <tr><th>编号</th><th>指向</th><th>气泡文案</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="id">A-H1</td><td>价目表</td><td>先看看导入的价目表，确认项目是否齐全</td></tr>
+        <tr><td class="id">A-H2</td><td>会员卡</td><td>再看看导入的卡模板是否正确</td></tr>
+        <tr><td class="id">A-H3</td><td>会员管理</td><td>最后确认一下导入的会员信息</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.6.2 路径 B</h3>
+    <table>
+      <thead>
+        <tr><th>编号</th><th>位置</th><th>指向</th><th>气泡文案</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="id">B-H1</td><td>首页</td><td>价目表</td><td>先把店里的服务项目建起来，从价目表开始</td></tr>
+        <tr><td class="id">B-P1</td><td>价目表</td><td>编辑分类</td><td>先编辑分类，有了分类才能创建服务项目和产品</td></tr>
+        <tr><td class="id">B-P2</td><td>价目表</td><td>添加项目</td><td>再添加一个项目，开单时就能选到</td></tr>
+        <tr><td class="id">B-P1b</td><td>价目表</td><td>「产品」Tab</td><td>点这里切换到「产品」，产品价目在这边看</td></tr>
+        <tr><td class="id">B-H2</td><td>首页</td><td>员工管理</td><td>接着设置员工，方便开单记业绩</td></tr>
+        <tr><td class="id">B-E1</td><td>员工管理</td><td>创建员工</td><td>点这里创建员工，帮您把团队管起来</td></tr>
+        <tr><td class="id">B-H3</td><td>首页</td><td>会员卡</td><td>在这里管理会员卡模板，为会员开卡做好准备</td></tr>
+        <tr><td class="id">B-C1</td><td>会员卡</td><td>顶部 Tab</td><td>依次点击，查看不同类型的会员卡</td></tr>
+        <tr><td class="id">B-C2</td><td>会员卡</td><td>添加卡</td><td>需要时点这里添加卡模板</td></tr>
+        <tr><td class="id">B-H4</td><td>首页</td><td>开通收款</td><td>开通收款功能，让您的系统不仅仅只是记账</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.6.3 开单页（共用）</h3>
+    <table>
+      <thead>
+        <tr><th>编号</th><th>指向</th><th>气泡文案</th><th>备注</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="id">Bill-1</td><td>选择顾客</td><td>先选择顾客；也可选男女散客</td><td></td></tr>
+        <tr><td class="id">Bill-2</td><td>快捷开单</td><td>只收一笔金额时，可用快捷开单</td><td></td></tr>
+        <tr><td class="id">Bill-3</td><td>价目表右侧红按钮</td><td>点这里添加要结账的项目</td><td></td></tr>
+        <tr><td class="id">Bill-4</td><td>下一步</td><td>项目加好了，点下一步去结算</td><td>仅当已加项且按钮变为「下一步」时出现</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.6.4 仅红点、无气泡</h3>
+    <table>
+      <thead>
+        <tr><th>步骤</th><th>位置</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>路径 A / B 末段</td>
+          <td>首页「开单」</td>
+          <td><span class="tag tag-dot">仅红点</span> 用户点击进入开单页后红点消失，进入开单页气泡序列</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="muted">入口映射：价目表 ← 价目表；会员卡 ← 卡模板；会员管理 ← 会员列表。</p>
+    <p class="muted">气泡数量：路径 A 独有 3；路径 B 独有 10；开单共用最多 4。单用户最多约 A=7 / B=14 条气泡。</p>
+
+    <h2 id="g7">2.7 红点与气泡 UI 规范</h2>
+    <p class="note">
+      图例使用仓库内现网首页真实切图（<code>icon_new_home_*</code>）与首页色值还原局部 UI。
+      「尖尖」专业称谓：<strong>气泡箭头</strong>（caret / tail）。
+    </p>
+
+    <p class="demo-label">示意 A · 气泡（价目表）——优先在对象上方，箭头朝下指向目标</p>
+    <div class="phone-frame home-demo-stack">
+      <div class="home-card" style="margin-bottom:0;">
+        <div class="shortcut-row">
+          <div class="shortcut-order">
+            <img src="assets/newbie-guide/icon_new_home_order_art.png" alt="" />
+            <div>
+              <div class="t1">开单</div>
+              <div class="t2">开单/记账</div>
+            </div>
+          </div>
+          <div class="shortcut-card">
+            <img src="assets/newbie-guide/icon_new_home_card_art.png" alt="" />
+            <div>
+              <div class="t1">开卡</div>
+              <div class="t2">办卡/充值</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="home-card" style="margin-top:12px; margin-bottom:0; padding-top:28px; overflow:visible;">
+        <div class="wb-row" style="overflow:visible;">
+          <div class="wb-cell" style="overflow:visible;">
+            <div class="wb-icon-wrap">
+              <img src="assets/newbie-guide/icon_new_home_price.png" alt="价目表" />
+              <div class="guide-bubble above clamp-left">先把店里的服务项目建起来，从价目表开始</div>
+            </div>
+            <span class="label">价目表</span>
+          </div>
+          <div class="wb-cell">
+            <div class="wb-icon-wrap"><img src="assets/newbie-guide/icon_new_home_membercard.png" alt="" /></div>
+            <span class="label">会员卡</span>
+          </div>
+          <div class="wb-cell">
+            <div class="wb-icon-wrap">
+              <!-- 现网为 vector：icon_new_home_vipmember，此处用同系示意 SVG -->
+              <svg viewBox="0 0 38 38" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="vipG" x1="19" y1="15" x2="19" y2="35" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#FF4533" stop-opacity=".6"/>
+                    <stop offset="0.52" stop-color="#FF7A59"/>
+                    <stop offset="1" stop-color="#FFB170"/>
+                  </linearGradient>
+                </defs>
+                <path fill="url(#vipG)" d="M27.9 15.9c-.3-.5-.85-.9-1.46-.9H11.53c-.61 0-1.17.33-1.46.9L6.64 22.1c-.37.68-.23 1.52.34 2.04L17.88 34c.63.57 1.6.57 2.24 0l10.9-9.87c.57-.52.71-1.36.34-2.04l-3.46-6.22z"/>
+                <path fill="#fff" d="M21.4 24.2c-1.3 1.35-3.48 1.35-4.78 0l-1.67-1.72a1.05 1.05 0 0 0-1.53 0 1.12 1.12 0 0 0 0 1.61l3.33 3.42c1.3 1.34 3.47 1.34 4.77 0l3.33-3.42a1.12 1.12 0 0 0 0-1.61 1.05 1.05 0 0 0-1.53 0l-1.67 1.72z"/>
+                <path fill="#FF7A59" d="M19 6.5l2.77 5.01c.2.36.62.55 1.02.48l5.27-1.0-3.4 9.01H13.19L9.8 11l5.27 1c.4.07.82-.12 1.02-.48L19 6.5z"/>
+              </svg>
+            </div>
+            <span class="label">会员管理</span>
+          </div>
+          <div class="wb-cell">
+            <div class="wb-icon-wrap"><img src="assets/newbie-guide/icon_new_home_staff.png" alt="" /></div>
+            <span class="label">员工管理</span>
+          </div>
+          <div class="wb-cell">
+            <div class="wb-icon-wrap"><img src="assets/newbie-guide/icon_new_home_open_payment.png" alt="" /></div>
+            <span class="label">开通收款</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="phone-caption">资源来自现网：开单/开卡色块 + 工作台图标；本帧演示「仅气泡、无红点」。左侧入口气泡已右移防出屏，箭头仍指向价目表图标。</p>
+
+    <p class="demo-label">示意 B · 红点（开单）——8px，压住图标/入口右上边缘（有重叠）</p>
+    <div class="phone-frame">
+      <div class="home-card" style="margin-bottom:0;">
+        <div class="shortcut-row">
+          <div class="shortcut-order">
+            <span class="guide-dot on-shortcut" title="红点压在右上"></span>
+            <img src="assets/newbie-guide/icon_new_home_order_art.png" alt="" />
+            <div>
+              <div class="t1">开单</div>
+              <div class="t2">开单/记账</div>
+            </div>
+          </div>
+          <div class="shortcut-card">
+            <img src="assets/newbie-guide/icon_new_home_card_art.png" alt="" />
+            <div>
+              <div class="t1">开卡</div>
+              <div class="t2">办卡/充值</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="home-card" style="margin-top:12px; margin-bottom:0;">
+        <div class="wb-row">
+          <div class="wb-cell">
+            <div class="wb-icon-wrap">
+              <img src="assets/newbie-guide/icon_new_home_price.png" alt="" />
+              <span class="guide-dot" title="示意：若红点落在工作台图标上的压角效果"></span>
+            </div>
+            <span class="label">价目表</span>
+          </div>
+          <div class="wb-cell">
+            <div class="wb-icon-wrap"><img src="assets/newbie-guide/icon_new_home_membercard.png" alt="" /></div>
+            <span class="label">会员卡</span>
+          </div>
+          <div class="wb-cell">
+            <div class="wb-icon-wrap"><img src="assets/newbie-guide/icon_new_home_staff.png" alt="" /></div>
+            <span class="label">员工管理</span>
+          </div>
+          <div class="wb-cell">
+            <div class="wb-icon-wrap"><img src="assets/newbie-guide/icon_new_home_open_payment.png" alt="" /></div>
+            <span class="label">开通收款</span>
+          </div>
+          <div class="wb-cell"><div class="wb-icon-wrap" style="opacity:.35"></div><span class="label muted">…</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="phone-caption">本帧演示「仅红点」：开单入口右上压角；工作台价目表图标右上压角（实际流程中二者不会同屏同时引导）</p>
+
+    <div class="legend-split">
+      <div class="legend-panel">
+        <h4>参数 · 小红点</h4>
+        <table class="param-table">
+          <tr><td>形态</td><td>正圆实心点</td></tr>
+          <tr><td>直径</td><td>8px（约 8dp）</td></tr>
+          <tr><td>颜色</td><td><span class="swatch" style="background:#ff3b30"></span><code>#FF3B30</code></td></tr>
+          <tr><td>描边</td><td>无（不要白描边）</td></tr>
+          <tr><td>位置</td><td>覆盖在目标图标/入口的<strong>右上边缘</strong>，与图标有一定重叠（示意：top/right 约 −2px，圆心压在角上）</td></tr>
+          <tr><td>层级</td><td>高于图标内容，低于系统弹窗</td></tr>
+          <tr><td>动效</td><td>可选轻微呼吸；不强制</td></tr>
+        </table>
+      </div>
+      <div class="legend-panel">
+        <h4>参数 · 深灰气泡</h4>
+        <table class="param-table">
+          <tr><td>背景</td><td><span class="swatch" style="background:#383b44"></span><code>#383B44</code></td></tr>
+          <tr><td>文字色</td><td><span class="swatch" style="background:#fff;border-color:#ccc"></span><code>#FFFFFF</code></td></tr>
+          <tr><td>字号 / 行高</td><td>13–14sp / 1.4</td></tr>
+          <tr><td>圆角</td><td>8px</td></tr>
+          <tr><td>内边距</td><td>上下 10px · 左右 12px</td></tr>
+          <tr><td>最大宽度</td><td>约屏宽 70%（建议上限 280dp）</td></tr>
+          <tr><td>位置</td><td>优先在对象<strong>上方</strong>；空间不足翻到<strong>下方</strong></td></tr>
+          <tr><td>不出屏</td><td>气泡整体不得超出屏幕安全区；若贴边/不够，<strong>平移气泡本体</strong>（可水平偏移），但<strong>气泡箭头仍对准目标</strong></td></tr>
+          <tr><td>气泡箭头</td><td>caret：底边约 12px、高约 6px，同色填充，始终指向目标中心（可与气泡水平中心错位）</td></tr>
+          <tr><td>阴影</td><td>可选 <code>0 2px 8px rgba(0,0,0,0.12)</code></td></tr>
+          <tr><td>关闭</td><td>首页点气泡仅关闭不推进；开单页点任意处切下一条</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>2.7.1 互斥示意（正确 vs 错误）</h3>
+    <div class="xor-row">
+      <div class="xor-item">
+        <div>✓ 正确：仅红点</div>
+        <div class="mini" style="background:var(--home-order-bg);">
+          <span class="guide-dot" style="top:-2px;right:-2px;"></span>
+        </div>
+        <div class="muted">开单等步骤</div>
+      </div>
+      <div class="xor-item">
+        <div>✓ 正确：仅气泡</div>
+        <div class="mini" style="border-style:dashed; margin-bottom:36px;">
+          <div class="guide-bubble above" style="width:120px; font-size:11px; padding:6px 8px;">气泡在上方</div>
+        </div>
+        <div class="muted">入口上无红点</div>
+      </div>
+      <div class="xor-item" style="opacity:0.55; border-color:#e0a0a0;">
+        <div>✗ 禁止：同入口同时两者</div>
+        <div class="mini"><span class="guide-dot"></span></div>
+        <div class="muted">红点 + 气泡同对象</div>
+      </div>
+    </div>
+
+    <h2 id="g8">2.8 交互规则示意</h2>
+    <div class="card">
+      <h3 style="margin-top:0">首页</h3>
+      <ol>
+        <li>当前步骤目标出现 <strong>气泡</strong> 或 <strong>红点</strong>（二选一）。</li>
+        <li>若为气泡：优先显示在目标上方（不够则下方），带气泡箭头指向目标；须保证<strong>不出屏</strong>——空间不够时平移气泡，箭头仍对准目标；点气泡 → 仅关闭，不推进；须再点目标入口才推进。</li>
+        <li>若为红点（开单）：红点压在入口右上边缘；点「开单」→ 红点消失 → 进入开单页气泡序列。</li>
+        <li>用户点了其他入口：不推进；回到首页时当前步骤标记仍在。</li>
+      </ol>
+      <h3>开单第一页</h3>
+      <ol>
+        <li>依次展示 Bill-1 → Bill-2 → Bill-3；每次点任意处切换；气泡同样深灰白字 + 箭头，优先在控件上方。</li>
+        <li>用户通过红按钮加项后，底部由「快捷开单」变为「下一步」→ 出现 Bill-4。</li>
+        <li>用户进入结算页 → 引导结束，不再展示任何红点/气泡。</li>
+      </ol>
+    </div>
+
+    
+    <footer>
+      文档路径：<code>docs/new-user-experience-spec.html</code>
+      · 页面优化切图：<code>docs/assets/new-user-experience/</code>
+      · 新手引导切图：<code>docs/assets/newbie-guide/</code>
+      · 文案与交互以产品确认为准 · 开发计划由研发安排
+    </footer>
+
+  </div>
+</body>
+</html>

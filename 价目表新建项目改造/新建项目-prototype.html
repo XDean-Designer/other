@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>新建项目 · 剑琅联盟</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F7F7F7; --brand: #F32F41; --brand-soft: #FFF2F2;
+      --text-title: #333; --text-secondary: #929292; --border: #D7D7D5; --divider: #EDEDED;
+      --radius-input: 8px; --tick-faint: #D0D0D0;
+      --font: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans SC", sans-serif;
+      --card-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font); background: #e8e8e8; color: var(--text-title);
+      -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; align-items: flex-start;
+      gap: 20px; padding: 24px 24px 48px; min-height: 100vh;
+    }
+    /* 画布外左侧演示导航 */
+    .demo-nav {
+      width: 160px; flex-shrink: 0; margin-top: 24px; max-height: calc(100vh - 48px);
+      overflow-y: auto; background: #fff; border-radius: 12px; padding: 12px 10px 16px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.08); scrollbar-width: thin;
+    }
+    .demo-nav .nav-group { margin-bottom: 14px; }
+    .demo-nav .nav-group:last-child { margin-bottom: 0; }
+    .demo-nav .nav-title {
+      font-size: 11px; font-weight: 600; color: #888; margin-bottom: 6px;
+      letter-spacing: 0.04em; text-transform: none;
+    }
+    .demo-nav .nav-hint {
+      font-size: 10px; color: #A0A0A0; line-height: 1.4; margin: -2px 0 8px;
+    }
+    .demo-nav .nav-item {
+      width: 100%; border: 0; background: transparent; text-align: left;
+      padding: 8px 8px; border-radius: 8px; font-size: 12px; font-family: inherit;
+      color: #333; cursor: pointer; margin-bottom: 2px;
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .demo-nav .nav-item:hover { background: #F7F7F7; }
+    .demo-nav .nav-item.on {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+    }
+    .demo-nav .nav-item .coef {
+      font-size: 10px; color: #A0A0A0; font-weight: 400;
+    }
+    .demo-nav .nav-item.on .coef { color: rgba(243,47,65,0.65); }
+    .device {
+      width: 390px; height: 844px; position: relative; flex-shrink: 0;
+      background: #F2F2F2; overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+    .device-bg {
+      position: absolute; inset: 0; padding: 72px 24px 0;
+      font-size: 14px; color: #A0A0A0; text-align: center; line-height: 1.6;
+      pointer-events: none;
+    }
+    .page-scrim {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; z-index: 10;
+    }
+    .stage {
+      width: 100%; height: auto; max-height: 80%; background: #fff;
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      border-radius: 16px 16px 0 0;
+      transition: height .22s ease;
+      animation: sheetUp .3s ease;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-handle-top {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px;
+      margin: 8px auto 0; flex-shrink: 0;
+    }
+    .title-bar {
+      height: 44px; background: #fff; display: flex; align-items: center; position: relative; flex-shrink: 0;
+      box-shadow: 0 0.5px 0 var(--divider);
+    }
+    .title-bar .back { width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; }
+    .title-bar .back svg { width: 24px; height: 24px; stroke: #333; stroke-width: 2; fill: none; }
+    .title-bar .title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 500; bottom: 10px; }
+    .scroll {
+      flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; min-height: 0;
+      padding: 0 0 8px; background: #fff; -webkit-overflow-scrolling: touch;
+    }
+    .block { position: relative; padding: 16px; overflow: visible; background: #fff; }
+    .block + .block::before {
+      content: ""; position: absolute; top: 0; left: 16px; right: 16px;
+      height: 0.5px; background: var(--divider); pointer-events: none;
+    }
+    .label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .label { font-size: 15px; font-weight: 600; color: #333; }
+    .label.weak { font-size: 14px; font-weight: 500; color: #666; }
+    .hint { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+
+    .sel-card {
+      position: relative; border: 0; border-radius: 12px; background: #fff; color: #333;
+      font-family: inherit; cursor: pointer;
+      box-shadow: var(--card-shadow), inset 0 0 0 1px var(--border);
+      transition: background .14s ease, box-shadow .14s ease, color .14s ease, transform .1s ease;
+    }
+    .sel-card:active { transform: scale(0.98); }
+    .sel-card.active {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+      box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+
+    .pick-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; align-items: center;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      cursor: grab; user-select: none; -webkit-user-select: none;
+    }
+    .pick-strip:active, .pick-strip.dragging { cursor: grabbing; }
+    .pick-strip::-webkit-scrollbar { display: none; }
+    .pick-card {
+      flex: 0 0 auto; min-height: 40px; padding: 9px 14px; font-size: 14px; white-space: nowrap;
+    }
+    .name-block .pick-card { min-height: 36px; padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+    .plus-card {
+      flex: 0 0 40px; width: 40px; height: 40px; min-height: 40px; padding: 0;
+      display: grid; place-items: center; color: #999;
+    }
+    .name-block .plus-card { flex-basis: 36px; width: 36px; height: 36px; min-height: 36px; border-radius: 10px; }
+    .plus-card svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .strip-more {
+      flex: 0 0 auto; align-self: center; border: 0; background: transparent;
+      padding: 0 10px; height: 40px; display: inline-flex; align-items: center;
+      color: var(--text-secondary); font-size: 13px; font-family: inherit;
+      text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+      white-space: nowrap;
+    }
+    .name-tag {
+      position: relative; flex: 0 0 auto; min-height: 40px; padding: 9px 28px 9px 14px; font-size: 14px; white-space: nowrap;
+    }
+    .name-block .name-tag { min-height: 36px; padding: 7px 26px 7px 12px; font-size: 13px; border-radius: 10px; }
+    .name-tag .x {
+      position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
+      border: 0; background: #333; color: #fff; font-size: 12px; line-height: 20px; cursor: pointer; padding: 0;
+    }
+
+    /* 价格区收紧 */
+    .price-viz { margin-top: 0; padding: 0; background: transparent; }
+    .viz-caption {
+      font-size: 12px; color: #A0A0A0; margin-bottom: 8px; font-weight: 400;
+      text-align: right;
+    }
+    .heat {
+      position: relative; height: 72px; margin: 0 2px 0;
+      touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+      border-radius: 10px;
+    }
+    .heat:active { cursor: grabbing; }
+    .heat-bars {
+      position: absolute; left: 0; right: 0; bottom: 14px; top: 14px;
+      display: flex; align-items: flex-end; gap: 3px; pointer-events: none;
+    }
+    .heat-bars span {
+      flex: 1; border-radius: 4px 4px 2px 2px; min-height: 6px;
+      background: rgba(243, 47, 65, 0.1);
+      transition: height .22s ease, background .18s ease;
+    }
+    .heat-bars span.warm { background: rgba(243, 47, 65, 0.26); }
+    .heat-bars span.hot { background: rgba(243, 47, 65, 0.48); }
+    .heat-floor {
+      position: absolute; left: 0; right: 0; bottom: 12px; height: 1px;
+      background: #E4E4E8; pointer-events: none;
+    }
+    .heat-band {
+      position: absolute; bottom: 12px; height: 3px; border-radius: 2px;
+      background: linear-gradient(90deg, transparent, rgba(243,47,65,0.4), transparent);
+      pointer-events: none;
+    }
+    .heat-marker {
+      position: absolute; top: 2px; bottom: 6px; width: 2px; margin-left: -1px;
+      background: var(--brand); border-radius: 1px; z-index: 2; pointer-events: none;
+      box-shadow: 0 0 0 4px rgba(243,47,65,0.12);
+      transition: left .08s linear;
+    }
+    .heat.dragging .heat-marker { transition: none; }
+    .heat-marker .knob {
+      position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%);
+      width: 14px; height: 14px; border-radius: 50%; background: #fff;
+      box-shadow: 0 0 0 2px var(--brand), 0 2px 6px rgba(243,47,65,0.25);
+    }
+    .heat-marker .tip {
+      position: absolute; left: 50%; top: 0; transform: translate(-50%, -100%);
+      background: var(--brand); color: #fff; font-size: 11px; font-weight: 500;
+      padding: 3px 7px; border-radius: 7px; white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(243,47,65,0.28);
+      opacity: 0; transition: opacity .15s ease;
+    }
+    .heat-marker .tip.show, .heat.dragging .heat-marker .tip { opacity: 1; }
+    .heat-marker.edge::after {
+      content: ""; position: absolute; top: 50%; left: 50%;
+      width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+      background: rgba(243,47,65,0.35);
+    }
+    .axis-labels {
+      display: flex; justify-content: space-between; font-size: 11px;
+      color: var(--tick-faint); margin: -4px 2px 0; line-height: 1;
+    }
+    .price-display {
+      margin-top: 8px; text-align: center; min-height: 44px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .price-big {
+      border: 0; background: transparent; font-family: inherit; cursor: pointer;
+      font-size: 36px; font-weight: 700; color: #333; letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums; padding: 2px 8px; border-radius: 10px;
+      line-height: 1.15;
+    }
+    .price-big:hover { background: rgba(0,0,0,0.03); }
+    .price-big span { font-size: 17px; font-weight: 500; margin-right: 2px; vertical-align: 5px; }
+    .price-inline {
+      width: 160px; height: 44px; border: 0; border-radius: 12px;
+      text-align: center; font-size: 32px; font-weight: 700; font-family: inherit;
+      color: var(--brand); background: var(--brand-soft);
+      box-shadow: inset 0 0 0 2px var(--brand);
+      font-variant-numeric: tabular-nums; outline: none; letter-spacing: -0.02em;
+    }
+    .price-subhint {
+      text-align: center; font-size: 11px; color: #B8B8B8; margin-top: 0;
+      min-height: 14px;
+    }
+
+    .more-head {
+      width: 100%; border: 0; background: transparent; padding: 0;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-family: inherit;
+    }
+    .more-head .t { font-size: 15px; font-weight: 500; }
+    .more-head .chev { width: 16px; height: 16px; color: #929292; transition: transform .18s ease; }
+    .more-head.open .chev { transform: rotate(180deg); }
+    .more-body { display: none; padding-top: 14px; }
+    .more-body.open { display: block; }
+    .more-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-top: 0.5px solid var(--divider); font-size: 14px;
+    }
+    .more-row.plain { border-top: 0; padding-top: 0; align-items: flex-start; flex-direction: column; gap: 10px; }
+    .more-row.plain > span { font-size: 14px; color: #333; }
+    .switch {
+      width: 46px; height: 28px; border-radius: 14px; border: 0; background: #E5E5EA;
+      position: relative; cursor: pointer; transition: background .2s ease; flex-shrink: 0;
+    }
+    .switch.on { background: var(--brand); }
+    .switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px;
+      border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+      transition: transform .2s ease;
+    }
+    .switch.on::after { transform: translateX(18px); }
+    .img-add {
+      width: 64px; height: 64px; border-radius: 10px; border: 0; background: #F5F5F5;
+      display: grid; place-items: center; cursor: pointer; color: #C0C0C0;
+    }
+    .img-add svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+
+    .bottom-bar { background: #fff; box-shadow: 0 -4px 8px -6px rgba(0,0,0,0.12); padding: 4px 16px 0; flex-shrink: 0; position: relative; z-index: 5; }
+    .bottom-bar .btn-primary {
+      width: 100%; height: 48px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-size: 16px; font-weight: 500;
+      font-family: inherit; cursor: pointer;
+    }
+    .safe-bottom { height: 34px; background: #fff; flex-shrink: 0; }
+    .toast {
+      position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+      background: rgba(51,51,51,0.92); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 8px;
+      display: none; z-index: 90; white-space: nowrap; max-width: 90%;
+    }
+
+    .sheet-mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-mask.open { display: flex; }
+    .sheet {
+      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+      padding: 0 16px 24px; max-height: 78%; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .sheet > .sheet-handle {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px; margin: 10px auto 14px; flex-shrink: 0;
+    }
+    .sheet-title { font-size: 16px; font-weight: 500; text-align: center; margin-bottom: 12px; flex-shrink: 0; }
+    .sheet-pane { display: none; flex: 1; min-height: 0; overflow-y: auto; }
+    .sheet-pane.show { display: block; }
+    .sheet-list { margin: 0 -4px 12px; }
+    .sheet-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 8px; border-bottom: 0.5px solid var(--divider); cursor: pointer; gap: 10px;
+      font-size: 15px;
+    }
+    .sheet-row.on { color: var(--brand); font-weight: 500; }
+    .sheet-foot { padding-top: 4px; flex-shrink: 0; }
+    .sheet-foot .btn-primary {
+      width: 100%; height: 44px; border: 0; border-radius: 8px; background: var(--brand);
+      color: #fff; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .sheet-foot .btn-row { display: flex; gap: 10px; }
+    .sheet-foot .btn-ghost {
+      flex: 1; height: 44px; border: 0; border-radius: 8px; background: #F5F5F5;
+      color: #333; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .sheet-foot .btn-row .btn-primary { flex: 1; }
+    .input {
+      width: 100%; height: 40px; border: 1px solid var(--border); border-radius: var(--radius-input);
+      padding: 0 12px; font-size: 14px; font-family: inherit; color: #333; outline: none; background: #fff;
+    }
+    .input:focus { border-color: var(--brand); }
+    .suggest-scroll {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .suggest-scroll::-webkit-scrollbar { display: none; }
+    .name-capsule {
+      flex-shrink: 0; border: 0; border-radius: 999px; padding: 8px 14px;
+      font-size: 13px; font-family: inherit; background: #F2F2F7; color: #333; cursor: pointer;
+    }
+    .name-capsule:active { background: var(--brand-soft); color: var(--brand); }
+    .field-count { font-size: 12px; color: var(--text-secondary); text-align: right; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <aside class="demo-nav" aria-label="演示状态">
+    <div class="nav-group" data-group="city">
+      <div class="nav-title">定位城市</div>
+      <div class="nav-hint">价格造数 × 系数；默认一线</div>
+      <button type="button" class="nav-item on" data-key="cityTier" data-val="t1" onclick="setDemo('cityTier','t1')">一线 · ×1.0</button>
+      <button type="button" class="nav-item" data-key="cityTier" data-val="new1" onclick="setDemo('cityTier','new1')">新一线 · ×0.9</button>
+      <button type="button" class="nav-item" data-key="cityTier" data-val="t2" onclick="setDemo('cityTier','t2')">二线 · ×0.8</button>
+      <button type="button" class="nav-item" data-key="cityTier" data-val="t3" onclick="setDemo('cityTier','t3')">三线 · ×0.6</button>
+      <button type="button" class="nav-item" data-key="cityTier" data-val="t4" onclick="setDemo('cityTier','t4')">四线 · ×0.5</button>
+    </div>
+    <div class="nav-group" data-group="dist">
+      <div class="nav-title">价格分布</div>
+      <button type="button" class="nav-item on" data-key="hasDistSample" data-val="1" onclick="setDemo('hasDistSample',true)">有样本</button>
+      <button type="button" class="nav-item" data-key="hasDistSample" data-val="0" onclick="setDemo('hasDistSample',false)">无样本</button>
+    </div>
+    <div class="nav-group" data-group="nameRec">
+      <div class="nav-title">名称推荐</div>
+      <button type="button" class="nav-item on" data-key="hasNameRecs" data-val="1" onclick="setDemo('hasNameRecs',true)">有推荐</button>
+      <button type="button" class="nav-item" data-key="hasNameRecs" data-val="0" onclick="setDemo('hasNameRecs',false)">无推荐 · 仅加号</button>
+    </div>
+    <div class="nav-group" data-group="opts">
+      <div class="nav-title">选项数量</div>
+      <div class="nav-hint">仅分类/名称；时长恒≤3档</div>
+      <button type="button" class="nav-item on" data-key="optionCompact" data-val="0" onclick="setDemo('optionCompact',false)">常规 · 分类名可出更多</button>
+      <button type="button" class="nav-item" data-key="optionCompact" data-val="1" onclick="setDemo('optionCompact',true)">精简 · 分类名≤6</button>
+    </div>
+    <div class="nav-group" data-group="more">
+      <div class="nav-title">更多设置</div>
+      <button type="button" class="nav-item on" data-key="moreOpen" data-val="0" onclick="setDemo('moreOpen',false)">默认折叠</button>
+      <button type="button" class="nav-item" data-key="moreOpen" data-val="1" onclick="setDemo('moreOpen',true)">默认展开</button>
+    </div>
+  </aside>
+
+  <div class="device">
+    <div class="device-bg">价目表（底层示意）<br/>点蒙层可关闭新建页</div>
+    <div class="page-scrim" onclick="if(event.target===this)toast('关闭新建项目')">
+  <div class="stage" id="stage" onclick="event.stopPropagation()">
+    <div class="sheet-handle-top" aria-hidden="true"></div>
+    <header class="title-bar">
+      <button class="back" type="button" onclick="toast('关闭新建项目')" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="title">新建项目</div>
+    </header>
+
+    <div class="scroll" id="mainScroll">
+      <section class="block">
+        <div class="label-row"><div class="label">项目分类</div></div>
+        <div class="pick-strip" id="catGrid"></div>
+      </section>
+
+      <section class="block">
+        <div class="label-row"><div class="label">项目价格</div></div>
+        <div class="price-viz">
+          <div class="viz-caption">
+            <span id="vizPeakHint">约 20% 定价 ¥42</span>
+          </div>
+          <div class="heat" id="heat" aria-label="价格分布调价">
+            <div class="heat-bars" id="heatBars"></div>
+            <div class="heat-floor"></div>
+            <div class="heat-band" id="heatBand"></div>
+            <div class="heat-marker" id="heatMarker">
+              <div class="tip" id="heatTip">¥42</div>
+              <div class="knob"></div>
+            </div>
+          </div>
+          <div class="axis-labels"><span id="axisMin">¥0</span><span id="axisMax">¥120以上</span></div>
+          <div class="price-display" id="priceDisplay">
+            <button type="button" class="price-big" id="priceBig" aria-label="编辑价格"><span>¥</span>42</button>
+          </div>
+          <div class="price-subhint" id="priceSubhint"></div>
+        </div>
+      </section>
+
+      <section class="block name-block">
+        <div class="label-row">
+          <div class="label weak">项目名称</div>
+          <span class="hint">随分类推荐</span>
+        </div>
+        <div class="pick-strip" id="nameGrid"></div>
+      </section>
+
+      <section class="block">
+        <button type="button" class="more-head" id="moreHead" onclick="toggleMore()">
+          <span class="t">更多设置</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="more-body" id="moreBody">
+          <div class="more-row plain">
+            <span>项目时长</span>
+            <div class="pick-strip" id="durGrid" style="width:100%"></div>
+          </div>
+          <div class="more-row">
+            <span>项目图片</span>
+            <button type="button" class="img-add" onclick="toast('选图（示意）')" aria-label="添加图片">
+              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <div class="more-row"><span>手机端可预约</span><button type="button" class="switch" id="swBook" onclick="toggleSw('book')"></button></div>
+          <div class="more-row"><span>在售</span><button type="button" class="switch on" id="swSale" onclick="toggleSw('sale')"></button></div>
+          <div class="more-row"><span>置顶</span><button type="button" class="switch" id="swTop" onclick="toggleSw('top')"></button></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom-bar" id="bottomBar">
+      <button class="btn-primary" type="button" onclick="save()">保存项目</button>
+    </div>
+    <div class="safe-bottom"></div>
+
+    <!-- 同层 sheet：列表更多 / 新增 -->
+    <div class="sheet-mask" id="optSheet" onclick="if(event.target===this)closeOptSheet()">
+      <div class="sheet" role="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title" id="optSheetTitle">选择</div>
+
+        <div class="sheet-pane show" id="optListPane">
+          <div class="sheet-list" id="optList"></div>
+          <div class="sheet-foot">
+            <button type="button" class="btn-primary" onclick="confirmOptPick()">完成</button>
+          </div>
+        </div>
+
+        <div class="sheet-pane" id="optAddPane">
+          <input class="input" id="optInput" placeholder="" />
+          <div class="field-count" id="optCount"></div>
+          <div class="suggest-scroll" id="optSuggest"></div>
+          <div class="sheet-foot" style="margin-top:16px">
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" onclick="exitOptAdd()">取消</button>
+              <button type="button" class="btn-primary" onclick="confirmOptAdd()">完成</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+    </div>
+  </div>
+
+  <script>
+    const PLUS_SVG = `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`;
+    /* 演示「更多」：内置分类扩到 ≥6 */
+    const CATS = [
+      { id: "洗吹", pct: 34, serviceTime: 45 },
+      { id: "剪发", pct: 28, serviceTime: 60 },
+      { id: "烫染", pct: 22, serviceTime: 120 },
+      { id: "护理", pct: 16, serviceTime: 90 },
+      { id: "接发", pct: 10, serviceTime: 90 },
+      { id: "造型", pct: 8, serviceTime: 45 },
+      { id: "美甲", pct: 6, serviceTime: 60 }
+    ];
+    const NAMES = {
+      "洗吹": [{ id: "精致洗吹", pct: 41 }, { id: "头皮护理洗吹", pct: 22 }, { id: "快速洗吹", pct: 18 }, { id: "长发洗吹", pct: 12 }, { id: "控油洗吹", pct: 9 }, { id: "柔顺洗吹", pct: 7 }, { id: "儿童洗吹", pct: 5 }],
+      "剪发": [{ id: "设计师剪发", pct: 36 }, { id: "精剪造型", pct: 27 }, { id: "儿童剪发", pct: 15 }, { id: "男士剪发", pct: 14 }, { id: "女士剪发", pct: 12 }, { id: "修刘海", pct: 8 }, { id: "层次剪发", pct: 6 }],
+      "烫染": [{ id: "烫发", pct: 31 }, { id: "染发", pct: 29 }, { id: "挑染", pct: 17 }, { id: "全头染发", pct: 14 }, { id: "补染发根", pct: 11 }, { id: "纹理烫", pct: 8 }, { id: "离子烫", pct: 5 }],
+      "护理": [{ id: "深层护理", pct: 33 }, { id: "发膜护理", pct: 26 }, { id: "头皮护理", pct: 19 }, { id: "角蛋白护理", pct: 12 }, { id: "锁色护理", pct: 9 }, { id: "柔顺护理", pct: 7 }, { id: "修护发膜", pct: 5 }],
+      "接发": [{ id: "无痕接发", pct: 40 }, { id: "织发补发", pct: 28 }, { id: "接发护理", pct: 18 }],
+      "造型": [{ id: "晚宴造型", pct: 38 }, { id: "新娘造型", pct: 30 }, { id: "日常造型", pct: 20 }],
+      "美甲": [{ id: "基础美甲", pct: 35 }, { id: "款式美甲", pct: 28 }, { id: "卸甲护理", pct: 16 }]
+    };
+    const PRICE_BY_NAME = {
+      "精致洗吹": 68, "头皮护理洗吹": 88, "快速洗吹": 48,
+      "设计师剪发": 128, "精剪造型": 168, "儿童剪发": 78,
+      "烫发": 398, "染发": 328, "挑染": 458,
+      "深层护理": 198, "发膜护理": 158, "头皮护理": 128
+    };
+    /**
+     * 造数（非真实库）：一线基准；峰值落在轴 30%–40%。
+     * 权重峰约在第 6/16 柱（中心 ~34%）。
+     */
+    function w(weights, min, max) {
+      const n = weights.length;
+      const span = (max - min) / n;
+      return weights.map((h, i) => ({ x0: min + i * span, x1: min + (i + 1) * span, h }));
+    }
+    /* 单峰：峰柱偏左 30–40%（第 6 档 / 16） */
+    const PEAK_WEIGHTS = [2, 4, 8, 14, 22, 32, 26, 18, 12, 8, 5, 3, 2, 1, 1, 1];
+    const BASE_DIST = {
+      "洗吹": { min: 0, max: 120, step: 5, bins: w(PEAK_WEIGHTS, 0, 120) },   /* 峰 ~¥42 */
+      "剪发": { min: 0, max: 220, step: 5, bins: w(PEAK_WEIGHTS, 0, 220) },   /* 峰 ~¥78 */
+      "烫染": { min: 0, max: 480, step: 10, bins: w(PEAK_WEIGHTS, 0, 480) },  /* 峰 ~¥168 */
+      "护理": { min: 0, max: 260, step: 5, bins: w(PEAK_WEIGHTS, 0, 260) },   /* 峰 ~¥98 */
+      "接发": { min: 0, max: 800, step: 20, bins: w(PEAK_WEIGHTS, 0, 800) },  /* 峰 ~¥280 */
+      "造型": { min: 0, max: 360, step: 10, bins: w(PEAK_WEIGHTS, 0, 360) },  /* 峰 ~¥128 */
+      "美甲": { min: 0, max: 180, step: 5, bins: w(PEAK_WEIGHTS, 0, 180) }    /* 峰 ~¥68 */
+    };
+    const CITY_TIERS = {
+      t1: { id: "t1", label: "一线", coef: 1.0 },
+      new1: { id: "new1", label: "新一线", coef: 0.9 },
+      t2: { id: "t2", label: "二线", coef: 0.8 },
+      t3: { id: "t3", label: "三线", coef: 0.6 },
+      t4: { id: "t4", label: "四线", coef: 0.5 }
+    };
+    function scaleMoney(v, coef, step) {
+      const s = step || 1;
+      return Math.max(0, Math.round((v * coef) / s) * s);
+    }
+    /** 按城市系数缩放一线基准分布；无样本时返回 null */
+    function distFor(cat) {
+      if (!state.hasDistSample) return null;
+      const base = BASE_DIST[cat];
+      if (!base) return null;
+      const coef = (CITY_TIERS[state.cityTier] || CITY_TIERS.t1).coef;
+      const step = Math.max(1, scaleMoney(base.step, coef, 1) || base.step);
+      const max = scaleMoney(base.max, coef, step);
+      const min = 0;
+      const n = base.bins.length;
+      const span = (max - min) / n;
+      return {
+        min, max, step,
+        bins: base.bins.map((b, i) => ({ x0: min + i * span, x1: min + (i + 1) * span, h: b.h }))
+      };
+    }
+    function peakBin(d) {
+      if (!d || !d.bins || !d.bins.length) return null;
+      let best = d.bins[0];
+      for (const b of d.bins) if (b.h > best.h) best = b;
+      return best;
+    }
+    function peakMid(d) {
+      const best = peakBin(d);
+      if (!best) return 0;
+      const mid = (best.x0 + best.x1) / 2;
+      const step = d.step || 1;
+      return Math.round(mid / step) * step;
+    }
+    function peakSharePct(d) {
+      const best = peakBin(d);
+      if (!best) return 0;
+      const sum = d.bins.reduce((s, b) => s + (b.h || 0), 0);
+      if (!sum) return 0;
+      return Math.max(1, Math.round((best.h / sum) * 100));
+    }
+    /** 常用时长三档；自定义并入后升序，主路径最多露 3 张 */
+    const DUR_COMMON = ["30", "60", "90"];
+    const CAT_SUGGEST = ["头皮护理", "接发补发", "美睫", "修眉", "身体护理"];
+    const NAME_SUGGEST = {
+      "洗吹": ["洗发吹干", "头皮清洁洗", "柔顺洗吹", "控油洗吹", "长发洗吹"],
+      "剪发": ["男士剪发", "女士剪发", "修刘海", "层次剪发", "发尾修剪"],
+      "烫染": ["全头染发", "补染发根", "纹理烫", "离子烫", "手刷染"],
+      "护理": ["角蛋白护理", "锁色护理", "头皮清洁", "修护发膜", "柔顺护理"],
+      "接发": ["无痕接发", "接发护理", "织发补发", "接发保养", "补发护理"],
+      "造型": ["晚宴造型", "日常造型", "新娘试妆", "盘发造型", "卷发造型"],
+      "美甲": ["基础美甲", "款式美甲", "卸甲护理", "手部护理", "足部护理"]
+    };
+
+    const state = {
+      cityTier: "t1",
+      hasDistSample: true,
+      hasNameRecs: true,
+      optionCompact: false,
+      cat: "洗吹",
+      catCustom: null,
+      name: "精致洗吹",
+      nameCustom: null,
+      price: 42,
+      priceDirty: false,
+      priceEditing: false,
+      axisMin: 0, axisMax: 120, axisStep: 5,
+      dur: "45",
+      durExtras: [],
+      book: false, sale: true, top: false,
+      moreOpen: false,
+      sheetMode: "list",
+      sheetKind: null,
+      sheetDraft: null
+    };
+
+    let dragging = false, tipTimer = 0, lastMoveX = 0, velocity = 0, lastTs = 0, coastRaf = 0;
+
+    function topByPct(list) { return list.reduce((a, b) => ((b.pct || 0) > (a.pct || 0) ? b : a), list[0]); }
+    function formatYen(n) {
+      const num = Number(n);
+      if (!Number.isFinite(num)) return "0";
+      const rounded = Math.round(num * 100) / 100;
+      if (Number.isInteger(rounded)) return rounded.toLocaleString("en-US");
+      return rounded.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+    function normalizePrice(v) {
+      v = Number(v);
+      if (!Number.isFinite(v) || v < 0) return 0;
+      return Math.round(v * 100) / 100;
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(window.__t); window.__t = setTimeout(() => (el.style.display = "none"), 1800);
+    }
+    function escAttr(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+
+    function ensureSelectedVisible(stripId) {
+      const strip = document.getElementById(stripId);
+      if (!strip) return;
+      const active = strip.querySelector(".sel-card.active");
+      if (!active) return;
+      requestAnimationFrame(() => {
+        const sRect = strip.getBoundingClientRect();
+        const aRect = active.getBoundingClientRect();
+        if (aRect.left < sRect.left || aRect.right > sRect.right) {
+          active.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+        }
+      });
+    }
+    function bindHScrollDrag(el) {
+      if (!el || el.__hDragBound) return;
+      el.__hDragBound = true;
+      let down = false, moved = false, startX = 0, startScroll = 0;
+      const THRESHOLD = 6;
+      el.addEventListener("mousedown", e => {
+        if (e.button !== 0) return;
+        down = true; moved = false;
+        startX = e.clientX; startScroll = el.scrollLeft;
+        el.classList.add("dragging");
+      });
+      window.addEventListener("mousemove", e => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > THRESHOLD) moved = true;
+        if (moved) { el.scrollLeft = startScroll - dx; e.preventDefault(); }
+      });
+      window.addEventListener("mouseup", () => {
+        if (!down) return;
+        down = false; el.classList.remove("dragging");
+      });
+      el.addEventListener("click", e => {
+        if (!moved) return;
+        e.preventDefault(); e.stopPropagation(); moved = false;
+      }, true);
+      el.addEventListener("dragstart", e => e.preventDefault());
+    }
+
+    function visibleCats() {
+      const list = state.optionCompact ? CATS.slice(0, 5) : CATS.slice();
+      if (state.cat && !list.some(c => c.id === state.cat) && CATS.some(c => c.id === state.cat)) {
+        const cur = CATS.find(c => c.id === state.cat);
+        return list.slice(0, 4).concat([cur]);
+      }
+      return list;
+    }
+    function visibleNames() {
+      if (!state.hasNameRecs) return [];
+      const full = NAMES[state.cat] || [];
+      const list = state.optionCompact ? full.slice(0, 5) : full.slice();
+      if (state.name && !list.some(n => n.id === state.name) && full.some(n => n.id === state.name)) {
+        const cur = full.find(n => n.id === state.name);
+        return list.slice(0, 4).concat([cur]);
+      }
+      return list;
+    }
+    function allDurIds() {
+      const set = new Set(DUR_COMMON);
+      (state.durExtras || []).forEach(x => set.add(String(x)));
+      if (state.dur) set.add(String(state.dur));
+      return Array.from(set).sort((a, b) => Number(a) - Number(b));
+    }
+    /** 升序全量后主路径只露 3 张；已选不在前三时用「选中 + 最近邻」凑满 3 再升序 */
+    function visibleDurs() {
+      const sorted = allDurIds();
+      if (sorted.length <= 3) return sorted;
+      const sel = state.dur != null ? String(state.dur) : null;
+      const selIdx = sel ? sorted.indexOf(sel) : -1;
+      if (selIdx < 0 || selIdx < 3) return sorted.slice(0, 3);
+      const scored = sorted.map((id, i) => ({ id, dist: Math.abs(i - selIdx) }));
+      scored.sort((a, b) => a.dist - b.dist || Number(a.id) - Number(b.id));
+      return scored.slice(0, 3).map(x => x.id).sort((a, b) => Number(a) - Number(b));
+    }
+    function optionCount(kind) {
+      if (kind === "cat") return visibleCats().length + (state.catCustom ? 1 : 0);
+      if (kind === "name") return visibleNames().length + (state.nameCustom ? 1 : 0);
+      if (kind === "dur") return visibleDurs().length;
+      return 0;
+    }
+
+    function syncDemoNav() {
+      document.querySelectorAll(".demo-nav .nav-item").forEach(el => {
+        const key = el.getAttribute("data-key");
+        const val = el.getAttribute("data-val");
+        let on = false;
+        if (key === "cityTier") on = state.cityTier === val;
+        else if (key === "hasDistSample") on = state.hasDistSample === (val === "1");
+        else if (key === "hasNameRecs") on = state.hasNameRecs === (val === "1");
+        else if (key === "optionCompact") on = state.optionCompact === (val === "1");
+        else if (key === "moreOpen") on = state.moreOpen === (val === "1");
+        el.classList.toggle("on", on);
+      });
+    }
+    function syncMoreUI() {
+      document.getElementById("moreHead").classList.toggle("open", state.moreOpen);
+      document.getElementById("moreBody").classList.toggle("open", state.moreOpen);
+      if (state.moreOpen) {
+        renderDurs();
+        bindHScrollDrag(document.getElementById("durGrid"));
+      }
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+    function setDemo(key, value) {
+      if (key === "cityTier") {
+        if (!CITY_TIERS[value]) return;
+        state.cityTier = value;
+      } else if (key === "hasDistSample") {
+        state.hasDistSample = !!value;
+      } else if (key === "hasNameRecs") {
+        state.hasNameRecs = !!value;
+        if (!state.hasNameRecs) {
+          const inBuilt = (NAMES[state.cat] || []).some(n => n.id === state.name);
+          if (inBuilt && !state.nameCustom) {
+            state.name = null;
+          }
+        } else if (!state.name) {
+          state.name = defaultNameFor(state.cat);
+        }
+      } else if (key === "optionCompact") {
+        state.optionCompact = !!value;
+      } else if (key === "moreOpen") {
+        state.moreOpen = !!value;
+      }
+      syncDemoNav();
+      applyAxisFromCat();
+      if (!state.priceDirty) {
+        applyPrice(defaultPriceFor(state.name, state.cat), { dirty: false, tip: true });
+      } else {
+        updateMarker(state.price, true);
+      }
+      syncMoreUI();
+      render();
+    }
+
+    function applyAxisFromCat() {
+      const d = distFor(state.cat);
+      if (d) {
+        state.axisMin = d.min; state.axisMax = d.max; state.axisStep = d.step;
+        document.getElementById("axisMin").textContent = `¥${d.min}`;
+        document.getElementById("axisMax").textContent = `¥${d.max}以上`;
+        document.getElementById("vizPeakHint").textContent =
+          `约 ${peakSharePct(d)}% 定价 ¥${peakMid(d)}`;
+      } else {
+        const coef = (CITY_TIERS[state.cityTier] || CITY_TIERS.t1).coef;
+        const max = scaleMoney(200, coef, 5);
+        state.axisMin = 0; state.axisMax = max; state.axisStep = 5;
+        document.getElementById("axisMin").textContent = "¥0";
+        document.getElementById("axisMax").textContent = `¥${max}以上`;
+        document.getElementById("vizPeakHint").textContent = "暂无样本 · 示意轴";
+      }
+      renderHeat();
+      updateMarker(state.price, false);
+    }
+
+    function renderHeat() {
+      const d = distFor(state.cat);
+      const bars = document.getElementById("heatBars");
+      if (!d) {
+        bars.innerHTML = Array.from({ length: 16 }, () =>
+          `<span style="height:${12 + Math.random() * 55}%"></span>`).join("");
+        document.getElementById("heatBand").style.display = "none";
+        return;
+      }
+      document.getElementById("heatBand").style.display = "";
+      const maxH = Math.max(...d.bins.map(b => b.h));
+      bars.innerHTML = d.bins.map(b => {
+        const r = b.h / maxH;
+        const cls = r > 0.75 ? "hot" : r > 0.45 ? "warm" : "";
+        return `<span class="${cls}" style="height:${Math.max(10, r * 100)}%"></span>`;
+      }).join("");
+      const bandW = 0.22;
+      const peak = peakMid(d);
+      const left = Math.max(0, (peak / d.max) - bandW / 2) * 100;
+      const band = document.getElementById("heatBand");
+      band.style.left = `${left}%`;
+      band.style.width = `${bandW * 100}%`;
+    }
+
+    function clampToAxis(v) { return Math.max(state.axisMin, Math.min(state.axisMax, v)); }
+    function snapAxis(v) { return Math.round(v / state.axisStep) * state.axisStep; }
+    function priceFromClientX(clientX) {
+      const heat = document.getElementById("heat");
+      const rect = heat.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      return snapAxis(state.axisMin + ratio * (state.axisMax - state.axisMin));
+    }
+    function updateMarker(price, showTip) {
+      const marker = document.getElementById("heatMarker");
+      const tip = document.getElementById("heatTip");
+      const span = state.axisMax - state.axisMin || 1;
+      const outside = price < state.axisMin || price > state.axisMax;
+      const visual = clampToAxis(price);
+      const pct = ((visual - state.axisMin) / span) * 100;
+      marker.style.left = `${pct}%`;
+      marker.classList.toggle("edge", outside);
+      tip.textContent = `¥${formatYen(price)}`;
+      if (showTip) {
+        tip.classList.add("show");
+        clearTimeout(tipTimer);
+        tipTimer = setTimeout(() => tip.classList.remove("show"), 900);
+      }
+      document.getElementById("priceSubhint").textContent = outside ? "已超出示意价带 · 仍可保存" : "";
+    }
+    function setPriceLive(v) {
+      if (!state.priceEditing) {
+        const big = document.getElementById("priceBig");
+        if (big) big.innerHTML = `<span>¥</span>${formatYen(v)}`;
+      }
+      updateMarker(v, false);
+    }
+    function applyPrice(v, { dirty = null, tip = false } = {}) {
+      v = normalizePrice(v);
+      state.price = v;
+      if (dirty != null) state.priceDirty = dirty;
+      setPriceLive(v);
+      updateMarker(v, tip);
+    }
+
+    function bindHeat() {
+      const heat = document.getElementById("heat");
+      function down(e) {
+        if (state.priceEditing) return;
+        dragging = true;
+        heat.classList.add("dragging");
+        velocity = 0; lastTs = performance.now();
+        lastMoveX = e.clientX ?? e.touches[0].clientX;
+        cancelAnimationFrame(coastRaf);
+        applyPrice(priceFromClientX(lastMoveX), { dirty: true });
+        document.getElementById("heatTip").classList.add("show");
+        e.preventDefault();
+      }
+      function move(e) {
+        if (!dragging) return;
+        const x = e.clientX ?? e.touches[0].clientX;
+        const now = performance.now();
+        const dt = Math.max(8, now - lastTs);
+        velocity = (x - lastMoveX) * (16 / dt);
+        lastMoveX = x; lastTs = now;
+        applyPrice(priceFromClientX(x), { dirty: true });
+        e.preventDefault();
+      }
+      function up() {
+        if (!dragging) return;
+        dragging = false;
+        heat.classList.remove("dragging");
+        let v = velocity * 0.9;
+        function coast() {
+          if (Math.abs(v) < 0.4) { updateMarker(state.price, true); return; }
+          const rect = heat.getBoundingClientRect();
+          const span = state.axisMax - state.axisMin;
+          const pxPerUnit = rect.width / span;
+          applyPrice(snapAxis(clampToAxis(state.price + v / pxPerUnit)), { dirty: true });
+          v *= 0.9;
+          coastRaf = requestAnimationFrame(coast);
+        }
+        if (Math.abs(velocity) > 1.5) coast();
+        else updateMarker(state.price, true);
+      }
+      heat.addEventListener("mousedown", down);
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", up);
+      heat.addEventListener("touchstart", down, { passive: false });
+      window.addEventListener("touchmove", move, { passive: false });
+      window.addEventListener("touchend", up);
+    }
+
+    function startPriceEdit() {
+      if (state.priceEditing) return;
+      state.priceEditing = true;
+      document.getElementById("priceDisplay").innerHTML =
+        `<input class="price-inline" id="priceInline" inputmode="decimal" value="${state.price}" aria-label="输入价格" />`;
+      const input = document.getElementById("priceInline");
+      setTimeout(() => { input.focus(); input.select(); }, 0);
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); commitPriceEdit(); }
+        if (e.key === "Escape") { state.priceEditing = false; renderPriceBig(); updateMarker(state.price, false); }
+      });
+      input.addEventListener("blur", () => setTimeout(commitPriceEdit, 0));
+    }
+    function commitPriceEdit() {
+      if (!state.priceEditing) return;
+      const input = document.getElementById("priceInline");
+      if (!input) { state.priceEditing = false; return; }
+      const raw = (input.value || "").trim();
+      if (raw === "") { state.priceEditing = false; renderPriceBig(); return; }
+      if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
+        toast("请输入非负金额，最多两位小数");
+        input.focus(); input.select(); return;
+      }
+      applyPrice(parseFloat(raw), { dirty: true, tip: true });
+      state.priceEditing = false;
+      renderPriceBig();
+    }
+    function renderPriceBig() {
+      document.getElementById("priceDisplay").innerHTML =
+        `<button type="button" class="price-big" id="priceBig" aria-label="编辑价格"><span>¥</span>${formatYen(state.price)}</button>`;
+      document.getElementById("priceBig").addEventListener("click", startPriceEdit);
+    }
+
+    function defaultNameFor(cat) {
+      const list = NAMES[cat] || [];
+      return list.length ? topByPct(list).id : null;
+    }
+    function defaultPriceFor(name, cat) {
+      const d = distFor(cat);
+      if (d) return peakMid(d);
+      if (name && PRICE_BY_NAME[name] != null) return PRICE_BY_NAME[name];
+      return 98;
+    }
+
+    /* —— 横滑渲染 —— */
+    function renderCats() {
+      const cards = visibleCats().map(c =>
+        `<button type="button" class="sel-card pick-card ${state.cat === c.id ? "active" : ""}" onclick="pickCat('${c.id}')">${c.id}</button>`
+      );
+      if (state.catCustom) {
+        const cus = state.catCustom;
+        cards.push(`<button type="button" class="sel-card name-tag ${state.cat === cus ? "active" : ""}" onclick="pickCat('${escAttr(cus)}')">${escHtml(cus)}<span class="x" onclick="event.stopPropagation();clearCustomCat()">×</span></button>`);
+      }
+      if (!state.catCustom) {
+        cards.push(`<button type="button" class="sel-card plus-card" onclick="openAddSheet('cat')" aria-label="自定义分类">${PLUS_SVG}</button>`);
+      }
+      if (optionCount("cat") > 6) {
+        cards.push(`<button type="button" class="strip-more" onclick="openListSheet('cat')">更多</button>`);
+      }
+      document.getElementById("catGrid").innerHTML = cards.join("");
+      ensureSelectedVisible("catGrid");
+    }
+    function renderNames() {
+      const cards = [];
+      /* 自定义名称置顶，推荐后移作补位 */
+      if (state.nameCustom) {
+        const cus = state.nameCustom;
+        cards.push(`<button type="button" class="sel-card name-tag ${state.name === cus ? "active" : ""}" onclick="pickName('${escAttr(cus)}')">${escHtml(cus)}<span class="x" onclick="event.stopPropagation();clearCustomName()">×</span></button>`);
+      }
+      visibleNames().forEach(n => {
+        if (state.nameCustom && n.id === state.nameCustom) return;
+        cards.push(`<button type="button" class="sel-card pick-card ${state.name === n.id ? "active" : ""}" onclick="pickName('${n.id}')">${n.id}</button>`);
+      });
+      if (!state.nameCustom) {
+        cards.push(`<button type="button" class="sel-card plus-card" onclick="openAddSheet('name')" aria-label="自定义名称">${PLUS_SVG}</button>`);
+      }
+      if (optionCount("name") > 6) {
+        cards.push(`<button type="button" class="strip-more" onclick="openListSheet('name')">更多</button>`);
+      }
+      document.getElementById("nameGrid").innerHTML = cards.join("");
+      ensureSelectedVisible("nameGrid");
+    }
+    function renderDurs() {
+      const cards = visibleDurs().map(id =>
+        `<button type="button" class="sel-card pick-card ${state.dur === id ? "active" : ""}" onclick="pickDur('${id}')">${id}分钟</button>`
+      );
+      cards.push(`<button type="button" class="sel-card plus-card" onclick="openAddSheet('dur')" aria-label="自定义时长">${PLUS_SVG}</button>`);
+      document.getElementById("durGrid").innerHTML = cards.join("");
+      ensureSelectedVisible("durGrid");
+    }
+
+    function applyDurForCat(catId) {
+      const cat = CATS.find(c => c.id === catId);
+      const st = cat && cat.serviceTime != null ? String(cat.serviceTime) : "60";
+      state.dur = st;
+      if (!DUR_COMMON.includes(st) && !state.durExtras.includes(st)) state.durExtras.push(st);
+    }
+    function pickCat(id) {
+      state.cat = id;
+      state.nameCustom = null;
+      state.name = state.hasNameRecs ? defaultNameFor(id) : null;
+      applyDurForCat(id);
+      applyAxisFromCat();
+      applyPrice(defaultPriceFor(state.name, id), { dirty: false, tip: true });
+      render();
+    }
+    function pickName(id) {
+      state.name = id;
+      if (!state.priceDirty) applyPrice(defaultPriceFor(id, state.cat), { dirty: false, tip: true });
+      renderNames();
+    }
+    function pickDur(id) { state.dur = id; renderDurs(); }
+    function clearCustomCat() {
+      const was = state.cat === state.catCustom;
+      state.catCustom = null;
+      if (was) pickCat(topByPct(CATS).id);
+      else renderCats();
+    }
+    function clearCustomName() {
+      const was = state.name === state.nameCustom;
+      state.nameCustom = null;
+      if (was) pickName(defaultNameFor(state.cat));
+      else renderNames();
+    }
+
+    /* —— 同层 sheet：列表 / 新增 —— */
+    function syncSheetPane() {
+      const list = state.sheetMode === "list";
+      document.getElementById("optListPane").classList.toggle("show", list);
+      document.getElementById("optAddPane").classList.toggle("show", !list);
+    }
+    function openListSheet(kind) {
+      state.sheetKind = kind;
+      state.sheetMode = "list";
+      state.sheetDraft = kind === "cat" ? state.cat : kind === "name" ? state.name : state.dur;
+      const titles = { cat: "选择分类", name: "选择名称", dur: "选择时长" };
+      document.getElementById("optSheetTitle").textContent = titles[kind];
+      renderOptList();
+      syncSheetPane();
+      document.getElementById("optSheet").classList.add("open");
+    }
+    /* 列表 sheet 始终展示全量（不受精简导航限制），便于「更多」进全量 */
+    function openAddSheet(kind) {
+      if (kind === "cat" && state.catCustom) return;
+      if (kind === "name" && state.nameCustom) return;
+      state.sheetKind = kind;
+      state.sheetMode = "add";
+      const titles = { cat: "新增分类", name: "新增名称", dur: "新增时长" };
+      document.getElementById("optSheetTitle").textContent = titles[kind];
+      const input = document.getElementById("optInput");
+      input.value = "";
+      if (kind === "dur") {
+        input.inputMode = "numeric";
+        input.maxLength = 3;
+        input.placeholder = "请输入分钟数";
+        document.getElementById("optCount").textContent = "";
+        document.getElementById("optSuggest").innerHTML = "";
+      } else {
+        input.inputMode = "text";
+        input.maxLength = kind === "cat" ? 12 : 16;
+        input.placeholder = kind === "cat" ? "请输入分类" : "请输入名称";
+        document.getElementById("optCount").textContent = `0/${input.maxLength}`;
+        renderOptSuggest();
+      }
+      syncSheetPane();
+      document.getElementById("optSheet").classList.add("open");
+      setTimeout(() => input.focus(), 0);
+    }
+    function closeOptSheet() {
+      document.getElementById("optSheet").classList.remove("open");
+      state.sheetKind = null;
+      state.sheetMode = "list";
+    }
+    function exitOptAdd() {
+      if (state.sheetMode === "add") closeOptSheet();
+    }
+    function renderOptList() {
+      const kind = state.sheetKind;
+      let items = [];
+      if (kind === "cat") {
+        items = CATS.map(c => ({ id: c.id, label: c.id }));
+        if (state.catCustom) items.push({ id: state.catCustom, label: state.catCustom });
+      } else if (kind === "name") {
+        items = [];
+        if (state.nameCustom) items.push({ id: state.nameCustom, label: state.nameCustom });
+        (NAMES[state.cat] || []).forEach(n => {
+          if (state.nameCustom && n.id === state.nameCustom) return;
+          items.push({ id: n.id, label: n.id });
+        });
+      } else {
+        items = allDurIds().map(id => ({ id, label: `${id}分钟` }));
+      }
+      document.getElementById("optList").innerHTML = items.map(it =>
+        `<div class="sheet-row ${state.sheetDraft === it.id ? "on" : ""}" onclick="state.sheetDraft='${escAttr(it.id)}';renderOptList()">${escHtml(it.label)}</div>`
+      ).join("");
+    }
+    function renderOptSuggest() {
+      const kind = state.sheetKind;
+      let list = [];
+      if (kind === "cat") {
+        const blocked = new Set([...CATS.map(c => c.id), state.catCustom].filter(Boolean));
+        list = CAT_SUGGEST.filter(n => !blocked.has(n)).slice(0, 5);
+      } else if (kind === "name") {
+        const blocked = new Set([...(NAMES[state.cat] || []).map(n => n.id), state.nameCustom].filter(Boolean));
+        const pool = NAME_SUGGEST[state.cat] || [];
+        list = pool.filter(n => !blocked.has(n)).slice(0, 5);
+      }
+      document.getElementById("optSuggest").innerHTML = list.map(n =>
+        `<button type="button" class="name-capsule" onclick="pickSheetSuggest('${escAttr(n)}')">${escHtml(n)}</button>`
+      ).join("");
+    }
+    function confirmOptPick() {
+      if (!state.sheetDraft) return toast("请先选择");
+      const kind = state.sheetKind;
+      const id = state.sheetDraft;
+      closeOptSheet();
+      if (kind === "cat") pickCat(id);
+      else if (kind === "name") pickName(id);
+      else pickDur(id);
+    }
+    function pickSheetSuggest(text) {
+      const kind = state.sheetKind;
+      closeOptSheet();
+      if (kind === "cat") {
+        if (CATS.some(c => c.id === text)) pickCat(text);
+        else { state.catCustom = text; pickCat(text); }
+      } else if (kind === "name") {
+        const list = NAMES[state.cat] || [];
+        if (list.some(n => n.id === text)) pickName(text);
+        else { state.nameCustom = text; pickName(text); }
+      }
+    }
+    function confirmOptAdd() {
+      const kind = state.sheetKind;
+      const input = document.getElementById("optInput");
+      const v = (input.value || "").trim();
+      if (!v) return toast(kind === "dur" ? "请输入分钟数" : "内容不能为空");
+      if (kind === "dur") {
+        if (!/^\d+$/.test(v)) return toast("请输入分钟数");
+        const n = String(Number(v));
+        if (!DUR_COMMON.includes(n) && !state.durExtras.includes(n)) state.durExtras.push(n);
+        closeOptSheet();
+        pickDur(n);
+        return;
+      }
+      if (kind === "cat") {
+        closeOptSheet();
+        if (CATS.some(c => c.id === v)) pickCat(v);
+        else { state.catCustom = v; pickCat(v); }
+      } else {
+        closeOptSheet();
+        const list = NAMES[state.cat] || [];
+        if (list.some(n => n.id === v)) pickName(v);
+        else { state.nameCustom = v; pickName(v); }
+      }
+    }
+    document.getElementById("optInput").addEventListener("input", e => {
+      if (state.sheetKind === "dur") return;
+      const max = state.sheetKind === "cat" ? 12 : 16;
+      let v = (e.target.value || "").slice(0, max);
+      e.target.value = v;
+      document.getElementById("optCount").textContent = `${v.length}/${max}`;
+    });
+
+    function toggleSw(which) {
+      if (which === "book") { state.book = !state.book; document.getElementById("swBook").classList.toggle("on", state.book); }
+      if (which === "sale") { state.sale = !state.sale; document.getElementById("swSale").classList.toggle("on", state.sale); }
+      if (which === "top") { state.top = !state.top; document.getElementById("swTop").classList.toggle("on", state.top); }
+    }
+    function toggleMore() {
+      state.moreOpen = !state.moreOpen;
+      syncDemoNav();
+      syncMoreUI();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+
+    function render() {
+      renderCats();
+      renderNames();
+      renderDurs();
+      if (!state.priceEditing) renderPriceBig();
+    }
+
+    function save() {
+      if (!state.cat) return toast("请选择项目分类");
+      if (!state.name) return toast("请输入项目名称");
+      if (state.price == null || state.price === "") return toast("请设置项目价格");
+      toast(`已保存（${state.cat} · ${state.name} · ¥${state.price}）`);
+    }
+
+    applyAxisFromCat();
+    applyPrice(defaultPriceFor(state.name, state.cat), { dirty: false });
+    bindHeat();
+    syncDemoNav();
+    syncMoreUI();
+    render();
+    bindHScrollDrag(document.getElementById("catGrid"));
+    bindHScrollDrag(document.getElementById("nameGrid"));
+    bindHScrollDrag(document.getElementById("durGrid"));
+    ensureSelectedVisible("catGrid");
+    ensureSelectedVisible("nameGrid");
+  
+    function fitSheetHeight() {
+      const stage = document.querySelector(".stage");
+      const device = document.querySelector(".device");
+      if (!stage || !device) return;
+      const maxH = Math.round(device.clientHeight * 0.8);
+      const scrolls = [...stage.querySelectorAll(".scroll")].filter(el => !el.classList.contains("hidden"));
+      const prevH = stage.getBoundingClientRect().height || maxH;
+      stage.style.transition = "none";
+      stage.style.height = "auto";
+      scrolls.forEach(el => {
+        el.style.flex = "0 0 auto";
+        el.style.overflow = "visible";
+        el.style.maxHeight = "none";
+      });
+      const natural = Math.ceil(stage.getBoundingClientRect().height);
+      scrolls.forEach(el => {
+        el.style.flex = "";
+        el.style.overflow = "";
+        el.style.maxHeight = "";
+      });
+      const target = Math.min(Math.max(natural, 1), maxH);
+      stage.style.height = prevH + "px";
+      void stage.offsetHeight;
+      stage.style.transition = "height .22s ease";
+      stage.style.height = target + "px";
+    }
+    window.addEventListener("resize", () => fitSheetHeight());
+    requestAnimationFrame(() => requestAnimationFrame(() => fitSheetHeight()));
+  </script>
+</body>
+</html>

@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>新增优惠券 · 剑琅联盟</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F7F7F7; --brand: #F32F41; --brand-soft: #FFF2F2;
+      --text-title: #333; --text-secondary: #929292; --border: #D7D7D5; --divider: #EDEDED;
+      --radius-input: 8px;
+      --font: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans SC", sans-serif;
+      --card-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font); background: #e8e8e8; color: var(--text-title);
+      -webkit-font-smoothing: antialiased;
+      display: flex; justify-content: center; align-items: flex-start;
+      gap: 20px; padding: 24px 24px 48px; min-height: 100vh;
+    }
+    .demo-nav {
+      width: 160px; flex-shrink: 0; margin-top: 24px; max-height: calc(100vh - 48px);
+      overflow-y: auto; background: #fff; border-radius: 12px; padding: 12px 10px 16px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.08); scrollbar-width: thin;
+    }
+    .demo-nav .nav-group { margin-bottom: 14px; }
+    .demo-nav .nav-group:last-child { margin-bottom: 0; }
+    .demo-nav .nav-title {
+      font-size: 11px; font-weight: 600; color: #888; margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .demo-nav .nav-hint {
+      font-size: 10px; color: #A0A0A0; line-height: 1.4; margin: -2px 0 8px;
+    }
+    .demo-nav .nav-item {
+      width: 100%; border: 0; background: transparent; text-align: left;
+      padding: 8px 8px; border-radius: 8px; font-size: 12px; font-family: inherit;
+      color: #333; cursor: pointer; margin-bottom: 2px;
+      display: flex; flex-direction: column; gap: 1px;
+    }
+    .demo-nav .nav-item:hover { background: #F7F7F7; }
+    .demo-nav .nav-item.on {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+    }
+    .device {
+      width: 390px; height: 844px; position: relative; flex-shrink: 0;
+      background: #F2F2F2; overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    }
+    .device-bg {
+      position: absolute; inset: 0; padding: 72px 24px 0;
+      font-size: 14px; color: #A0A0A0; text-align: center; line-height: 1.6;
+      pointer-events: none;
+    }
+    .page-scrim {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: flex-end; z-index: 10;
+    }
+    .stage {
+      width: 100%; height: auto; max-height: 80%; background: #fff;
+      display: flex; flex-direction: column; position: relative; overflow: hidden;
+      border-radius: 16px 16px 0 0;
+      transition: height .22s ease;
+      animation: sheetUp .3s ease;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-handle-top {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px;
+      margin: 8px auto 0; flex-shrink: 0;
+    }
+    .title-bar {
+      height: 44px; background: #fff; display: flex; align-items: center; position: relative; flex-shrink: 0;
+      box-shadow: 0 0.5px 0 var(--divider);
+    }
+    .title-bar .back { width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; }
+    .title-bar .back svg { width: 24px; height: 24px; stroke: #333; stroke-width: 2; fill: none; }
+    .title-bar .title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 500; bottom: 10px; }
+    .scroll {
+      flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; min-height: 0;
+      padding: 0 0 8px; background: #fff; -webkit-overflow-scrolling: touch;
+    }
+    .block { position: relative; padding: 16px; overflow: visible; background: #fff; }
+    .block + .block::before {
+      content: ""; position: absolute; top: 0; left: 16px; right: 16px;
+      height: 0.5px; background: var(--divider); pointer-events: none;
+    }
+    .block.hidden { display: none; }
+    .label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
+    .label { font-size: 15px; font-weight: 600; color: #333; }
+    .label.weak { font-size: 14px; font-weight: 500; color: #666; }
+    .hint { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+
+    .sel-card {
+      position: relative; border: 0; border-radius: 12px; background: #fff; color: #333;
+      font-family: inherit; cursor: pointer;
+      box-shadow: var(--card-shadow), inset 0 0 0 1px var(--border);
+      transition: background .14s ease, box-shadow .14s ease, color .14s ease, transform .1s ease;
+    }
+    .sel-card:active { transform: scale(0.98); }
+    .sel-card.active {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+      box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+
+    .pick-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; align-items: center;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      cursor: grab; user-select: none; -webkit-user-select: none;
+    }
+    .pick-strip:active, .pick-strip.dragging { cursor: grabbing; }
+    .pick-strip::-webkit-scrollbar { display: none; }
+    .pick-card {
+      flex: 0 0 auto; min-height: 40px; padding: 9px 14px; font-size: 14px; white-space: nowrap;
+    }
+    .name-block .pick-card { min-height: 36px; padding: 7px 12px; font-size: 13px; border-radius: 10px; }
+    /* 透气锚点 · 代金面额：加大触控 + 区块留白（禁热点图 / price-big） */
+    .face-block {
+      padding-top: 22px; padding-bottom: 24px;
+    }
+    .face-block .label { font-size: 16px; }
+    .face-block .pick-card,
+    .face-block .yen-entry,
+    .face-block .yen-chip {
+      min-height: 50px; padding: 12px 18px; font-size: 16px; font-weight: 500; border-radius: 14px;
+    }
+    .face-block .yen-input {
+      height: 50px; width: 120px; font-size: 16px; font-weight: 600; border-radius: 14px;
+    }
+    /* 透气锚点 · 抵用适用范围：二元大卡 */
+    .scope-block.breath {
+      padding-top: 22px; padding-bottom: 24px;
+    }
+    .scope-block.breath .label { font-size: 16px; }
+    .scope-duo {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .scope-duo .scope-card {
+      min-height: 96px; padding: 16px 12px; border-radius: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; font-family: inherit; cursor: pointer; border: 0; background: #fff; color: #333;
+      box-shadow: var(--card-shadow), inset 0 0 0 1px var(--border);
+      transition: background .14s ease, box-shadow .14s ease, color .14s ease, transform .1s ease;
+    }
+    .scope-duo .scope-card:active { transform: scale(0.98); }
+    .scope-duo .scope-card.active {
+      background: var(--brand-soft); color: var(--brand); font-weight: 500;
+      box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+    /* 无外框托、无阴影：敦实圆润面性 SVG（约 40 触控视觉） */
+    .scope-duo .scope-card .sc-ico {
+      width: 40px; height: 40px; display: grid; place-items: center;
+      flex-shrink: 0; background: transparent; border-radius: 0;
+      box-shadow: none; transition: transform .14s ease;
+    }
+    .scope-duo .scope-card.active .sc-ico {
+      transform: scale(1.05);
+    }
+    .scope-duo .scope-card .sc-ico svg {
+      width: 40px; height: 40px; display: block; overflow: visible;
+    }
+    .scope-duo .scope-card .sc-lab {
+      font-size: 15px; font-weight: 500; text-align: center; line-height: 1.3;
+    }
+    .plus-card {
+      flex: 0 0 40px; width: 40px; height: 40px; min-height: 40px; padding: 0;
+      display: grid; place-items: center; color: #999;
+    }
+    .name-block .plus-card { flex-basis: 36px; width: 36px; height: 36px; min-height: 36px; border-radius: 10px; }
+    .plus-card svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .strip-more {
+      flex: 0 0 auto; align-self: center; border: 0; background: transparent;
+      padding: 0 10px; height: 40px; display: inline-flex; align-items: center;
+      color: var(--text-secondary); font-size: 13px; font-family: inherit;
+      text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+      white-space: nowrap;
+    }
+    .name-tag {
+      position: relative; flex: 0 0 auto; min-height: 40px; padding: 9px 28px 9px 14px; font-size: 14px; white-space: nowrap;
+    }
+    .name-block .name-tag { min-height: 36px; padding: 7px 26px 7px 12px; font-size: 13px; border-radius: 10px; }
+    .name-tag .x {
+      position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
+      border: 0; background: #333; color: #fff; cursor: pointer; padding: 0;
+      display: grid; place-items: center;
+    }
+    .name-tag .x svg {
+      width: 10px; height: 10px; stroke: #fff; fill: none; stroke-width: 2.6;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .strip-empty { font-size: 13px; color: var(--text-secondary); padding: 8px 0; }
+
+    .yen-entry { flex: 0 0 auto; min-height: 40px; padding: 9px 14px; font-size: 14px; white-space: nowrap; }
+    .yen-chip { position: relative; flex: 0 0 auto; min-height: 40px; padding: 9px 28px 9px 14px; font-size: 14px; white-space: nowrap; }
+    .yen-chip .x {
+      position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
+      border: 0; background: #333; color: #fff; cursor: pointer; padding: 0;
+      display: grid; place-items: center;
+    }
+    .yen-chip .x svg {
+      width: 10px; height: 10px; stroke: #fff; fill: none; stroke-width: 2.6;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    /* A · chip 变身金额编辑器：允许品牌重描边 */
+    .yen-input {
+      height: 40px; width: 110px; flex: 0 0 auto; padding: 0 12px; border: 0; border-radius: 12px;
+      font-size: 14px; font-family: inherit; color: var(--brand); outline: none;
+      background: var(--brand-soft); box-shadow: var(--card-shadow), inset 0 0 0 2px var(--brand);
+    }
+
+    .cond-row {
+      margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 14px; color: #333;
+    }
+    /* B · 附属扩展输入：中性轻描边，禁止品牌重环 */
+    .cond-row .yen-prefix {
+      height: 40px; min-width: 120px; padding: 0 12px; border: 0; border-radius: 12px;
+      font-size: 14px; font-family: inherit; color: #333; outline: none;
+      background: #fff; box-shadow: inset 0 0 0 1px var(--border);
+      text-align: center; transition: box-shadow .12s ease;
+    }
+    .cond-row .yen-prefix:focus {
+      box-shadow: inset 0 0 0 1.5px #A0A0A0;
+    }
+    .scope-summary {
+      margin-top: 12px; display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 12px; padding: 10px 12px; border-radius: 10px; background: #F7F7F7;
+      font-size: 13px; color: #666;
+    }
+    .scope-summary > span:first-child {
+      flex: 1; min-width: 0; line-height: 1.45; word-break: break-word;
+    }
+    .scope-summary .link-btn { flex-shrink: 0; margin-top: 1px; }
+    .scope-sub {
+      margin-top: 8px; font-size: 12px; color: var(--text-secondary); line-height: 1.4;
+    }
+    /* iOS 分段：领券后生效 | 固定日期 */
+    .ios-seg {
+      display: flex; padding: 2px; border-radius: 9px; background: #E5E5EA;
+      gap: 0; margin-bottom: 12px;
+    }
+    .ios-seg button {
+      flex: 1; height: 32px; border: 0; border-radius: 7px; font-family: inherit;
+      font-size: 13px; font-weight: 500; cursor: pointer; color: #1C1C1E;
+      background: transparent; transition: background .15s ease, box-shadow .15s ease;
+    }
+    .ios-seg button.on {
+      background: #fff; color: #1C1C1E;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 0 0 0.5px rgba(0,0,0,0.04);
+    }
+    /* 领券后生效 · 方案 B：双列并排卡 */
+    .valid-duo {
+      display: flex; align-items: stretch; gap: 10px;
+    }
+    .valid-duo .valid-cell {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start;
+      justify-content: center; gap: 6px; border: 0; font-family: inherit; cursor: pointer;
+      text-align: left; padding: 14px 12px; border-radius: 12px; background: #F2F2F7;
+      transition: background .12s ease, box-shadow .12s ease, transform .1s ease;
+    }
+    .valid-duo .valid-cell:active {
+      background: #EBEBF0; transform: scale(0.98);
+    }
+    .valid-duo .valid-cell .vc-lab {
+      font-size: 12px; font-weight: 500; color: #8E8E93; letter-spacing: 0.02em;
+    }
+    .valid-duo .valid-cell .vc-val {
+      display: inline-flex; align-items: center; gap: 2px; max-width: 100%;
+      font-size: 17px; font-weight: 600; color: #1C1C1E;
+      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+    }
+    .valid-duo .valid-cell .vc-val svg {
+      width: 14px; height: 14px; stroke: #C7C7CC; fill: none; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+    }
+
+    /* 固定日期 · 双端日期卡 */
+    .valid-card {
+      background: #F2F2F7; border-radius: 12px; padding: 8px;
+      font-size: 15px; color: #3A3A3C; line-height: 1.55; text-align: center;
+    }
+    .valid-dates {
+      display: flex; align-items: stretch; justify-content: center; gap: 8px;
+      padding: 0; text-align: center;
+    }
+    .valid-dates .valid-date-val {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 4px; border: 0; font-family: inherit; cursor: pointer;
+      font-size: 14px; font-weight: 600; color: #1C1C1E; line-height: 1.35;
+      padding: 12px 8px; border-radius: 10px; background: #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04), inset 0 0 0 1px rgba(0,0,0,0.06);
+      transition: background .12s ease, box-shadow .12s ease, transform .1s ease;
+    }
+    .valid-dates .valid-date-val .d-lab {
+      font-size: 11px; font-weight: 500; color: #8E8E93; letter-spacing: 0.02em;
+    }
+    .valid-dates .valid-date-val .d-val {
+      display: inline-flex; align-items: center; gap: 2px; color: var(--brand);
+    }
+    .valid-dates .valid-date-val .d-val svg {
+      width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round; opacity: 0.75;
+    }
+    .valid-dates .valid-date-val.placeholder .d-val { color: #8E8E93; font-weight: 500; }
+    .valid-dates .valid-date-val:active {
+      background: var(--brand-soft);
+      box-shadow: inset 0 0 0 1.5px rgba(243,47,65,0.35);
+      transform: scale(0.98);
+    }
+    .valid-dates .sep {
+      align-self: center; font-size: 15px; color: #8E8E93; flex-shrink: 0; user-select: none;
+      padding: 0 2px;
+    }
+    /* 天数 sheet · 自定义行 */
+    .days-custom {
+      margin: 0 0 14px; padding: 12px 14px; border-radius: 12px;
+      background: #F2F2F7;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .days-custom .dc-lab {
+      font-size: 15px; font-weight: 500; color: #1C1C1E; flex-shrink: 0;
+    }
+    .days-custom .dc-field {
+      flex: 1; min-width: 0; height: 40px; display: flex; align-items: center;
+      padding: 0 12px; border-radius: 10px; background: #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04), inset 0 0 0 1px rgba(0,0,0,0.06);
+      transition: box-shadow .12s ease;
+    }
+    .days-custom .dc-field:focus-within {
+      box-shadow: inset 0 0 0 1.5px #A0A0A0;
+    }
+    .days-custom .dc-field input {
+      flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent;
+      font-size: 17px; font-weight: 600; font-family: inherit; color: #1C1C1E;
+      text-align: right; font-variant-numeric: tabular-nums; padding: 0 6px 0 0;
+    }
+    .days-custom .dc-field input::placeholder { color: #C7C7CC; font-weight: 500; }
+    .days-custom .dc-field .dc-unit {
+      font-size: 15px; color: #8E8E93; flex-shrink: 0; font-weight: 500;
+    }
+    .days-sheet-hint {
+      font-size: 12px; color: #8E8E93; margin: -6px 0 10px; padding: 0 2px;
+    }
+
+    .more-head {
+      width: 100%; border: 0; background: transparent; padding: 0;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-family: inherit;
+    }
+    .more-head .t { font-size: 15px; font-weight: 500; }
+    .more-head .chev { width: 16px; height: 16px; color: #929292; transition: transform .18s ease; }
+    .more-head.open .chev { transform: rotate(180deg); }
+    .more-body { display: none; padding-top: 14px; }
+    .more-body.open { display: block; }
+    .more-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-top: 0.5px solid var(--divider); font-size: 14px; gap: 12px;
+    }
+    .more-row.plain { border-top: 0; padding-top: 0; }
+    .more-row.stack {
+      flex-direction: column; align-items: stretch; gap: 10px;
+    }
+    .more-section-label {
+      font-size: 14px; font-weight: 500; color: #333; margin-bottom: 2px;
+    }
+    .link-btn {
+      border: 0; background: transparent; color: var(--brand); font-size: 14px;
+      font-family: inherit; cursor: pointer; padding: 0; white-space: nowrap; flex-shrink: 0;
+    }
+    .textarea {
+      width: 100%; min-height: 88px; border: 1px solid var(--border); border-radius: var(--radius-input);
+      padding: 10px 12px; font-size: 14px; font-family: inherit; color: #333; outline: none;
+      background: #fff; resize: none; line-height: 1.5;
+    }
+    .textarea:focus { border-color: #A0A0A0; }
+    .field-count { font-size: 12px; color: var(--text-secondary); text-align: right; margin-top: 6px; }
+
+    .bottom-bar { background: #fff; box-shadow: 0 -4px 8px -6px rgba(0,0,0,0.12); padding: 4px 16px 0; flex-shrink: 0; position: relative; z-index: 5; }
+    .bottom-bar.hidden { display: none; }
+    .bottom-bar .btn-primary {
+      width: 100%; height: 48px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 8px; background: var(--brand); color: #fff; font-size: 16px; font-weight: 500;
+      font-family: inherit; cursor: pointer;
+    }
+    .safe-bottom { height: 34px; background: #fff; flex-shrink: 0; }
+    .toast {
+      position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%);
+      background: rgba(51,51,51,0.92); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 8px;
+      display: none; z-index: 90; white-space: nowrap; max-width: 90%;
+    }
+
+    .sheet-mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-mask.open { display: flex; }
+    .sheet {
+      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+      padding: 0 16px 24px; max-height: 78%; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .sheet > .sheet-handle {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px; margin: 10px auto 14px; flex-shrink: 0;
+    }
+    .sheet-title { font-size: 16px; font-weight: 500; text-align: center; margin-bottom: 12px; flex-shrink: 0; }
+    .sheet-pane { display: none; flex: 1; min-height: 0; overflow-y: auto; }
+    .sheet-pane.show { display: block; }
+    .sheet-list { margin: 0 -4px 12px; }
+    .sheet-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 8px; border-bottom: 0.5px solid var(--divider); cursor: pointer; gap: 10px;
+      font-size: 15px;
+    }
+    .sheet-row.on { color: var(--brand); font-weight: 500; }
+    .sheet-foot { padding-top: 4px; flex-shrink: 0; }
+    .sheet-foot .btn-primary {
+      width: 100%; height: 44px; border: 0; border-radius: 8px; background: var(--brand);
+      color: #fff; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .sheet-foot .btn-row { display: flex; gap: 10px; }
+    .sheet-foot .btn-ghost {
+      flex: 1; height: 44px; border: 0; border-radius: 8px; background: #F5F5F5;
+      color: #333; font-size: 15px; font-weight: 500; font-family: inherit; cursor: pointer;
+    }
+    .sheet-foot .btn-row .btn-primary { flex: 1; }
+    .input {
+      width: 100%; height: 40px; border: 1px solid var(--border); border-radius: var(--radius-input);
+      padding: 0 12px; font-size: 14px; font-family: inherit; color: #333; outline: none; background: #fff;
+    }
+    .input:focus { border-color: #A0A0A0; }
+    .suggest-scroll {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .suggest-scroll::-webkit-scrollbar { display: none; }
+    .name-capsule {
+      flex-shrink: 0; border: 0; border-radius: 999px; padding: 8px 14px;
+      font-size: 13px; font-family: inherit; background: #F2F2F7; color: #333; cursor: pointer;
+    }
+    .name-capsule:active { background: var(--brand-soft); color: var(--brand); }
+    .sheet-row .check {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      box-shadow: inset 0 0 0 1.5px var(--border); background: #fff;
+      display: grid; place-items: center;
+    }
+    .sheet-row .check svg {
+      width: 12px; height: 12px; stroke: #fff; fill: none; stroke-width: 2.6;
+      stroke-linecap: round; stroke-linejoin: round; opacity: 0;
+    }
+    .sheet-row.on .check { background: var(--brand); box-shadow: none; }
+    .sheet-row.on .check svg { opacity: 1; }
+    .sheet-cap {
+      font-size: 12px; color: var(--text-secondary); text-align: center; margin: -4px 0 10px;
+    }
+    .cal-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; gap: 8px;
+    }
+    .cal-nav .ym { font-size: 15px; font-weight: 500; }
+    .cal-nav .nav-btns { display: flex; gap: 6px; }
+    .cal-nav button {
+      width: 32px; height: 32px; border: 0; border-radius: 8px; background: #F5F5F5;
+      font-family: inherit; color: #666; cursor: pointer;
+      display: grid; place-items: center; padding: 0;
+    }
+    .cal-nav button svg {
+      width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .cal-nav button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .cal-week {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 6px;
+      text-align: center; font-size: 11px; color: var(--text-secondary);
+    }
+    .cal-days {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px;
+    }
+    .cal-day {
+      aspect-ratio: 1; border: 0; border-radius: 8px; background: transparent;
+      font-family: inherit; font-size: 14px; color: #333; cursor: pointer; padding: 0;
+    }
+    .cal-day.muted { color: #C8C8C8; }
+    .cal-day:disabled { color: #D8D8D8; cursor: not-allowed; }
+    .cal-day.on {
+      background: var(--brand-soft); color: var(--brand); font-weight: 600;
+      box-shadow: inset 0 0 0 1.5px var(--brand);
+    }
+    .cal-day.in-range {
+      background: rgba(243,47,65,0.08); color: var(--brand);
+    }
+    .cal-day.today:not(.on):not(.in-range) { color: var(--brand); font-weight: 500; }
+
+    /* 对齐卡模板「赠送项目」sheet：顶栏取消/确认 + 大类 Tab + 行勾选 */
+    .mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.45); z-index: 55;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .mask.open { display: flex; }
+    .mask .sheet {
+      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+      max-height: 78%; display: flex; flex-direction: column;
+    }
+    .mask .sheet-handle-top {
+      width: 36px; height: 4px; background: #E0E0E0; border-radius: 2px;
+      margin: 8px auto 0; flex-shrink: 0;
+    }
+    .sheet-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; flex-shrink: 0;
+    }
+    .sheet-head button {
+      border: 0; background: transparent; font-size: 15px; font-family: inherit;
+      cursor: pointer; padding: 0; min-width: 40px;
+    }
+    .sheet-head .cancel { color: var(--text-secondary); text-align: left; }
+    .sheet-head .ok { color: var(--brand); font-weight: 500; text-align: right; }
+    .sheet-head .st { font-size: 16px; font-weight: 500; }
+    .sheet-tabs {
+      display: flex; gap: 0; overflow-x: auto; padding: 0 8px; flex-shrink: 0;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .sheet-tabs::-webkit-scrollbar { display: none; }
+    .sheet-tabs button {
+      flex-shrink: 0; border: 0; background: transparent; padding: 10px 14px; font-size: 14px;
+      font-family: inherit; color: #666; cursor: pointer; position: relative;
+    }
+    .sheet-tabs button.on { color: var(--brand); font-weight: 500; }
+    .sheet-tabs button.on::after {
+      content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px;
+      background: var(--brand); border-radius: 1px;
+    }
+    .sheet-body { overflow-y: auto; padding: 4px 0 20px; flex: 1; min-height: 240px; }
+    .mask .sheet-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 0 16px; padding: 14px 0; gap: 12px; font-size: 14px;
+      border-bottom: 0.5px solid var(--divider); cursor: pointer;
+    }
+    .mask .sheet-row:last-child { border-bottom: 0; }
+    .mask .sheet-row .name { flex: 1; min-width: 0; }
+    .mask .sheet-row.selected .name { color: var(--brand); font-weight: 500; }
+    .mask .sheet-row .check {
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      box-shadow: inset 0 0 0 1.5px var(--border); background: #fff;
+      display: grid; place-items: center;
+    }
+    .mask .sheet-row .check svg {
+      width: 12px; height: 12px; stroke: #fff; fill: none; stroke-width: 2.6;
+      stroke-linecap: round; stroke-linejoin: round; opacity: 0;
+    }
+    .mask .sheet-row.selected .check {
+      background: var(--brand); box-shadow: none;
+    }
+    .mask .sheet-row.selected .check svg { opacity: 1; }
+  </style>
+</head>
+<body>
+  <aside class="demo-nav" aria-label="演示状态">
+    <div class="nav-group" data-group="mode">
+      <div class="nav-title">页面模式</div>
+      <button type="button" class="nav-item on" data-key="pageMode" data-val="create" onclick="setDemo('pageMode','create')">新建</button>
+      <button type="button" class="nav-item" data-key="pageMode" data-val="edit" onclick="setDemo('pageMode','edit')">编辑回填</button>
+    </div>
+    <div class="nav-group" data-group="type">
+      <div class="nav-title">券类型</div>
+      <button type="button" class="nav-item on" data-key="couponType" data-val="cash" onclick="setDemo('couponType','cash')">代金券</button>
+      <button type="button" class="nav-item" data-key="couponType" data-val="offset" onclick="setDemo('couponType','offset')">抵用券</button>
+    </div>
+    <div class="nav-group" data-group="storeMode">
+      <div class="nav-title">门店模式</div>
+      <div class="nav-hint">单店默认隐藏适用门店</div>
+      <button type="button" class="nav-item on" data-key="isMultiStore" data-val="0" onclick="setDemo('isMultiStore',false)">单店</button>
+      <button type="button" class="nav-item" data-key="isMultiStore" data-val="1" onclick="setDemo('isMultiStore',true)">多店</button>
+    </div>
+    <div class="nav-group" data-group="valid">
+      <div class="nav-title">有效期模式</div>
+      <button type="button" class="nav-item on" data-key="validMode" data-val="after" onclick="setDemo('validMode','after')">领券后生效</button>
+      <button type="button" class="nav-item" data-key="validMode" data-val="custom" onclick="setDemo('validMode','custom')">固定日期</button>
+    </div>
+    <div class="nav-group" data-group="more">
+      <div class="nav-title">更多设置</div>
+      <button type="button" class="nav-item on" data-key="moreOpen" data-val="0" onclick="setDemo('moreOpen',false)">折叠</button>
+      <button type="button" class="nav-item" data-key="moreOpen" data-val="1" onclick="setDemo('moreOpen',true)">展开</button>
+    </div>
+  </aside>
+
+  <div class="device">
+    <div class="device-bg">优惠券列表（底层示意）<br/>点蒙层可关闭新增页</div>
+    <div class="page-scrim" onclick="if(event.target===this)toast('关闭新增优惠券')">
+  <div class="stage" id="stage" onclick="event.stopPropagation()">
+    <div class="sheet-handle-top" aria-hidden="true"></div>
+    <header class="title-bar">
+      <button class="back" type="button" onclick="toast('关闭新增优惠券')" aria-label="关闭">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="title" id="pageTitle">新增优惠券</div>
+    </header>
+
+    <div class="scroll" id="mainScroll">
+      <section class="block">
+        <div class="label-row"><div class="label">券类型</div></div>
+        <div class="pick-strip" id="typeGrid"></div>
+      </section>
+
+      <section class="block face-block" id="faceBlock">
+        <div class="label-row"><div class="label">面额</div></div>
+        <div class="pick-strip" id="faceGrid"></div>
+      </section>
+
+      <section class="block name-block">
+        <div class="label-row">
+          <div class="label weak">券名称</div>
+        </div>
+        <div class="pick-strip" id="nameGrid"></div>
+      </section>
+
+      <section class="block">
+        <div class="label-row"><div class="label">使用规则</div></div>
+        <div class="pick-strip" id="ruleGrid"></div>
+        <div class="cond-row" id="thresholdRow" style="display:none">
+          <span>满</span>
+          <input class="yen-prefix" id="thresholdInput" inputmode="decimal" placeholder="金额" aria-label="满减门槛" />
+          <span>可用</span>
+        </div>
+      </section>
+
+      <section class="block scope-block" id="scopeBlock">
+        <div class="label-row"><div class="label">适用范围</div></div>
+        <div class="pick-strip" id="scopeGrid"></div>
+        <div class="scope-duo" id="scopeDuo" style="display:none" aria-label="适用范围"></div>
+        <div class="scope-summary" id="scopeSummary" style="display:none">
+          <span id="scopeSummaryText">未选择</span>
+          <button type="button" class="link-btn" onclick="pickScopeItems()">去选择</button>
+        </div>
+      </section>
+
+      <section class="block">
+        <button type="button" class="more-head" id="moreHead" onclick="toggleMore()">
+          <span class="t">更多设置</span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="more-body" id="moreBody">
+          <div class="more-row plain stack">
+            <div class="more-section-label">有效期</div>
+            <div class="ios-seg" id="validModeTabs" role="tablist">
+              <button type="button" class="on" data-mode="after" onclick="setValidMode('after')">领券后生效</button>
+              <button type="button" data-mode="custom" onclick="setValidMode('custom')">固定日期</button>
+            </div>
+            <div id="validAfterPane">
+              <div class="valid-duo" id="validAfterCard" role="group" aria-label="领券后生效"></div>
+            </div>
+            <div id="validCustomPane" style="display:none">
+              <div class="valid-card valid-dates" id="validCustomCard" role="group" aria-label="固定起止日期"></div>
+            </div>
+          </div>
+
+          <div class="more-row stack" id="storeRow" style="display:none">
+            <div class="more-section-label">适用门店</div>
+            <div class="scope-summary" id="storeSummary" style="display:flex;margin-top:0">
+              <span id="storeSummaryText">本店</span>
+              <button type="button" class="link-btn" onclick="pickStores()">去选择</button>
+            </div>
+          </div>
+
+          <div class="more-row stack">
+            <div class="more-section-label">使用说明</div>
+            <textarea class="textarea" id="descInput" maxlength="200" placeholder="选填，顾客可见"></textarea>
+            <div class="field-count" id="descCount">0/200</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="bottom-bar" id="bottomBar">
+      <button class="btn-primary" type="button" onclick="save()">保存</button>
+    </div>
+    <div class="safe-bottom"></div>
+
+    <div class="sheet-mask" id="optSheet" onclick="if(event.target===this)closeOptSheet()">
+      <div class="sheet" role="dialog">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title" id="optSheetTitle">选择</div>
+
+        <div class="sheet-pane show" id="optListPane">
+          <div class="sheet-list" id="optList"></div>
+          <div class="sheet-foot">
+            <button type="button" class="btn-primary" onclick="confirmOptPick()">完成</button>
+          </div>
+        </div>
+
+        <div class="sheet-pane" id="optAddPane">
+          <input class="input" id="optInput" placeholder="" />
+          <div class="field-count" id="optCount"></div>
+          <div class="suggest-scroll" id="optSuggest"></div>
+          <div class="sheet-foot" style="margin-top:16px">
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" onclick="exitOptAdd()">取消</button>
+              <button type="button" class="btn-primary" onclick="confirmOptAdd()">完成</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sheet-pane" id="optMultiPane">
+          <div class="sheet-cap" id="optMultiCap"></div>
+          <div class="sheet-list" id="optMultiList"></div>
+          <div class="sheet-foot">
+            <button type="button" class="btn-primary" onclick="confirmMultiPick()">完成</button>
+          </div>
+        </div>
+
+        <div class="sheet-pane" id="optDaysPane">
+          <div class="days-custom">
+            <span class="dc-lab">自定义</span>
+            <div class="dc-field">
+              <input id="daysSheetInput" inputmode="numeric" placeholder="输入" aria-label="有效天数" />
+              <span class="dc-unit">天</span>
+            </div>
+          </div>
+          <div class="days-sheet-hint">或点选下方常用天数</div>
+          <div class="sheet-list" id="optDaysList"></div>
+          <div class="sheet-foot">
+            <button type="button" class="btn-primary" onclick="confirmDaysPick()">完成</button>
+          </div>
+        </div>
+
+        <div class="sheet-pane" id="optCalPane">
+          <div class="sheet-cap" id="calHint">先选开始日，再选结束日</div>
+          <div class="cal-nav">
+            <span class="ym" id="calYm">2026年11月</span>
+            <div class="nav-btns">
+              <button type="button" id="calPrevYear" onclick="shiftCal(-12)" aria-label="上一年"></button>
+              <button type="button" id="calPrevMonth" onclick="shiftCal(-1)" aria-label="上一月"></button>
+              <button type="button" id="calNextMonth" onclick="shiftCal(1)" aria-label="下一月"></button>
+              <button type="button" id="calNextYear" onclick="shiftCal(12)" aria-label="下一年"></button>
+            </div>
+          </div>
+          <div class="cal-week">
+            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+          </div>
+          <div class="cal-days" id="calDays"></div>
+          <div class="sheet-foot">
+            <div class="btn-row">
+              <button type="button" class="btn-ghost" onclick="closeOptSheet()">取消</button>
+              <button type="button" class="btn-primary" onclick="confirmCustomRange()">完成</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- 部分项目/商品：对齐卡模板「赠送项目」sheet；行右勾选（非步进） -->
+    <div class="mask" id="scopePickMask" onclick="if(event.target===this)closeScopePickSheet()">
+      <div class="sheet" role="dialog" aria-labelledby="scopePickTitle">
+        <div class="sheet-handle-top" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <button type="button" class="cancel" onclick="closeScopePickSheet()">取消</button>
+          <span class="st" id="scopePickTitle">选择项目</span>
+          <button type="button" class="ok" onclick="confirmScopePickSheet()">确认</button>
+        </div>
+        <div class="sheet-tabs" id="scopePickTabs"></div>
+        <div class="sheet-body" id="scopePickBody"></div>
+      </div>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <script>
+    const PLUS_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+    const CLOSE_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+    const CHECK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>`;
+    const CHEV_L_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>`;
+    const CHEV_R_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+    const CHEV_LL_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-6 6 6 6M12 6l-6 6 6 6"/></svg>`;
+    const CHEV_RR_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M12 6l6 6-6 6"/></svg>`;
+    (function injectCalNavIcons() {
+      const map = {
+        calPrevYear: CHEV_LL_SVG,
+        calPrevMonth: CHEV_L_SVG,
+        calNextMonth: CHEV_R_SVG,
+        calNextYear: CHEV_RR_SVG
+      };
+      Object.keys(map).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = map[id];
+      });
+    })();
+
+    /** 与现网 Constants.STRING_ZERO~FOUR 对齐 */
+    const SCOPE_IDS = { ALL_SHOP: "0", ALL_PROJECT: "1", PART_PROJECT: "2", ALL_PRODUCT: "3", PART_PRODUCT: "4" };
+
+    const TYPES = [
+      { id: "cash", label: "代金券" },
+      { id: "offset", label: "抵用券" }
+    ];
+    const NAMES = {
+      cash: [
+        { id: "50元护理代金券", pct: 36 },
+        { id: "100元烫染代金券", pct: 28 },
+        { id: "新客专享券", pct: 22 },
+        { id: "周年庆满减券", pct: 16 },
+        { id: "会员回馈券", pct: 12 },
+        { id: "节日礼遇券", pct: 8 },
+        { id: "储值赠送券", pct: 6 }
+      ],
+      offset: [
+        { id: "剪发抵用券", pct: 34 },
+        { id: "护理抵用券", pct: 28 },
+        { id: "烫染抵用券", pct: 22 },
+        { id: "美甲抵用券", pct: 16 },
+        { id: "洗吹抵用券", pct: 12 },
+        { id: "头皮护理抵用", pct: 8 },
+        { id: "造型抵用券", pct: 6 }
+      ]
+    };
+    const NAME_SUGGEST = {
+      cash: ["88元护理券", "剪发立减券", "开业礼金券", "老客回馈券", "周末专享券"],
+      offset: ["染发抵用", "护理一次抵", "洗护抵用", "美睫抵用", "养生抵用"]
+    };
+    /** 面额数值档：常用 ≤3 + ¥输入（numeric-options） */
+    const FACE_COMMON = ["20", "50", "100"];
+    const RULES = [
+      { id: "1", label: "无消费门槛" },
+      { id: "2", label: "满足条件可用" }
+    ];
+    const CASH_SCOPES = [
+      { id: "0", label: "全店通用" },
+      { id: "1", label: "项目通用" },
+      { id: "2", label: "部分项目可用" },
+      { id: "3", label: "商品通用" },
+      { id: "4", label: "部分商品可用" }
+    ];
+    const DI_SCOPES = [
+      { id: "2", label: "部分项目可用" },
+      { id: "4", label: "部分商品可用" }
+    ];
+    /** 现网 takeType：当天/次日/7天后/15天后/30天后 → 0,1,7,15,30 */
+    const TAKE_TYPES = [
+      { id: "0", label: "当天" },
+      { id: "1", label: "次日" },
+      { id: "7", label: "7天后" },
+      { id: "15", label: "15天后" },
+      { id: "30", label: "30天后" }
+    ];
+    const DAY_PRESETS = ["7", "15", "30", "60", "90"];
+    function takeTypeLabel(id) {
+      const hit = TAKE_TYPES.find(t => t.id === String(id));
+      return hit ? hit.label : "当天";
+    }
+    function fmtZhDate(key) {
+      if (!key) return "";
+      const p = String(key).split("-");
+      if (p.length !== 3) return key;
+      return `${Number(p[0])}年${Number(p[1])}月${Number(p[2])}日`;
+    }
+
+    /** 零操作可保存：新建预填名称 / 面额 chip / takeType=当天 / 有效天数 / 无门槛 / 全店通用；总部默认本店 */
+    const DEFAULT_FACE = "50";
+    const DEFAULT_DAYS = "30";
+    /** 现网：项目最多 5；商品代金最多 1、抵用最多 5；分类结构对齐卡模板赠送 sheet */
+    const PROJECT_CATS = ["洗吹", "剪发", "烫染", "护理"];
+    const PROJECT_ITEMS = {
+      "洗吹": [
+        { id: "pj_xb1", label: "精致洗吹" }, { id: "pj_xb2", label: "快速洗吹" }, { id: "pj_xb3", label: "头皮护理洗吹" }
+      ],
+      "剪发": [
+        { id: "pj_jf1", label: "设计师剪发" }, { id: "pj_jf2", label: "精剪造型" }, { id: "pj_jf3", label: "儿童剪发" }
+      ],
+      "烫染": [
+        { id: "pj_tr1", label: "烫发" }, { id: "pj_tr2", label: "染发" }, { id: "pj_tr3", label: "挑染" }
+      ],
+      "护理": [
+        { id: "pj_hl1", label: "深层护理" }, { id: "pj_hl2", label: "发膜护理" }, { id: "pj_hl3", label: "头皮护理" }
+      ]
+    };
+    const PRODUCT_CATS = ["洗护", "造型", "染烫"];
+    const PRODUCT_ITEMS = {
+      "洗护": [
+        { id: "pd_xh1", label: "洗发乳" }, { id: "pd_xh2", label: "护发精油" }, { id: "pd_xh3", label: "发膜" }
+      ],
+      "造型": [
+        { id: "pd_zx1", label: "定型喷雾" }, { id: "pd_zx2", label: "发蜡" }, { id: "pd_zx3", label: "弹力素" }
+      ],
+      "染烫": [
+        { id: "pd_rt1", label: "染膏" }, { id: "pd_rt2", label: "双氧乳" }, { id: "pd_rt3", label: "烫发水" }
+      ]
+    };
+    const MOCK_STORES = [
+      { id: "s1", label: "本店" }, { id: "s2", label: "静安店" }, { id: "s3", label: "徐汇店" },
+      { id: "s4", label: "浦东店" }, { id: "s5", label: "虹桥店" }
+    ];
+    function flatCatalog(map) {
+      return Object.keys(map).reduce((acc, k) => acc.concat(map[k] || []), []);
+    }
+    const MOCK_PROJECTS = flatCatalog(PROJECT_ITEMS);
+    const MOCK_PRODUCTS = flatCatalog(PRODUCT_ITEMS);
+    const DEFAULT_OFFSET_PROJECTS = ["pj_xb1", "pj_jf1", "pj_hl1"];
+    const EDIT_DRAFT = {
+      couponType: "cash",
+      name: "100元烫染代金券",
+      nameCustom: null,
+      face: 100,
+      faceCustom: null,
+      rule: "2",
+      threshold: "200",
+      scope: SCOPE_IDS.PART_PROJECT,
+      projectIds: ["pj_tr1", "pj_tr2", "pj_hl1"],
+      productIds: [],
+      validMode: "custom",
+      takeType: "0",
+      expirationDays: "30",
+      customStart: "2026-11-01",
+      customEnd: "2026-12-31",
+      storeIds: ["s1", "s2"],
+      desc: "不可与其他优惠同享",
+      isMultiStore: false,
+      moreOpen: true
+    };
+    function defaultNameFor(type) {
+      const list = NAMES[type] || [];
+      return list.length ? list[0].id : null;
+    }
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function todayKey() {
+      const t = new Date();
+      return `${t.getFullYear()}-${pad2(t.getMonth() + 1)}-${pad2(t.getDate())}`;
+    }
+    /** 全量名称摘要（顿号连接，不截断） */
+    function labelSummary(ids, pool) {
+      const labels = (ids || []).map(id => {
+        const hit = pool.find(x => x.id === id);
+        return hit ? hit.label : "";
+      }).filter(Boolean);
+      return labels.join("、");
+    }
+    function productPickMax() {
+      return state.couponType === "cash" ? 1 : 5;
+    }
+
+    const state = {
+      pageMode: "create",
+      couponType: "cash",
+      isMultiStore: false,
+      moreOpen: false,
+      name: defaultNameFor("cash"),
+      nameCustom: null,
+      face: Number(DEFAULT_FACE),
+      faceCustom: null,
+      faceEditing: false,
+      rule: "1",
+      threshold: "",
+      scope: SCOPE_IDS.ALL_SHOP,
+      projectIds: [],
+      productIds: [],
+      validMode: "after",
+      takeType: "0",
+      expirationDays: DEFAULT_DAYS,
+      customStart: null,
+      customEnd: null,
+      storeIds: ["s1"],
+      desc: "",
+      sheetMode: "list",
+      sheetKind: null,
+      sheetDraft: null,
+      multiDraft: [],
+      scopePickKind: null,
+      scopePickTab: "",
+      scopePickDraft: [],
+      calViewY: new Date().getFullYear(),
+      calViewM: new Date().getMonth(),
+      calDraftStart: null,
+      calDraftEnd: null
+    };
+    Object.defineProperty(state, "scopePicked", {
+      get() {
+        if (state.scope === SCOPE_IDS.PART_PROJECT) return state.projectIds.length > 0;
+        if (state.scope === SCOPE_IDS.PART_PRODUCT) return state.productIds.length > 0;
+        return false;
+      }
+    });
+    Object.defineProperty(state, "scopeSummary", {
+      get() {
+        if (state.scope === SCOPE_IDS.PART_PROJECT) return labelSummary(state.projectIds, MOCK_PROJECTS);
+        if (state.scope === SCOPE_IDS.PART_PRODUCT) return labelSummary(state.productIds, MOCK_PRODUCTS);
+        return "";
+      }
+    });
+    Object.defineProperty(state, "storePicked", {
+      get() { return !state.isMultiStore || state.storeIds.length > 0; }
+    });
+    Object.defineProperty(state, "storeSummary", {
+      get() { return labelSummary(state.storeIds, MOCK_STORES) || "未选择门店"; }
+    });
+    Object.defineProperty(state, "customRange", {
+      get() {
+        if (state.customStart && state.customEnd) return `${state.customStart} — ${state.customEnd}`;
+        return null;
+      }
+    });
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      clearTimeout(window.__t); window.__t = setTimeout(() => (el.style.display = "none"), 1800);
+    }
+    function escAttr(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    }
+    function formatYen(n) {
+      const num = Number(n);
+      if (!Number.isFinite(num)) return "0";
+      const rounded = Math.round(num * 100) / 100;
+      if (Number.isInteger(rounded)) return String(rounded);
+      return rounded.toFixed(2).replace(/\.?0+$/, m => m.includes(".") ? m.replace(/0+$/, "").replace(/\.$/, "") : m);
+    }
+    function normalizePrice(v) {
+      v = Number(v);
+      if (!Number.isFinite(v) || v < 0) return 0;
+      return Math.round(v * 100) / 100;
+    }
+    function isPartialScope() {
+      return state.scope === SCOPE_IDS.PART_PROJECT || state.scope === SCOPE_IDS.PART_PRODUCT;
+    }
+    function scopeList() {
+      return state.couponType === "offset" ? DI_SCOPES : CASH_SCOPES;
+    }
+    /** 枚举行 / 名称：对齐 skill，选项数（含自定义、不含加号）>6 出下划线「更多」 */
+    function needsMore(count) { return count > 6; }
+
+    function ensureSelectedVisible(stripId) {
+      const strip = document.getElementById(stripId);
+      if (!strip) return;
+      const active = strip.querySelector(".sel-card.active");
+      if (!active) return;
+      requestAnimationFrame(() => {
+        const sRect = strip.getBoundingClientRect();
+        const aRect = active.getBoundingClientRect();
+        if (aRect.left < sRect.left || aRect.right > sRect.right) {
+          active.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
+        }
+      });
+    }
+    function bindHScrollDrag(el) {
+      if (!el || el.__hDragBound) return;
+      el.__hDragBound = true;
+      let down = false, moved = false, startX = 0, startScroll = 0;
+      const THRESHOLD = 6;
+      el.addEventListener("mousedown", e => {
+        if (e.button !== 0) return;
+        down = true; moved = false;
+        startX = e.clientX; startScroll = el.scrollLeft;
+        el.classList.add("dragging");
+      });
+      window.addEventListener("mousemove", e => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > THRESHOLD) moved = true;
+        if (moved) { el.scrollLeft = startScroll - dx; e.preventDefault(); }
+      });
+      window.addEventListener("mouseup", () => {
+        if (!down) return;
+        down = false; el.classList.remove("dragging");
+      });
+      el.addEventListener("click", e => {
+        if (!moved) return;
+        e.preventDefault(); e.stopPropagation(); moved = false;
+      }, true);
+      el.addEventListener("dragstart", e => e.preventDefault());
+    }
+
+    function yenAmountPool() {
+      const set = new Set();
+      const out = [];
+      const push = v => {
+        const s = String(v);
+        if (!s || set.has(s)) return;
+        set.add(s); out.push(s);
+      };
+      FACE_COMMON.forEach(push);
+      if (state.faceCustom != null) push(state.faceCustom);
+      if (state.face != null && state.face !== "") push(String(state.face));
+      return out.sort((a, b) => Number(a) - Number(b));
+    }
+    /** 面额档：升序后主路径最多 3；已选不在前三用最近邻凑满 */
+    function visibleYenAmounts() {
+      const sorted = yenAmountPool();
+      if (sorted.length <= 3) return sorted;
+      if (state.face == null || state.face === "") return FACE_COMMON.slice();
+      const cur = state.faceCustom != null ? String(state.faceCustom) : String(state.face);
+      const selIdx = sorted.indexOf(cur);
+      if (selIdx < 0 || selIdx < 3) return sorted.slice(0, 3);
+      const scored = sorted.map((id, i) => ({ id, dist: Math.abs(i - selIdx) }));
+      scored.sort((a, b) => a.dist - b.dist || Number(a.id) - Number(b.id));
+      return scored.slice(0, 3).map(x => x.id).sort((a, b) => Number(a) - Number(b));
+    }
+    function optionCount(kind) {
+      if (kind === "name") return (NAMES[state.couponType] || []).length + (state.nameCustom ? 1 : 0);
+      if (kind === "scope") return scopeList().length;
+      if (kind === "takeType") return TAKE_TYPES.length;
+      return 0;
+    }
+
+    function syncDemoNav() {
+      document.querySelectorAll(".demo-nav .nav-item").forEach(el => {
+        const key = el.getAttribute("data-key");
+        const val = el.getAttribute("data-val");
+        let on = false;
+        if (key === "pageMode") on = state.pageMode === val;
+        else if (key === "couponType") on = state.couponType === val;
+        else if (key === "isMultiStore") on = state.isMultiStore === (val === "1");
+        else if (key === "validMode") on = state.validMode === val;
+        else if (key === "moreOpen") on = state.moreOpen === (val === "1");
+        el.classList.toggle("on", on);
+      });
+    }
+    function syncPageChrome() {
+      const title = document.getElementById("pageTitle");
+      if (title) title.textContent = state.pageMode === "edit" ? "修改优惠券" : "新增优惠券";
+      const bg = document.querySelector(".device-bg");
+      if (bg) {
+        bg.innerHTML = state.pageMode === "edit"
+          ? "优惠券详情（底层）<br/>点蒙层可关闭编辑页"
+          : "优惠券列表（底层）<br/>点蒙层可关闭新增页";
+      }
+    }
+    function syncMoreUI() {
+      document.getElementById("moreHead").classList.toggle("open", state.moreOpen);
+      document.getElementById("moreBody").classList.toggle("open", state.moreOpen);
+      document.getElementById("storeRow").style.display = state.isMultiStore ? "" : "none";
+      document.querySelectorAll("#validModeTabs button").forEach(el => {
+        el.classList.toggle("on", el.getAttribute("data-mode") === state.validMode);
+      });
+      document.getElementById("validAfterPane").style.display = state.validMode === "after" ? "" : "none";
+      document.getElementById("validCustomPane").style.display = state.validMode === "custom" ? "" : "none";
+      renderValidCards();
+      updateStoreSummary();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+    const CHEV_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
+    function renderValidCards() {
+      const after = document.getElementById("validAfterCard");
+      if (after) {
+        const take = takeTypeLabel(state.takeType);
+        const days = String(state.expirationDays || DEFAULT_DAYS);
+        after.innerHTML =
+          `<button type="button" class="valid-cell" onclick="openTakeTypeSheet()">` +
+            `<span class="vc-lab">生效时间</span>` +
+            `<span class="vc-val">${escHtml(take)}${CHEV_SVG}</span>` +
+          `</button>` +
+          `<button type="button" class="valid-cell" onclick="openDaysSheet()">` +
+            `<span class="vc-lab">有效天数</span>` +
+            `<span class="vc-val">${escHtml(days)} 天${CHEV_SVG}</span>` +
+          `</button>`;
+      }
+      const custom = document.getElementById("validCustomCard");
+      if (custom) {
+        const s = state.customStart;
+        const e = state.customEnd;
+        const sCls = s ? "valid-date-val" : "valid-date-val placeholder";
+        const eCls = e ? "valid-date-val" : "valid-date-val placeholder";
+        custom.innerHTML =
+          `<button type="button" class="${sCls}" onclick="openCustomRange()">` +
+            `<span class="d-lab">开始</span>` +
+            `<span class="d-val">${s ? escHtml(fmtZhDate(s)) : "选择日期"}${CHEV_SVG}</span>` +
+          `</button>` +
+          `<span class="sep" aria-hidden="true">—</span>` +
+          `<button type="button" class="${eCls}" onclick="openCustomRange()">` +
+            `<span class="d-lab">结束</span>` +
+            `<span class="d-val">${e ? escHtml(fmtZhDate(e)) : "选择日期"}${CHEV_SVG}</span>` +
+          `</button>`;
+      }
+    }
+    function syncBottomBar() {
+      const optOpen = document.getElementById("optSheet").classList.contains("open");
+      const scopeOpen = document.getElementById("scopePickMask").classList.contains("open");
+      document.getElementById("bottomBar").classList.toggle("hidden", optOpen || scopeOpen);
+    }
+    function updateStoreSummary() {
+      const txt = document.getElementById("storeSummaryText");
+      if (!txt) return;
+      txt.textContent = state.isMultiStore
+        ? (state.storeIds.length ? state.storeSummary : "未选择门店")
+        : "本店";
+    }
+    function resetCreateDefaults() {
+      state.couponType = "cash";
+      state.nameCustom = null;
+      state.name = defaultNameFor("cash");
+      state.face = Number(DEFAULT_FACE);
+      state.faceCustom = null;
+      state.faceEditing = false;
+      state.rule = "1";
+      state.threshold = "";
+      state.scope = SCOPE_IDS.ALL_SHOP;
+      state.projectIds = [];
+      state.productIds = [];
+      state.validMode = "after";
+      state.takeType = "0";
+      state.expirationDays = DEFAULT_DAYS;
+      state.customStart = null;
+      state.customEnd = null;
+      state.storeIds = state.isMultiStore ? ["s1"] : [];
+      state.desc = "";
+      state.moreOpen = false;
+    }
+    function applyEditDraft() {
+      const d = EDIT_DRAFT;
+      state.couponType = d.couponType;
+      state.name = d.name;
+      state.nameCustom = d.nameCustom;
+      state.face = d.face;
+      state.faceCustom = d.faceCustom;
+      state.faceEditing = false;
+      state.rule = d.rule;
+      state.threshold = d.threshold;
+      state.scope = d.scope;
+      state.projectIds = d.projectIds.slice();
+      state.productIds = d.productIds.slice();
+      state.validMode = d.validMode;
+      state.takeType = d.takeType;
+      state.expirationDays = d.expirationDays;
+      state.customStart = d.customStart;
+      state.customEnd = d.customEnd;
+      state.isMultiStore = !!d.isMultiStore;
+      state.storeIds = d.storeIds.slice();
+      state.desc = d.desc;
+      state.moreOpen = d.moreOpen;
+    }
+    function setDemo(key, value) {
+      if (key === "pageMode") {
+        state.pageMode = value === "edit" ? "edit" : "create";
+        if (state.pageMode === "edit") applyEditDraft();
+        else resetCreateDefaults();
+      } else if (key === "couponType") {
+        applyCouponType(value);
+      } else if (key === "isMultiStore") {
+        state.isMultiStore = !!value;
+        if (!state.isMultiStore) {
+          state.storeIds = [];
+        } else {
+          if (!state.storeIds.length) state.storeIds = ["s1"];
+          state.moreOpen = true;
+        }
+      } else if (key === "validMode") {
+        state.validMode = value;
+        state.moreOpen = true;
+      } else if (key === "moreOpen") {
+        state.moreOpen = !!value;
+      }
+      syncDemoNav();
+      syncPageChrome();
+      syncMoreUI();
+      render();
+    }
+    function applyCouponType(type) {
+      state.couponType = type;
+      state.nameCustom = null;
+      state.name = defaultNameFor(type);
+      state.faceEditing = false;
+      state.projectIds = [];
+      state.productIds = [];
+      if (type === "cash") {
+        state.face = Number(DEFAULT_FACE);
+        state.faceCustom = null;
+        state.scope = SCOPE_IDS.ALL_SHOP;
+      } else {
+        state.face = null;
+        state.faceCustom = null;
+        state.scope = SCOPE_IDS.PART_PROJECT;
+        state.projectIds = DEFAULT_OFFSET_PROJECTS.slice();
+      }
+      if (state.takeType == null || state.takeType === "") state.takeType = "0";
+      if (!String(state.expirationDays || "").trim()) state.expirationDays = DEFAULT_DAYS;
+      if (state.isMultiStore && !state.storeIds.length) state.storeIds = ["s1"];
+    }
+
+    function renderTypes() {
+      document.getElementById("typeGrid").innerHTML = TYPES.map(t =>
+        `<button type="button" class="sel-card pick-card ${state.couponType === t.id ? "active" : ""}" onclick="pickType('${t.id}')">${t.label}</button>`
+      ).join("");
+      ensureSelectedVisible("typeGrid");
+    }
+    function renderNames() {
+      const cards = [];
+      if (state.nameCustom) {
+        const cus = state.nameCustom;
+        cards.push(`<button type="button" class="sel-card name-tag ${state.name === cus ? "active" : ""}" onclick="pickName('${escAttr(cus)}')">${escHtml(cus)}<span class="x" onclick="event.stopPropagation();clearCustomName()" aria-label="删除">${CLOSE_SVG}</span></button>`);
+      }
+      (NAMES[state.couponType] || []).forEach(n => {
+        if (state.nameCustom && n.id === state.nameCustom) return;
+        cards.push(`<button type="button" class="sel-card pick-card ${state.name === n.id ? "active" : ""}" onclick="pickName('${escAttr(n.id)}')">${escHtml(n.id)}</button>`);
+      });
+      if (!state.nameCustom) {
+        cards.push(`<button type="button" class="sel-card plus-card" onclick="openAddSheet('name')" aria-label="自定义名称">${PLUS_SVG}</button>`);
+      }
+      if (needsMore(optionCount("name"))) {
+        cards.push(`<button type="button" class="strip-more" onclick="openListSheet('name')">更多</button>`);
+      }
+      document.getElementById("nameGrid").innerHTML = cards.join("");
+      ensureSelectedVisible("nameGrid");
+    }
+    function renderFace() {
+      const isCash = state.couponType === "cash";
+      document.getElementById("faceBlock").style.display = isCash ? "" : "none";
+      if (!isCash) return;
+      const grid = document.getElementById("faceGrid");
+      const visible = visibleYenAmounts();
+      const cards = [];
+      const hasFace = state.face != null && state.face !== "";
+      const cur = state.faceCustom != null ? String(state.faceCustom) : (hasFace ? String(state.face) : "");
+      visible.forEach(amt => {
+        if (state.faceCustom != null && String(state.faceCustom) === amt) return;
+        const active = !state.faceEditing && hasFace && cur === amt && state.faceCustom == null;
+        cards.push(`<button type="button" class="sel-card pick-card ${active ? "active" : ""}" onclick="pickYen('${amt}')">¥${amt}</button>`);
+      });
+      if (state.faceCustom != null && !state.faceEditing) {
+        cards.push(`<button type="button" class="sel-card yen-chip active">¥${state.faceCustom}<span class="x" onclick="clearYenCustom()" aria-label="删除">${CLOSE_SVG}</span></button>`);
+      } else if (state.faceEditing) {
+        cards.push(`<input class="yen-input" id="yenInline" inputmode="decimal" placeholder="金额" />`);
+      } else {
+        cards.push(`<button type="button" class="sel-card yen-entry" onclick="startYenEdit()">¥输入</button>`);
+      }
+      grid.innerHTML = cards.join("");
+      ensureSelectedVisible("faceGrid");
+      if (state.faceEditing) {
+        const input = document.getElementById("yenInline");
+        setTimeout(() => input.focus(), 0);
+        input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); commitYenEdit(); } });
+        input.addEventListener("blur", () => setTimeout(() => commitYenEdit(), 120));
+      }
+    }
+    function renderRules() {
+      document.getElementById("ruleGrid").innerHTML = RULES.map(r =>
+        `<button type="button" class="sel-card pick-card ${state.rule === r.id ? "active" : ""}" onclick="pickRule('${r.id}')">${r.label}</button>`
+      ).join("");
+      const show = state.rule === "2";
+      document.getElementById("thresholdRow").style.display = show ? "flex" : "none";
+      if (show) {
+        const input = document.getElementById("thresholdInput");
+        if (document.activeElement !== input) input.value = state.threshold;
+      }
+      ensureSelectedVisible("ruleGrid");
+    }
+    /* 方案1 · 敦实圆润：无外框 / 无阴影 / 淡色面性；比例约 1:1.15 */
+    const SCOPE_ICONS = {
+      [SCOPE_IDS.PART_PROJECT]: {
+        cls: "sc-proj",
+        svg: `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gScopeProj" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#8EB6FF"/><stop offset="1" stop-color="#B8D9FF"/></linearGradient></defs><path fill="url(#gScopeProj)" d="M11 12.2c0-3.1 2.5-5.7 5.7-5.7h14.6c3.1 0 5.7 2.5 5.7 5.7v22.6c0 3.1-2.5 5.7-5.7 5.7H16.7c-3.1 0-5.7-2.5-5.7-5.7V12.2z"/><path fill="url(#gScopeProj)" d="M17.4 7.2h13.2c1.4 0 2.5 1.1 2.5 2.5v2.4H14.9V9.7c0-1.4 1.1-2.5 2.5-2.5z"/><rect x="16.4" y="19.6" width="15.2" height="3.4" rx="1.7" fill="#fff" opacity=".72"/><rect x="16.4" y="26.2" width="15.2" height="3.4" rx="1.7" fill="#fff" opacity=".72"/><rect x="16.4" y="32.8" width="10.8" height="3.4" rx="1.7" fill="#fff" opacity=".72"/></svg>`
+      },
+      [SCOPE_IDS.PART_PRODUCT]: {
+        cls: "sc-prod",
+        svg: `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="gScopeProd" x1="8" y1="10" x2="40" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#FFB088"/><stop offset="1" stop-color="#FFD0A8"/></linearGradient><linearGradient id="gScopeProdHandle" x1="14" y1="6" x2="34" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#F0A070"/><stop offset="1" stop-color="#FFC49A"/></linearGradient></defs><path fill="url(#gScopeProdHandle)" fill-rule="evenodd" d="M16.2 19.2V15c0-4.3 3.5-7.8 7.8-7.8S31.8 10.7 31.8 15v4.2h-3.4V15c0-2.4-2-4.4-4.4-4.4s-4.4 2-4.4 4.4v4.2h-3.4z"/><path fill="url(#gScopeProd)" d="M11.2 19.2h25.6c.7 0 1.2.6 1.15 1.25l-1.55 17.1A4.2 4.2 0 0 1 32.25 41.5H15.75a4.2 4.2 0 0 1-4.15-3.95l-1.55-17.1A1.15 1.15 0 0 1 11.2 19.2z"/></svg>`
+      }
+    };
+
+    function renderScopes() {
+      const list = scopeList();
+      const isOffset = state.couponType === "offset";
+      const block = document.getElementById("scopeBlock");
+      const grid = document.getElementById("scopeGrid");
+      const duo = document.getElementById("scopeDuo");
+      block.classList.toggle("breath", isOffset);
+      if (isOffset) {
+        grid.style.display = "none";
+        grid.innerHTML = "";
+        duo.style.display = "grid";
+        duo.innerHTML = list.map(s => {
+          const ico = SCOPE_ICONS[s.id] || SCOPE_ICONS[SCOPE_IDS.PART_PROJECT];
+          return `<button type="button" class="scope-card ${state.scope === s.id ? "active" : ""}" onclick="pickScope('${s.id}')"><span class="sc-ico ${ico.cls}" aria-hidden="true">${ico.svg}</span><span class="sc-lab">${s.label}</span></button>`;
+        }).join("");
+      } else {
+        duo.style.display = "none";
+        duo.innerHTML = "";
+        grid.style.display = "";
+        grid.innerHTML = list.map(s =>
+          `<button type="button" class="sel-card pick-card ${state.scope === s.id ? "active" : ""}" onclick="pickScope('${s.id}')">${s.label}</button>`
+        ).join("");
+        ensureSelectedVisible("scopeGrid");
+      }
+      const partial = isPartialScope();
+      document.getElementById("scopeSummary").style.display = partial ? "flex" : "none";
+      const txt = document.getElementById("scopeSummaryText");
+      if (partial) {
+        txt.textContent = state.scopePicked ? state.scopeSummary : "未选择";
+      }
+    }
+    function renderTakeTypes() {
+      /* 有效期已改为集成卡 + sheet，无主路径 chip */
+      renderValidCards();
+    }
+
+    function pickType(id) {
+      applyCouponType(id);
+      syncDemoNav();
+      render();
+    }
+    function pickName(id) {
+      state.name = id;
+      renderNames();
+    }
+    function clearCustomName() {
+      const was = state.name === state.nameCustom;
+      state.nameCustom = null;
+      if (was) { state.name = defaultNameFor(state.couponType); }
+      renderNames();
+    }
+    function pickYen(amt) {
+      state.face = normalizePrice(amt);
+      state.faceCustom = null;
+      state.faceEditing = false;
+      renderFace();
+    }
+    function startYenEdit() {
+      state.faceEditing = true;
+      renderFace();
+    }
+    function clearYenCustom() {
+      state.faceCustom = null;
+      state.face = Number(DEFAULT_FACE);
+      renderFace();
+    }
+    function commitYenEdit() {
+      if (!state.faceEditing) return;
+      const input = document.getElementById("yenInline");
+      if (!input) { state.faceEditing = false; return; }
+      const raw = (input.value || "").trim();
+      if (!raw) { state.faceEditing = false; renderFace(); return; }
+      if (!/^\d+(\.\d{1,2})?$/.test(raw)) {
+        toast("请输入非负金额，最多两位小数");
+        input.focus(); return;
+      }
+      const v = normalizePrice(raw);
+      if (v <= 0) {
+        toast("优惠面额不能小于0");
+        input.focus(); return;
+      }
+      const pool = FACE_COMMON.slice();
+      state.face = v;
+      state.faceEditing = false;
+      state.faceCustom = pool.includes(String(v)) || pool.includes(formatYen(v)) ? null : String(formatYen(v));
+      renderFace();
+    }
+    function pickRule(id) {
+      state.rule = id;
+      if (id === "1") state.threshold = "";
+      renderRules();
+    }
+    function pickScope(id) {
+      const prev = state.scope;
+      if (state.couponType === "offset" && prev !== id) {
+        state.projectIds = [];
+        state.productIds = [];
+      }
+      state.scope = id;
+      if (!isPartialScope()) {
+        state.projectIds = [];
+        state.productIds = [];
+      }
+      renderScopes();
+    }
+    function pickScopeItems() {
+      if (state.scope === SCOPE_IDS.PART_PROJECT) openScopePickSheet("project");
+      else if (state.scope === SCOPE_IDS.PART_PRODUCT) openScopePickSheet("product");
+    }
+    function setValidMode(mode) {
+      state.validMode = mode;
+      state.moreOpen = true;
+      syncDemoNav();
+      syncMoreUI();
+    }
+    function openCustomRange() {
+      state.sheetKind = "calendar";
+      state.sheetMode = "cal";
+      state.calDraftStart = state.customStart;
+      state.calDraftEnd = state.customEnd;
+      const seed = state.customStart || todayKey();
+      const parts = seed.split("-").map(Number);
+      state.calViewY = parts[0];
+      state.calViewM = parts[1] - 1;
+      showOptPane("cal", "选择起止日期");
+      renderCalDays();
+      updateCalHint();
+    }
+    function pickStores() {
+      if (!state.isMultiStore) return;
+      openMultiSheet("store");
+    }
+
+    function ensureZeroTouchDefaults() {
+      if (!state.name) state.name = defaultNameFor(state.couponType);
+      if (state.couponType === "cash" && (state.face == null || state.face === "")) {
+        state.face = Number(DEFAULT_FACE);
+        state.faceCustom = null;
+      }
+      if (state.rule !== "1" && state.rule !== "2") state.rule = "1";
+      if (state.couponType === "cash" && !state.scope) state.scope = SCOPE_IDS.ALL_SHOP;
+      if (state.validMode === "after") {
+        if (state.takeType == null || state.takeType === "") state.takeType = "0";
+        if (!String(state.expirationDays || "").trim()) state.expirationDays = DEFAULT_DAYS;
+      }
+      if (state.isMultiStore && !state.storeIds.length) state.storeIds = ["s1"];
+      if (!state.isMultiStore) state.storeIds = [];
+      if (state.couponType === "offset" && state.scope === SCOPE_IDS.PART_PROJECT && !state.projectIds.length) {
+        state.projectIds = DEFAULT_OFFSET_PROJECTS.slice();
+      }
+    }
+
+    /* —— 同层 sheet —— */
+    function syncSheetPane() {
+      const mode = state.sheetMode;
+      document.getElementById("optListPane").classList.toggle("show", mode === "list");
+      document.getElementById("optAddPane").classList.toggle("show", mode === "add");
+      document.getElementById("optMultiPane").classList.toggle("show", mode === "multi");
+      document.getElementById("optDaysPane").classList.toggle("show", mode === "days");
+      document.getElementById("optCalPane").classList.toggle("show", mode === "cal");
+    }
+    function openTakeTypeSheet() {
+      state.sheetKind = "takeType";
+      state.sheetDraft = state.takeType;
+      showOptPane("list", "选择生效时间");
+      renderTakeTypeList();
+    }
+    function renderTakeTypeList() {
+      document.getElementById("optList").innerHTML = TAKE_TYPES.map(t =>
+        `<div class="sheet-row ${String(state.sheetDraft) === String(t.id) ? "on" : ""}" onclick="state.sheetDraft='${t.id}';renderTakeTypeList()">
+          <span>${escHtml(t.label)}</span>
+        </div>`
+      ).join("");
+    }
+    function openDaysSheet() {
+      state.sheetKind = "days";
+      state.sheetDraft = String(state.expirationDays || DEFAULT_DAYS);
+      showOptPane("days", "有效天数");
+      const input = document.getElementById("daysSheetInput");
+      input.value = state.sheetDraft;
+      renderDaysList();
+      setTimeout(() => input.focus(), 0);
+    }
+    function renderDaysList() {
+      const cur = String(state.sheetDraft || "");
+      document.getElementById("optDaysList").innerHTML = DAY_PRESETS.map(d =>
+        `<div class="sheet-row ${cur === d ? "on" : ""}" onclick="pickDaysPreset('${d}')">
+          <span>${d} 天</span>
+        </div>`
+      ).join("");
+    }
+    function pickDaysPreset(d) {
+      state.sheetDraft = d;
+      document.getElementById("daysSheetInput").value = d;
+      renderDaysList();
+    }
+    function confirmDaysPick() {
+      const input = document.getElementById("daysSheetInput");
+      const raw = String((input && input.value) || state.sheetDraft || "").trim();
+      if (!raw) return toast("有效期不能为空");
+      if (!/^\d+$/.test(raw) || Number(raw) < 1) return toast("有效天数不能小于1天");
+      state.expirationDays = String(Number(raw));
+      closeOptSheet();
+      renderValidCards();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+    function showOptPane(mode, title) {
+      state.sheetMode = mode;
+      document.getElementById("optSheetTitle").textContent = title;
+      syncSheetPane();
+      document.getElementById("optSheet").classList.add("open");
+      syncBottomBar();
+    }
+    function openListSheet(kind) {
+      state.sheetKind = kind;
+      state.sheetDraft = state.name;
+      showOptPane("list", "选择名称");
+      renderOptList();
+    }
+    function renderOptListForKind() {
+      if (state.sheetKind === "takeType") renderTakeTypeList();
+      else renderOptList();
+    }
+    function openAddSheet(kind) {
+      if (kind === "name" && state.nameCustom) return;
+      state.sheetKind = kind;
+      showOptPane("add", "新增名称");
+      const input = document.getElementById("optInput");
+      input.value = "";
+      input.inputMode = "text";
+      input.maxLength = 16;
+      input.placeholder = "请输入券名称";
+      document.getElementById("optCount").textContent = "0/16";
+      renderOptSuggest();
+      setTimeout(() => input.focus(), 0);
+    }
+    function openMultiSheet(kind) {
+      /* 门店仍用 optSheet 多选；项目/商品走赠送式 scopePickMask */
+      if (kind === "project" || kind === "product") {
+        openScopePickSheet(kind);
+        return;
+      }
+      state.sheetKind = "store";
+      state.multiDraft = state.storeIds.slice();
+      document.getElementById("optMultiCap").textContent = "可多选门店";
+      showOptPane("multi", "选择门店");
+      renderMultiList();
+    }
+    function renderMultiList() {
+      const draft = state.multiDraft || [];
+      document.getElementById("optMultiList").innerHTML = MOCK_STORES.map(it => {
+        const on = draft.includes(it.id);
+        return `<div class="sheet-row ${on ? "on" : ""}" onclick="toggleMultiItem('${escAttr(it.id)}')">
+          <span>${escHtml(it.label)}</span><span class="check" aria-hidden="true">${CHECK_SVG}</span>
+        </div>`;
+      }).join("");
+    }
+    function toggleMultiItem(id) {
+      const draft = state.multiDraft || (state.multiDraft = []);
+      const idx = draft.indexOf(id);
+      if (idx >= 0) draft.splice(idx, 1);
+      else draft.push(id);
+      renderMultiList();
+    }
+    function confirmMultiPick() {
+      const draft = (state.multiDraft || []).slice();
+      if (!draft.length) return toast("必须选择门店");
+      state.storeIds = draft;
+      closeOptSheet();
+      updateStoreSummary();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+
+    function scopePickCats() {
+      return state.scopePickKind === "product" ? PRODUCT_CATS : PROJECT_CATS;
+    }
+    function scopePickMap() {
+      return state.scopePickKind === "product" ? PRODUCT_ITEMS : PROJECT_ITEMS;
+    }
+    function scopePickMax() {
+      return state.scopePickKind === "product" ? productPickMax() : 5;
+    }
+    function openScopePickSheet(kind) {
+      state.scopePickKind = kind;
+      state.scopePickDraft = kind === "product" ? state.productIds.slice() : state.projectIds.slice();
+      const cats = scopePickCats();
+      state.scopePickTab = cats[0];
+      document.getElementById("scopePickTitle").textContent = kind === "product" ? "选择商品" : "选择项目";
+      renderScopePickSheet();
+      document.getElementById("scopePickMask").classList.add("open");
+      syncBottomBar();
+    }
+    function closeScopePickSheet() {
+      document.getElementById("scopePickMask").classList.remove("open");
+      state.scopePickKind = null;
+      state.scopePickDraft = [];
+      syncBottomBar();
+    }
+    function renderScopePickSheet() {
+      const cats = scopePickCats();
+      const map = scopePickMap();
+      const draft = state.scopePickDraft || [];
+      if (!cats.includes(state.scopePickTab)) state.scopePickTab = cats[0];
+      document.getElementById("scopePickTabs").innerHTML = cats.map(c =>
+        `<button type="button" class="${state.scopePickTab === c ? "on" : ""}" onclick="setScopePickTab('${escAttr(c)}')">${escHtml(c)}</button>`
+      ).join("");
+      const list = map[state.scopePickTab] || [];
+      document.getElementById("scopePickBody").innerHTML = list.map(it => {
+        const on = draft.includes(it.id);
+        return `<div class="sheet-row ${on ? "selected" : ""}" onclick="toggleScopePickItem('${escAttr(it.id)}')">
+          <span class="name">${escHtml(it.label)}</span>
+          <span class="check" aria-hidden="true">${CHECK_SVG}</span>
+        </div>`;
+      }).join("");
+    }
+    function setScopePickTab(cat) {
+      state.scopePickTab = cat;
+      renderScopePickSheet();
+    }
+    function toggleScopePickItem(id) {
+      const draft = state.scopePickDraft || (state.scopePickDraft = []);
+      const idx = draft.indexOf(id);
+      if (idx >= 0) {
+        draft.splice(idx, 1);
+      } else {
+        const max = scopePickMax();
+        if (draft.length >= max) {
+          toast(state.scopePickKind === "product" && max === 1 ? "最多选择 1 个商品" : `最多选择 ${max} 项`);
+          return;
+        }
+        draft.push(id);
+      }
+      renderScopePickSheet();
+    }
+    function confirmScopePickSheet() {
+      const draft = (state.scopePickDraft || []).slice();
+      if (state.scopePickKind === "project") {
+        if (!draft.length) return toast("请选择项目");
+        state.projectIds = draft;
+        state.productIds = [];
+      } else {
+        if (!draft.length) return toast("请选择商品");
+        state.productIds = draft;
+        state.projectIds = [];
+      }
+      closeScopePickSheet();
+      renderScopes();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+    function updateCalHint() {
+      const el = document.getElementById("calHint");
+      if (!el) return;
+      if (!state.calDraftStart) el.textContent = "先选开始日，再选结束日";
+      else if (!state.calDraftEnd) el.textContent = `开始 ${state.calDraftStart} · 再选结束日`;
+      else el.textContent = `${state.calDraftStart} — ${state.calDraftEnd}`;
+    }
+    function shiftCal(deltaMonths) {
+      let m = state.calViewM + deltaMonths;
+      let y = state.calViewY;
+      while (m < 0) { m += 12; y -= 1; }
+      while (m > 11) { m -= 12; y += 1; }
+      const minY = new Date().getFullYear() - 1;
+      const maxY = new Date().getFullYear() + 3;
+      if (y < minY) { y = minY; m = 0; }
+      if (y > maxY) { y = maxY; m = 11; }
+      state.calViewY = y;
+      state.calViewM = m;
+      renderCalDays();
+    }
+    function renderCalDays() {
+      const y = state.calViewY;
+      const m = state.calViewM;
+      document.getElementById("calYm").textContent = `${y}年${m + 1}月`;
+      const minY = new Date().getFullYear() - 1;
+      const maxY = new Date().getFullYear() + 3;
+      document.getElementById("calPrevYear").disabled = y <= minY;
+      document.getElementById("calPrevMonth").disabled = y <= minY && m <= 0;
+      document.getElementById("calNextYear").disabled = y >= maxY;
+      document.getElementById("calNextMonth").disabled = y >= maxY && m >= 11;
+      const first = new Date(y, m, 1, 12, 0, 0, 0);
+      const startPad = first.getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const today = todayKey();
+      const a = state.calDraftStart;
+      const b = state.calDraftEnd;
+      const cells = [];
+      for (let i = 0; i < startPad; i++) cells.push(`<button type="button" class="cal-day muted" disabled></button>`);
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${y}-${pad2(m + 1)}-${pad2(day)}`;
+        let cls = "cal-day";
+        if (key === today) cls += " today";
+        if (key === a || key === b) cls += " on";
+        else if (a && b && key > a && key < b) cls += " in-range";
+        cells.push(`<button type="button" class="${cls}" onclick="draftCalDay('${key}')">${day}</button>`);
+      }
+      document.getElementById("calDays").innerHTML = cells.join("");
+    }
+    function draftCalDay(key) {
+      if (!state.calDraftStart || (state.calDraftStart && state.calDraftEnd)) {
+        state.calDraftStart = key;
+        state.calDraftEnd = null;
+      } else if (key < state.calDraftStart) {
+        state.calDraftEnd = state.calDraftStart;
+        state.calDraftStart = key;
+      } else {
+        state.calDraftEnd = key;
+      }
+      updateCalHint();
+      renderCalDays();
+    }
+    function confirmCustomRange() {
+      if (!state.calDraftStart) return toast("请选择开始时间");
+      if (!state.calDraftEnd) return toast("请选择结束时间");
+      state.customStart = state.calDraftStart;
+      state.customEnd = state.calDraftEnd;
+      closeOptSheet();
+      renderValidCards();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+    function closeOptSheet() {
+      document.getElementById("optSheet").classList.remove("open");
+      state.sheetKind = null;
+      state.sheetMode = "list";
+      state.multiDraft = [];
+      syncBottomBar();
+    }
+    function exitOptAdd() {
+      if (state.sheetMode === "add") closeOptSheet();
+    }
+    function renderOptList() {
+      const items = [];
+      if (state.nameCustom) items.push({ id: state.nameCustom, label: state.nameCustom });
+      (NAMES[state.couponType] || []).forEach(n => {
+        if (state.nameCustom && n.id === state.nameCustom) return;
+        items.push({ id: n.id, label: n.id });
+      });
+      document.getElementById("optList").innerHTML = items.map(it =>
+        `<div class="sheet-row ${String(state.sheetDraft) === String(it.id) ? "on" : ""}" onclick="state.sheetDraft='${escAttr(it.id)}';renderOptList()">${escHtml(it.label)}</div>`
+      ).join("");
+    }
+    function renderOptSuggest() {
+      const blocked = new Set([...(NAMES[state.couponType] || []).map(n => n.id), state.nameCustom].filter(Boolean));
+      const list = (NAME_SUGGEST[state.couponType] || []).filter(n => !blocked.has(n)).slice(0, 5);
+      document.getElementById("optSuggest").innerHTML = list.map(n =>
+        `<button type="button" class="name-capsule" onclick="pickSheetSuggest('${escAttr(n)}')">${escHtml(n)}</button>`
+      ).join("");
+    }
+    function confirmOptPick() {
+      if (state.sheetDraft == null || state.sheetDraft === "") return toast("请先选择");
+      if (state.sheetKind === "takeType") {
+        state.takeType = String(state.sheetDraft);
+        closeOptSheet();
+        renderValidCards();
+        requestAnimationFrame(() => fitSheetHeight());
+        return;
+      }
+      const id = state.sheetDraft;
+      closeOptSheet();
+      pickName(id);
+    }
+    function pickSheetSuggest(text) {
+      closeOptSheet();
+      const list = NAMES[state.couponType] || [];
+      if (list.some(n => n.id === text)) pickName(text);
+      else { state.nameCustom = text; pickName(text); }
+    }
+    function confirmOptAdd() {
+      const input = document.getElementById("optInput");
+      const v = (input.value || "").trim();
+      if (!v) return toast("优惠券名称不能为空");
+      closeOptSheet();
+      const list = NAMES[state.couponType] || [];
+      if (list.some(n => n.id === v)) pickName(v);
+      else { state.nameCustom = v; pickName(v); }
+    }
+    document.getElementById("optInput").addEventListener("input", e => {
+      let v = (e.target.value || "").slice(0, 16);
+      e.target.value = v;
+      document.getElementById("optCount").textContent = `${v.length}/16`;
+    });
+    document.getElementById("thresholdInput").addEventListener("input", e => {
+      state.threshold = (e.target.value || "").trim();
+    });
+    document.getElementById("daysSheetInput").addEventListener("input", e => {
+      state.sheetDraft = (e.target.value || "").trim();
+      renderDaysList();
+    });
+    document.getElementById("descInput").addEventListener("input", e => {
+      let v = (e.target.value || "").slice(0, 200);
+      e.target.value = v;
+      state.desc = v;
+      document.getElementById("descCount").textContent = `${v.length}/200`;
+    });
+
+    function toggleMore() {
+      state.moreOpen = !state.moreOpen;
+      syncDemoNav();
+      syncMoreUI();
+      requestAnimationFrame(() => fitSheetHeight());
+    }
+
+    function render() {
+      renderTypes();
+      renderNames();
+      renderFace();
+      renderRules();
+      renderScopes();
+      renderTakeTypes();
+      syncMoreUI();
+      syncPageChrome();
+      document.getElementById("descInput").value = state.desc;
+      document.getElementById("descCount").textContent = `${state.desc.length}/200`;
+    }
+
+    function save() {
+      if (!state.name || !String(state.name).trim()) return toast("优惠券名称不能为空");
+      if (state.isMultiStore && !state.storeIds.length) return toast("必须选择门店");
+      if (state.couponType === "cash") {
+        if (state.face == null || state.face === "") return toast("优惠面额不能为空");
+        if (Number(state.face) <= 0) return toast("优惠面额不能小于0");
+      }
+      if (!state.rule) return toast("请选择使用规则");
+      if (state.rule === "2") {
+        const raw = String(state.threshold || "").trim();
+        if (!raw) return toast("满足条件余额不能为空");
+        if (!/^\d+(\.\d{1,2})?$/.test(raw) || Number(raw) <= 0) {
+          return toast("满足条件余额不能小于0");
+        }
+      }
+      if (!state.scope) return toast("请选择使用范围");
+      if (state.scope === SCOPE_IDS.PART_PROJECT && !state.projectIds.length) return toast("请选择项目");
+      if (state.scope === SCOPE_IDS.PART_PRODUCT && !state.productIds.length) return toast("请选择商品");
+      if (!state.validMode) return toast("请选择有效期类型");
+      if (state.validMode === "after") {
+        if (state.takeType == null || state.takeType === "") return toast("请选择生效日期");
+        const daysRaw = String(state.expirationDays || "").trim();
+        if (!daysRaw) return toast("有效期不能为空");
+        if (!/^\d+$/.test(daysRaw) || Number(daysRaw) < 1) return toast("有效天数不能小于1天");
+      } else {
+        if (!state.customStart) return toast("请选择开始时间");
+        if (!state.customEnd) return toast("请选择结束时间");
+      }
+      const typeLabel = TYPES.find(t => t.id === state.couponType).label;
+      const faceTxt = state.couponType === "cash" ? ` · ¥${formatYen(state.face)}` : "";
+      const modeTxt = state.pageMode === "edit" ? "已更新" : "已保存";
+      toast(`${modeTxt}（${typeLabel} · ${state.name}${faceTxt}）`);
+    }
+
+    ensureZeroTouchDefaults();
+    syncDemoNav();
+    syncPageChrome();
+    syncMoreUI();
+    render();
+    ["typeGrid","nameGrid","faceGrid","ruleGrid","scopeGrid"].forEach(id => {
+      bindHScrollDrag(document.getElementById(id));
+    });
+  
+    function fitSheetHeight() {
+      const stage = document.querySelector(".stage");
+      const device = document.querySelector(".device");
+      if (!stage || !device) return;
+      const maxH = Math.round(device.clientHeight * 0.8);
+      const scrolls = [...stage.querySelectorAll(".scroll")].filter(el => !el.classList.contains("hidden"));
+      const prevH = stage.getBoundingClientRect().height || maxH;
+      stage.style.transition = "none";
+      stage.style.height = "auto";
+      scrolls.forEach(el => {
+        el.style.flex = "0 0 auto";
+        el.style.overflow = "visible";
+        el.style.maxHeight = "none";
+      });
+      const natural = Math.ceil(stage.getBoundingClientRect().height);
+      scrolls.forEach(el => {
+        el.style.flex = "";
+        el.style.overflow = "";
+        el.style.maxHeight = "";
+      });
+      const target = Math.min(Math.max(natural, 1), maxH);
+      stage.style.height = prevH + "px";
+      void stage.offsetHeight;
+      stage.style.transition = "height .22s ease";
+      stage.style.height = target + "px";
+    }
+    window.addEventListener("resize", () => fitSheetHeight());
+    requestAnimationFrame(() => requestAnimationFrame(() => fitSheetHeight()));
+  </script>
+</body>
+</html>
