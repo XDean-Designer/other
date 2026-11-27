@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>订单详情 · 方案确认原型</title>
+  <style>
+    :root {
+      --bg: #f2f3f5;
+      --card: #fff;
+      --ink: #1a1a1a;
+      --muted: #8c8c8c;
+      --line: #ebebeb;
+      --brand: #f32f41;
+      --ok: #1677ff;
+      --radius: 12px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --font: "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      --hair: rgba(60, 60, 67, 0.12);
+      --hair-row: rgba(60, 60, 67, 0.08);
+      --col-w: 60px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: #dfe3e8;
+      color: var(--ink);
+    }
+    .shell {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 16px;
+      min-height: 100vh;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .side-nav {
+      width: 196px;
+      flex: none;
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .side-nav .lab {
+      font-size: 11px; color: #929292; margin: 0 0 6px;
+    }
+    .side-nav .seg {
+      display: flex; flex-direction: column; gap: 6px;
+      margin-bottom: 14px;
+    }
+    .side-nav .seg:last-child { margin-bottom: 0; }
+    .side-nav .seg button {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line); background: #fff; border-radius: 8px;
+      padding: 8px 10px; font-size: 12px; color: #595959;
+    }
+    .side-nav .seg button.on { background: #333; color: #fff; border-color: #333; }
+    .stage {
+      width: min(390px, 100%);
+      flex: none;
+      min-height: calc(100vh - 32px);
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(88px + var(--safe-b));
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,.08);
+    }
+    @media (max-width: 640px) {
+      .shell { flex-direction: column; align-items: stretch; padding: 8px; }
+      .side-nav { width: 100%; position: static; max-height: none; }
+      .stage { width: 100%; }
+    }
+    .toolbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 48px; padding: 0 12px;
+      background: #fff; border-bottom: 1px solid var(--line);
+    }
+    .toolbar .back { width: 32px; height: 32px; border: 0; background: transparent; font-size: 20px; }
+    .toolbar h1 {
+      margin: 0; font-size: 17px; font-weight: 400; display: flex; align-items: baseline; gap: 6px;
+    }
+    .toolbar h1 .hand-no { font-weight: 700; }
+    .toolbar h1 .title-txt { font-weight: 600; }
+    .toolbar .ghost {
+      border: 0; background: transparent; color: var(--muted); font-size: 13px;
+    }
+    .status-block { padding: 16px 16px 12px; background: #fff; }
+    .status-block .main-row {
+      display: flex; align-items: center; gap: 8px; margin: 0 0 6px; flex-wrap: wrap;
+    }
+    .status-block .main { font-size: 22px; font-weight: 700; margin: 0; }
+    .status-block .pay-tag {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;
+      background: #fff2f2; color: var(--brand);
+    }
+    .status-block .pay-tag.is-unpaid {
+      background: #f5f5f5; color: #595959;
+    }
+    .status-block .sub { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .section { padding: 12px 12px 0; }
+    .card {
+      background: var(--card); border-radius: var(--radius);
+      padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+      overflow: visible;
+    }
+    .card + .card { margin-top: 10px; }
+    .card-hd {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .card-hd h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .link { border: 0; background: transparent; color: var(--ok); font-size: 13px; padding: 0; }
+    .member {
+      display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: start;
+    }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: linear-gradient(135deg, #ffd6d6, #ff9aa2);
+      display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 16px;
+    }
+    .avatar.guest { background: #cfcfcf; }
+    .name-row { display: flex; align-items: center; gap: 8px; }
+    .name-row strong { font-size: 16px; }
+    .rows { margin-top: 10px; display: grid; gap: 8px; }
+    .row {
+      display: flex; justify-content: space-between; gap: 12px;
+      font-size: 13px; line-height: 1.4;
+    }
+    .row .k { color: var(--muted); flex-shrink: 0; }
+    .row .v { text-align: right; word-break: break-all; }
+    .money { font-variant-numeric: tabular-nums; }
+    .balance-strip {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center;
+    }
+    .bal .lab { font-size: 12px; color: var(--muted); }
+    .bal .num { font-size: 15px; font-weight: 600; margin-top: 2px; }
+    .item {
+      display: grid; grid-template-columns: 56px 1fr auto auto; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid var(--line); align-items: center;
+    }
+    .item:last-of-type { border-bottom: 0; }
+    .item-trash {
+      width: 32px; height: 32px; border: 0; background: transparent;
+      color: #929292; cursor: pointer; padding: 0;
+      display: grid; place-items: center;
+    }
+    .item-trash:disabled { opacity: .35; cursor: default; }
+    .item-trash svg { width: 18px; height: 18px; display: block; }
+    .thumb {
+      width: 56px; height: 56px; border-radius: 8px; background: #ececec;
+      display: grid; place-items: center; font-size: 11px; color: var(--muted); text-align: center; padding: 4px;
+    }
+    .item .t { font-size: 14px; font-weight: 600; }
+    .item .s { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .item .p { font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .item.is-quick {
+      grid-template-columns: 1fr auto;
+    }
+    .item.is-quick .quick-lab {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 15px; font-weight: 600; color: var(--ink);
+    }
+    .item.is-quick .bolt {
+      width: 18px; height: 18px; border-radius: 4px;
+      background: #FF571A; color: #fff;
+      font-size: 11px; font-weight: 700;
+      display: grid; place-items: center; line-height: 1;
+      flex: none;
+    }
+    .add-item {
+      margin-top: 8px; width: 100%; height: 40px;
+      border: 1px dashed var(--line); border-radius: 8px;
+      background: #fafafa; color: #595959; font-size: 14px; font-weight: 500;
+      cursor: pointer;
+    }
+    .add-item:disabled { opacity: .4; cursor: default; }
+    .to-items {
+      margin-top: 8px; border: 0; background: transparent;
+      color: var(--ok); font-size: 13px; padding: 0; cursor: pointer;
+    }
+
+    /* 实付行：黑粗 + chevron（P1） */
+    .summary-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--line);
+      gap: 8px;
+    }
+    .summary-foot .lab { font-size: 13px; color: var(--muted); }
+    .summary-foot .paid-side {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 0; background: transparent; padding: 0; cursor: pointer;
+      font: inherit;
+    }
+    .summary-foot .paid-side:disabled {
+      cursor: default;
+    }
+    .summary-foot .paid {
+      font-size: 18px; font-weight: 800; color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-foot .chev {
+      width: 16px; height: 16px; color: #929292;
+      transition: transform .18s ease;
+      flex: none;
+    }
+    .summary-foot .paid-side.is-open .chev { transform: rotate(180deg); }
+    .summary-foot .paid-side.no-chev .chev { display: none; }
+
+    .detail {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      display: none;
+    }
+    .detail.open { display: block; }
+
+    /* 业绩提成 · 数值条 + 右列 */
+    .perf-block {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: visible;
+      margin-top: 10px;
+      padding-bottom: 4px;
+    }
+    .perf-block:first-of-type { margin-top: 0; }
+    .perf-hd {
+      display: grid;
+      grid-template-columns: 1fr var(--col-w) var(--col-w);
+      align-items: center;
+      gap: 4px;
+      padding: 12px 12px 10px;
+      border-bottom: 0.5px solid var(--hair);
+    }
+    .perf-hd .nm {
+      font-size: 15px; font-weight: 600; color: var(--ink);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .perf-hd .col {
+      font-size: 12px; font-weight: 500; color: #929292; text-align: right;
+    }
+    .perf-lines { padding: 0 8px 8px; }
+    .perf-line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--col-w) var(--col-w);
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+    }
+    .perf-line .val {
+      font-size: 15px; font-weight: 600; color: var(--ink);
+      text-align: right; font-variant-numeric: tabular-nums;
+      border: 0; background: transparent; width: 100%;
+      padding: 4px 0; cursor: pointer;
+    }
+    .perf-line .val.muted { color: var(--muted); font-weight: 500; cursor: default; }
+    .perf-empty {
+      padding: 12px; font-size: 13px; color: #929292;
+    }
+    .st-lab {
+      font-size: 12px; font-weight: 500; color: #929292;
+      padding: 8px 12px 4px;
+    }
+
+    /* 贴边块数值条（对齐 PRD §5.3.7） */
+    .ibar-stack {
+      background: #FAFAFA;
+      border: 1px solid #E5E5EA;
+      border-radius: 5px;
+      overflow: visible;
+      margin: 8px 0 0;
+    }
+    .perf-lines .ibar-stack { margin: 8px 0 0; grid-column: 1 / -1; }
+    .perf-line-grid {
+      display: contents;
+    }
+    /* 行布局：条在左跨行视觉块内 */
+    .perf-body-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--col-w) var(--col-w);
+      gap: 0 4px;
+      padding: 8px 8px 10px;
+      align-items: stretch;
+    }
+    .perf-body-stack .ibar-stack {
+      grid-column: 1;
+      grid-row: 1 / span var(--rows, 1);
+      margin: 0;
+      align-self: stretch;
+    }
+    .perf-body-stack .val-cell {
+      display: flex; align-items: center; justify-content: flex-end;
+      min-height: 36px;
+      padding: 0 2px;
+    }
+    .perf-body-stack .val-cell .val {
+      font-size: 15px; font-weight: 600; color: var(--ink);
+      text-align: right; font-variant-numeric: tabular-nums;
+      border: 0; background: transparent; width: 100%;
+      padding: 0; cursor: pointer;
+    }
+    .perf-body-stack .val-cell .val.muted { color: var(--muted); font-weight: 500; cursor: default; }
+
+    .ibar {
+      display: block;
+      --ibar-color: #FFB3B8;
+      --ibar-pct-color: #B83A44;
+    }
+    .ibar__track {
+      position: relative;
+      width: 100%;
+      height: 36px;
+      border-radius: 0;
+      background: transparent;
+      border: 0;
+      overflow: visible;
+      touch-action: none;
+      user-select: none;
+      box-sizing: border-box;
+    }
+    .ibar-stack .ibar:first-child .ibar__track { border-radius: 5px 5px 0 0; }
+    .ibar-stack .ibar:last-child .ibar__track { border-radius: 0 0 5px 5px; }
+    .ibar-stack .ibar:only-child .ibar__track { border-radius: 5px; }
+    .ibar.is-on .ibar__track { background: #F2F2F7; }
+    .ibar.is-nameonly .ibar__track {
+      height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      background: transparent;
+    }
+    .ibar.is-nameonly .ibar__nm {
+      position: static; inset: auto; padding: 0 12px;
+      justify-content: center; color: #1A1A1A;
+    }
+    .ibar__nm {
+      position: absolute; inset: 0; z-index: 1;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 28px;
+      font-size: 13px; font-weight: 500; color: #3A3A3C;
+      pointer-events: none;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .ibar.is-on .ibar__nm { color: #1A1A1A; }
+    .ibar__fill {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: var(--ibar-color);
+      border-radius: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ibar:not(.is-on) .ibar__fill { width: 0 !important; }
+    .ibar__handle {
+      position: absolute; right: 3px; top: 50%;
+      transform: translateY(-50%);
+      width: 3px; height: 14px; border-radius: 1.5px;
+      background: var(--ibar-pct-color, var(--ibar-color));
+      pointer-events: auto; touch-action: none; cursor: ew-resize;
+      z-index: 3;
+    }
+    .ibar__pct {
+      position: absolute; top: 2px;
+      transform: translateX(-100%);
+      z-index: 2;
+      max-width: 28%; overflow: hidden;
+      padding-right: 3px; box-sizing: border-box;
+      font-size: 9px; font-weight: 700;
+      color: var(--ibar-pct-color);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none; white-space: nowrap; line-height: 1.2;
+    }
+    .ibar__dk {
+      position: absolute; left: 6px; top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: 13px; height: 13px; padding: 0;
+      border: .5px solid rgba(0, 0, 0, .35);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, .7);
+      color: transparent;
+      font: inherit; font-size: 10px; font-weight: 700;
+      overflow: hidden; cursor: pointer;
+      display: grid; place-items: center;
+      transition: width .16s ease, height .16s ease, border-radius .16s ease,
+        background .16s ease, color .12s ease, border-color .12s ease;
+    }
+    .ibar__dk-lab { opacity: 0; transition: opacity .12s ease; line-height: 1; }
+    .ibar__dk.is-on {
+      width: 40px; height: 22px; border-radius: 8px;
+      background: #A4DDB3; color: #fff; border: .5px solid #78CB8E;
+    }
+    .ibar__dk.is-on .ibar__dk-lab { opacity: 1; }
+    .ibar__x {
+      position: absolute; right: 4px; top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: 12px; height: 12px; border: 0; border-radius: 50%;
+      background: #929292; color: #fff;
+      font: inherit; font-size: 9px; line-height: 1;
+      cursor: pointer; display: grid; place-items: center; padding: 0;
+    }
+    .ibar__bubble {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      transform: translateX(-50%);
+      z-index: 8;
+      width: 88px; height: 26px; box-sizing: border-box;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 9px; border-radius: 8px;
+      background: rgba(28, 28, 30, .92); color: #fff;
+      font-size: 14px; font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap; pointer-events: none; line-height: 1.2;
+    }
+    .ibar__bubble[hidden] { display: none !important; }
+    .ibar__bubble-lab { flex: 0 0 auto; }
+    .ibar__bubble-int {
+      flex: 0 0 auto; min-width: 25px; margin-left: 2px; text-align: right;
+    }
+    .ibar__bubble-dot { flex: 0 0 5px; text-align: center; }
+    .ibar__bubble-dec { flex: 0 0 8px; text-align: left; }
+    .ibar__bubble::after {
+      content: '';
+      position: absolute; left: 50%; top: 100%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: rgba(28, 28, 30, .92);
+    }
+    .ibar-more {
+      height: 28px; margin: 8px 0 0; padding: 0; border: 0; background: none;
+      font: inherit; font-size: 12px; font-weight: 400; color: #929292;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      gap: 4px; width: 100%;
+    }
+    .ibar-more svg { width: 12px; height: 12px; transition: transform .18s ease; }
+    .ibar-more.is-open svg { transform: rotate(180deg); }
+
+    /* 修改记录 */
+    .log-hd {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0;
+    }
+    .log-hd h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .log-body { display: none; margin-top: 12px; }
+    .log-body.open { display: block; }
+    .log { font-size: 13px; }
+    .log li { margin: 0 0 10px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); list-style: none; }
+    .log ul { margin: 0; padding: 0; }
+    .log .when { color: var(--muted); font-size: 12px; }
+
+    .meta-card .rows { margin-top: 0; }
+
+    .foot {
+      position: absolute; left: 0; right: 0;
+      bottom: 0; width: 100%;
+      background: #fff; border-top: 1px solid var(--line);
+      padding: 10px 12px calc(10px + var(--safe-b));
+      display: flex; gap: 10px; z-index: 30;
+    }
+    .btn {
+      height: 44px; border-radius: 10px; border: 0; font-size: 15px; font-weight: 600;
+    }
+    .btn.more { flex: 0 0 88px; background: #f5f5f5; color: #333; }
+    .btn.primary { flex: 1; background: var(--brand); color: #fff; }
+    .btn.primary:disabled { opacity: .4; }
+    .sheet-mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,.45);
+      display: none; z-index: 40; align-items: flex-end; justify-content: center;
+    }
+    .sheet-mask.show { display: flex; }
+    .sheet {
+      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+      padding: 16px 16px calc(16px + var(--safe-b));
+    }
+    .sheet h3 { margin: 0 0 12px; font-size: 16px; text-align: center; }
+    .sheet button.item {
+      display: block; width: 100%; text-align: left; border: 0; background: #fff;
+      padding: 14px 4px; border-bottom: 1px solid var(--line); font-size: 15px;
+    }
+    .sheet .cancel { margin-top: 8px; width: 100%; height: 44px; border: 0; border-radius: 10px; background: #f5f5f5; }
+    .keypad-display {
+      font-size: 28px; font-weight: 700; text-align: right;
+      padding: 8px 4px 16px; font-variant-numeric: tabular-nums;
+    }
+    .keypad-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .keypad-grid button {
+      height: 48px; border: 0; border-radius: 10px; background: #f5f5f5;
+      font-size: 20px; font-weight: 600;
+    }
+    .keypad-grid button.ok { grid-column: span 2; background: var(--brand); color: #fff; }
+    .toast {
+      position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%);
+      background: rgba(0,0,0,.78); color: #fff; padding: 8px 14px; border-radius: 8px;
+      font-size: 13px; display: none; z-index: 50; max-width: 80%; text-align: center;
+    }
+    .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+    .seg button {
+      border: 1px solid var(--line); background: #fff; border-radius: 999px;
+      padding: 6px 10px; font-size: 12px; color: #595959;
+    }
+    .seg button.on { background: #333; color: #fff; border-color: #333; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+  <aside class="side-nav" aria-label="原型演示导航">
+    <p class="lab">单据类型（统一详情壳）</p>
+    <div class="seg" id="docSeg">
+      <button type="button" data-doc="pending_paid" class="on">待确认·已支付</button>
+      <button type="button" data-doc="pending_unpaid">待确认·未支付</button>
+      <button type="button" data-doc="project">已确认·项目</button>
+      <button type="button" data-doc="product">已确认·产品</button>
+      <button type="button" data-doc="quick">已确认·快捷开单</button>
+      <button type="button" data-doc="refund">退单流水</button>
+      <button type="button" data-doc="void">作废流水</button>
+      <button type="button" data-doc="card_open">会员卡·开卡</button>
+      <button type="button" data-doc="card_recharge">会员卡·充值</button>
+    </div>
+    <p class="lab">辅助态</p>
+    <div class="seg" id="stateSeg">
+      <button type="button" data-state="guest">散客态</button>
+      <button type="button" data-state="noperm">无开单权限</button>
+      <button type="button" data-state="nohand">无手牌</button>
+    </div>
+    <p class="lab">店级分配（C1 · 本单不可切）</p>
+    <div class="seg" id="shopSeg">
+      <button type="button" data-shop="average" class="on">店级·平均分配</button>
+      <button type="button" data-shop="station">店级·按工位</button>
+    </div>
+    <p class="lab">现网权限演示（P-A）</p>
+    <div class="seg" id="permSeg">
+      <button type="button" data-perm="perfView" class="on">有业绩查看权</button>
+      <button type="button" data-perm="updateAmt" class="on">可改金额Yn</button>
+      <button type="button" data-perm="editReceipt" class="on">可改单据Yn</button>
+    </div>
+  </aside>
+
+  <div class="stage" id="app">
+    <header class="toolbar">
+      <button class="back" type="button" aria-label="返回">‹</button>
+      <h1 id="pageTitle"><span class="hand-no" id="titleHand">12</span><span class="title-txt">订单详情</span></h1>
+      <button class="ghost" type="button" id="btnTopMore" aria-label="更多">···</button>
+    </header>
+
+    <section class="status-block">
+      <div class="main-row">
+        <p class="main" id="statusMain">待确认</p>
+        <span class="pay-tag" id="payTag">已支付</span>
+      </div>
+      <p class="sub" id="statusSub">请核对顾客、项目与业绩后确认</p>
+    </section>
+
+    <section class="section">
+      <div class="card" id="memberCard">
+        <div class="card-hd">
+          <h2>会员信息</h2>
+          <button class="link" type="button" id="btnChangeMember">更换顾客</button>
+        </div>
+        <div class="member">
+          <div class="avatar">林</div>
+          <div>
+            <div class="name-row"><strong>林晓晓</strong></div>
+            <div class="rows">
+              <div class="row"><span class="k">手机号</span><span class="v">138****2618</span></div>
+              <div class="row"><span class="k">上次消费</span><span class="v">2026-11-12 15:40</span></div>
+              <div class="row"><span class="k">欠款金额</span><span class="v money">¥0.00</span></div>
+            </div>
+            <div class="balance-strip">
+              <div class="bal"><div class="lab">充值余额</div><div class="num money">¥1,280.00</div></div>
+              <div class="bal"><div class="lab">赠金金额</div><div class="num money">¥210.00</div></div>
+              <button class="link" type="button" id="btnRightsMore">更多</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="guestCard">
+        <div class="card-hd">
+          <h2>顾客信息</h2>
+          <button class="link" type="button" id="btnPickGuest">选择顾客</button>
+        </div>
+        <div class="member">
+          <div class="avatar guest" id="guestAvatar">女</div>
+          <div>
+            <div class="name-row"><strong id="guestName">散客女</strong></div>
+            <div class="seg" id="guestGenderSeg" style="margin-top:10px">
+              <button type="button" data-gender="女" class="on">散客女</button>
+              <button type="button" data-gender="男">散客男</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>消费详情</h2>
+        </div>
+        <div id="itemList"></div>
+        <button type="button" class="add-item" id="btnAddItem">+ 添加项目</button>
+        <button type="button" class="to-items hidden" id="btnToItems">改为项目/产品</button>
+        <div class="summary-foot">
+          <span class="lab">实付</span>
+          <button type="button" class="paid-side" id="paidToggle" aria-expanded="false">
+            <span class="paid money" id="paidAmount">¥198</span>
+            <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4.2 6.2a.75.75 0 0 1 1.06 0L8 8.94l2.74-2.74a.75.75 0 1 1 1.06 1.06l-3.27 3.27a.75.75 0 0 1-1.06 0L4.2 7.26a.75.75 0 0 1 0-1.06z"/></svg>
+          </button>
+        </div>
+        <div class="detail" id="detailPanel">
+          <div class="rows" id="detailRows"></div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="cardBizCard">
+        <div class="card-hd"><h2 id="cardBizTitle">会员卡信息</h2></div>
+        <div class="rows" id="cardBizRows"></div>
+      </div>
+
+      <div class="card" id="perfCard">
+        <div id="perfMount"></div>
+      </div>
+
+      <div class="card" id="logCard">
+        <div class="log-hd">
+          <h2>修改记录</h2>
+          <button class="link" type="button" id="btnToggleLog">展开</button>
+        </div>
+        <div class="log-body" id="logBody">
+          <div class="log">
+            <ul>
+              <li>
+                <div>店长 李敏 将顾客从「散客女」改为「林晓晓」</div>
+                <div class="when">今天 11:28</div>
+              </li>
+              <li>
+                <div>店长 李敏 调整「设计师剪发」业绩至王倩 100%</div>
+                <div class="when">今天 11:30</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card meta-card" id="metaCard">
+        <div class="card-hd"><h2>订单信息</h2></div>
+        <div class="rows">
+          <div class="row"><span class="k">单号</span><span class="v" id="metaOrderNo">AC202611270012</span></div>
+          <div class="row"><span class="k">下单时间</span><span class="v" id="metaOrderTime">今天 11:20</span></div>
+          <div class="row" id="metaPayRow"><span class="k">支付时间</span><span class="v" id="metaPayTime">今天 11:22</span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <button class="btn more" type="button" id="btnMore">更多</button>
+      <button class="btn primary" type="button" id="btnConfirm">确认</button>
+    </footer>
+
+    <div class="sheet-mask" id="moreSheet" role="dialog" aria-label="更多操作">
+      <div class="sheet">
+        <h3>更多</h3>
+        <button class="item" type="button" data-act="change">更换顾客</button>
+        <button class="item" type="button" data-act="staff">修改服务员工</button>
+        <button class="item" type="button" data-act="void">作废</button>
+        <button class="item" type="button" data-act="print">打印小票</button>
+        <button class="item" type="button" data-act="refund">退款</button>
+        <button class="item" type="button" data-act="edit">修改订单</button>
+        <button class="cancel" type="button" id="moreCancel">取消</button>
+      </div>
+    </div>
+
+    <div class="sheet-mask" id="keypadSheet" role="dialog" aria-label="金额键盘">
+      <div class="sheet">
+        <h3 id="keypadTitle">修改业绩</h3>
+        <div class="keypad-display" id="keypadDisplay">0</div>
+        <div class="keypad-grid" id="keypadGrid">
+          <button type="button" data-k="1">1</button>
+          <button type="button" data-k="2">2</button>
+          <button type="button" data-k="3">3</button>
+          <button type="button" data-k="4">4</button>
+          <button type="button" data-k="5">5</button>
+          <button type="button" data-k="6">6</button>
+          <button type="button" data-k="7">7</button>
+          <button type="button" data-k="8">8</button>
+          <button type="button" data-k="9">9</button>
+          <button type="button" data-k=".">.</button>
+          <button type="button" data-k="0">0</button>
+          <button type="button" data-k="del">⌫</button>
+          <button type="button" class="ok" data-k="ok">确定</button>
+        </div>
+        <button class="cancel" type="button" id="keypadCancel">取消</button>
+      </div>
+    </div>
+
+    <div class="sheet-mask" id="addItemSheet" role="dialog" aria-label="添加项目">
+      <div class="sheet">
+        <h3>添加项目</h3>
+        <div id="addItemList"></div>
+        <button class="cancel" type="button" id="addItemCancel">取消</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div><!-- /.stage -->
+  </div><!-- /.shell -->
+
+  <script>
+    /**
+     * 已确认口径：
+     * P1-A/D 实付黑粗+chevron（展上收下）；未支付无 chevron、不可展
+     * P2-A/D + C1 数值条贴边块 + 右侧业绩|提成；工位跟店级只读
+     * P3-A + 收紧C 多点客；仅「该会员上次该项目选该员工为点客」才自动勾
+     * P4-B/D 右列键盘↔条互通；列宽~60
+     * P5-A/D R1–R7 人选占比；不互挤（删 I1）
+     * 散客默认女可切；权限 P-A：业绩查看码 + canUpdateAmountYn，不对齐角色提成表
+     * 单据类型统一壳：待确认 / 项目 / 产品 / 快捷 / 退单 / 作废 / 开卡 / 充值
+     */
+    const OPERATOR = "李敏";
+    const RATE = { "赵衡": 0.25, "李敏": 0.22, "王倩": 0.2, "周然": 0.18, "陈默": 0.15, "林屿": 0.12 };
+    const COOP = ["赵衡", "李敏", "王倩", "周然", "陈默", "林屿"];
+    const STATIONS = [
+      { id: "senior", lab: "大工", defPct: 100 },
+      { id: "mid", lab: "中工", defPct: 85 },
+      { id: "junior", lab: "小工", defPct: 75 },
+    ];
+    const BAR_TINTS = [
+      { fill: "#FFB3B8", pct: "#B83A44" },
+      { fill: "#FFE08A", pct: "#C99600" },
+      { fill: "#A8E0B8", pct: "#2F7A4F" },
+      { fill: "#A8C8F0", pct: "#2F5F9E" },
+    ];
+    const CHEV_SVG = '<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M2.2 4.2a.7.7 0 0 1 .99 0L6 6.99l2.81-2.8a.7.7 0 1 1 .99.99L6.5 8.48a.7.7 0 0 1-.99 0L2.2 5.19a.7.7 0 0 1 0-.99z"/></svg>';
+
+    // 上次该项目所选员工 / 比例 / 点客（仅 dianke===true 才自动勾）
+    const LAST_PICK = {
+      "设计师剪发": {
+        staff: ["王倩", "赵衡"],
+        pct: { "王倩": 60, "赵衡": 40 },
+        dianke: { "王倩": true, "赵衡": false },
+        stations: { senior: ["赵衡"], mid: ["王倩"], junior: [] },
+      },
+      "头皮护理": {
+        staff: ["周然", "陈默"],
+        pct: { "周然": 60, "陈默": 40 },
+        dianke: { "周然": false, "陈默": true },
+        stations: { senior: ["周然"], mid: ["陈默"], junior: [] },
+      },
+    };
+
+    const $ = (s, el = document) => el.querySelector(s);
+    const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+    const toast = (msg) => {
+      const t = $("#toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => (t.style.display = "none"), 1600);
+    };
+
+    const money = (n) => {
+      if (n == null || Number.isNaN(n)) return "—";
+      const s = Math.round(n * 100) / 100;
+      return "¥" + String(s).replace(/\.0$/, "").replace(/(\.\d)0$/, "$1");
+    };
+    const roundHalf = (n) => Math.round((Number(n) || 0) * 2) / 2;
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+
+    const ui = {
+      doc: "pending_paid", // 单据类型
+      mode: "paid", // paid | unpaid | done
+      guest: false,
+      guestGender: "女",
+      canConfirm: true, // receipt:add
+      permPerfView: true, // bookkeeping:list:performanceSetting
+      permUpdateAmt: true, // canUpdateAmountYn
+      permEditReceipt: true, // editReceiptYn
+      handNo: "12",
+      logOpen: false,
+      detailOpen: false,
+      shopMode: "average",
+      foldOpen: {},
+      drag: null,
+      tap: null,
+      keypad: null,
+      buf: "",
+    };
+
+    let items = [
+      { id: "i1", name: "设计师剪发", paid: 128, assigned: ["王倩", "赵衡"], people: [], stations: null },
+      { id: "i2", name: "头皮护理", paid: 88, assigned: [], people: [], stations: null },
+    ];
+    /** 快捷开单 · 订单级员工（对齐 contentMode=quick） */
+    let orderStaff = { id: "quick", name: "快捷开单", paid: 0, assigned: [], people: [], stations: null };
+    let contentMode = "items"; // items | quick
+    /** 小程序已付锁定金额；已支付/已确认下实付不随增删变动 */
+    const PAID_LOCKED = 198;
+    let orderPaidKeep = PAID_LOCKED;
+
+    const CATALOG = [
+      { name: "设计师剪发", paid: 128 },
+      { name: "头皮护理", paid: 88 },
+      { name: "烫发", paid: 298 },
+      { name: "染发", paid: 268 },
+      { name: "精油护理", paid: 168 },
+    ];
+    const TRASH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v10h-2V9zm4 0h2v10h-2V9zM7 9h2v10H7V9zm-1 12h12a1 1 0 0 0 1-1V8H5v12a1 1 0 0 0 1 1z"/></svg>';
+
+    function isPending() {
+      return ui.doc === "pending_paid" || ui.doc === "pending_unpaid";
+    }
+    function isCardDoc() {
+      return ui.doc === "card_open" || ui.doc === "card_recharge";
+    }
+    function canEditItems() {
+      // 待确认：开单权；已确认改项走改单 Yn（本原型仅待确认内联增删）
+      if (isPending()) return ui.canConfirm && ui.permEditReceipt;
+      return false;
+    }
+    function isPaidLike() {
+      return ui.mode === "paid" || ui.mode === "done";
+    }
+    function totalPaid() {
+      if (isPaidLike()) return PAID_LOCKED;
+      if (!items.length) return orderPaidKeep;
+      return items.reduce((s, it) => s + (Number(it.paid) || 0), 0);
+    }
+    function syncContentMode() {
+      if (!items.length) {
+        contentMode = "quick";
+        orderStaff.paid = totalPaid();
+        orderStaff.name = "快捷开单";
+      } else {
+        contentMode = "items";
+        if (!isPaidLike()) orderPaidKeep = totalPaid();
+      }
+    }
+    function renderItems() {
+      syncContentMode();
+      const list = $("#itemList");
+      const addBtn = $("#btnAddItem");
+      const toItems = $("#btnToItems");
+      const editable = canEditItems();
+      if (contentMode === "quick") {
+        list.innerHTML = `<div class="item is-quick">
+          <div class="quick-lab"><span class="bolt">闪</span>快捷开单</div>
+          <div class="p money">${money(totalPaid())}</div>
+        </div>`;
+        addBtn.classList.add("hidden");
+        toItems.classList.toggle("hidden", !editable);
+      } else {
+        list.innerHTML = items.map((it) => `<div class="item" data-id="${esc(it.id)}">
+          <div class="thumb">项目图</div>
+          <div>
+            <div class="t">${esc(it.name)}</div>
+            <div class="s">×1</div>
+          </div>
+          <div class="p money">${money(it.paid)}</div>
+          <button type="button" class="item-trash" data-del="${esc(it.id)}" ${editable ? "" : "disabled"} aria-label="删除">${TRASH_SVG}</button>
+        </div>`).join("");
+        addBtn.classList.toggle("hidden", !editable);
+        addBtn.disabled = !editable;
+        toItems.classList.add("hidden");
+      }
+      $("#paidAmount").textContent = money(totalPaid());
+    }
+
+    /** 实付明细：仅渲染有值行；空 / — / 0 不展示 */
+    const PAY_DETAIL_ROWS = [
+      { k: "活动优惠", v: "会员卡 9 折 −¥18" },
+      { k: "优惠券", v: "新人立减券 −¥10" },
+      { k: "联盟券", v: "—" },
+      { k: "微信支付", v: "¥100" },
+      { k: "会员卡本金", v: "¥80" },
+      { k: "会员卡赠金", v: "¥18" },
+    ];
+    function hasDetailValue(v) {
+      if (v == null) return false;
+      const s = String(v).trim();
+      if (!s || s === "—" || s === "-" || s === "－") return false;
+      if (/^¥?0+(\.0+)?$/.test(s)) return false;
+      return true;
+    }
+    function renderPayDetail() {
+      const mount = $("#detailRows");
+      if (!mount) return;
+      mount.innerHTML = PAY_DETAIL_ROWS.filter((r) => hasDetailValue(r.v))
+        .map((r) => `<div class="row"><span class="k">${esc(r.k)}</span><span class="v">${esc(r.v)}</span></div>`)
+        .join("");
+    }
+
+    /** P-A：有业绩查看权则可见全员提成；可改金额 Yn 则可改 */
+    function canSeeComm() {
+      return !!ui.permPerfView;
+    }
+    function canEditComm() {
+      return !!ui.permPerfView && !!ui.permUpdateAmt;
+    }
+    function canEditPerf() {
+      return !!ui.permPerfView && !!ui.permUpdateAmt;
+    }
+
+    function pickStaff(it) {
+      if (it.assigned && it.assigned.length) return [...it.assigned];
+      const last = LAST_PICK[it.name];
+      if (last && last.staff && last.staff.length) return [...last.staff];
+      return [OPERATOR];
+    }
+
+    function autoDianke(itemName, staffName) {
+      const last = LAST_PICK[itemName];
+      return !!(last && last.dianke && last.dianke[staffName] === true);
+    }
+
+    function nextTint(people) {
+      const used = people.filter((p) => p.active && p.tintIdx != null).map((p) => p.tintIdx);
+      if (!used.length) return 0;
+      return (Math.max(...used) + 1) % BAR_TINTS.length;
+    }
+
+    function fillAverage(it) {
+      const core = pickStaff(it);
+      const last = LAST_PICK[it.name];
+      let display = [...core];
+      if (core.length === 1) {
+        const pool = COOP.filter((n) => !display.includes(n));
+        while (display.length < 3 && pool.length) display.push(pool.shift());
+      } else if (
+        last && last.staff && last.staff.length >= 4 &&
+        core.length === last.staff.length &&
+        core.every((n) => last.staff.includes(n))
+      ) {
+        display = [...last.staff];
+      }
+      // 平均：展示池至少含合作序（示意全员条，未选中为姓名行）
+      COOP.forEach((n) => { if (!display.includes(n)) display.push(n); });
+
+      const activeSet = new Set(core);
+      const pctMap = {};
+      const active = [...activeSet];
+      if (active.length === 1) {
+        pctMap[active[0]] = 100;
+      } else if (active.length > 1) {
+        const canUseLast =
+          last && last.pct &&
+          active.length === Object.keys(last.pct).length &&
+          active.every((n) => last.pct[n] != null);
+        if (canUseLast) {
+          active.forEach((n) => (pctMap[n] = last.pct[n]));
+        } else {
+          const base = Math.floor(100 / active.length);
+          let rest = 100 - base * active.length;
+          active.forEach((n, i) => { pctMap[n] = base + (i === active.length - 1 ? rest : 0); });
+        }
+      }
+
+      let tintSeq = 0;
+      it.people = display.map((name) => {
+        const active = activeSet.has(name);
+        const p = {
+          name,
+          active,
+          dianke: active ? autoDianke(it.name, name) : false,
+          pct: active ? (pctMap[name] || 0) : 0,
+          tintIdx: active ? tintSeq++ % BAR_TINTS.length : null,
+          commissionFixed: null,
+        };
+        return p;
+      });
+      it.stations = null;
+    }
+
+    function fillStation(it) {
+      const last = LAST_PICK[it.name];
+      const core = pickStaff(it);
+      const stations = { senior: [], mid: [], junior: [] };
+      if (last && last.stations) {
+        STATIONS.forEach((st) => {
+          (last.stations[st.id] || []).forEach((name) => {
+            if (!core.includes(name) && !(it.assigned && it.assigned.length)) {
+              /* 历史工位但核心未含：仍带入历史 */
+            }
+            stations[st.id].push({
+              name,
+              active: true,
+              dianke: autoDianke(it.name, name),
+              pct: (last.pct && last.pct[name] != null) ? last.pct[name] : st.defPct,
+              tintIdx: null,
+              commissionFixed: null,
+              station: st.id,
+            });
+          });
+        });
+        // 若历史工位为空但有 core，推入大工
+        const flat = STATIONS.flatMap((st) => stations[st.id]);
+        if (!flat.length) {
+          core.forEach((name, i) => {
+            stations.senior.push({
+              name,
+              active: true,
+              dianke: autoDianke(it.name, name),
+              pct: i === 0 ? 100 : 85,
+              tintIdx: null,
+              commissionFixed: null,
+              station: "senior",
+            });
+          });
+        }
+      } else {
+        core.forEach((name, i) => {
+          const st = STATIONS[Math.min(i, STATIONS.length - 1)];
+          stations[st.id].push({
+            name,
+            active: true,
+            dianke: autoDianke(it.name, name),
+            pct: st.defPct,
+            tintIdx: null,
+            commissionFixed: null,
+            station: st.id,
+          });
+        });
+      }
+      STATIONS.forEach((st) => {
+        let seq = 0;
+        stations[st.id].forEach((p) => { p.tintIdx = seq++ % BAR_TINTS.length; });
+      });
+      it.stations = stations;
+      it.people = STATIONS.flatMap((st) => stations[st.id]);
+    }
+
+    function autofillAll() {
+      items.forEach((it) => {
+        if (ui.shopMode === "station") fillStation(it);
+        else fillAverage(it);
+      });
+    }
+
+    function perfOf(it, p) {
+      if (!p || !p.active) return 0;
+      return roundHalf((it.paid * (Number(p.pct) || 0)) / 100);
+    }
+    function commOf(it, p) {
+      if (!p || !p.active) return null;
+      if (p.commissionFixed != null && p.commissionFixed !== "") return Number(p.commissionFixed);
+      const rate = RATE[p.name];
+      if (rate == null) return null;
+      return Math.round(perfOf(it, p) * rate * 100) / 100;
+    }
+    function displayComm(it, p) {
+      if (!p || !p.active) return { text: "—", editable: false };
+      if (!canSeeComm()) return { text: "—", editable: false };
+      const c = commOf(it, p);
+      if (c == null) return { text: "—", editable: false };
+      return { text: money(c), editable: canEditComm() };
+    }
+    function tintOf(p) {
+      if (p && p.active && p.tintIdx != null) return BAR_TINTS[p.tintIdx % BAR_TINTS.length];
+      return { fill: "#E5E5EA", pct: "#929292" };
+    }
+    function pctLabelLeft(pct) {
+      return Math.max(8, Math.min(92, Number(pct) || 0));
+    }
+
+    function bubbleHtml() {
+      return '<span class="ibar__bubble-lab">业绩</span><span class="ibar__bubble-int">0</span><span class="ibar__bubble-dot">.</span><span class="ibar__bubble-dec">0</span>';
+    }
+    function setBubbleAmount(bubble, amount) {
+      if (!bubble) return;
+      const v = Number(amount);
+      const txt = (isFinite(v) ? Math.abs(v) : 0).toFixed(1);
+      const dot = txt.indexOf(".");
+      const iEl = bubble.querySelector(".ibar__bubble-int");
+      const fEl = bubble.querySelector(".ibar__bubble-dec");
+      if (iEl) iEl.textContent = (v < 0 ? "-" : "") + (dot < 0 ? txt : txt.slice(0, dot));
+      if (fEl) fEl.textContent = dot < 0 ? "0" : txt.slice(dot + 1);
+    }
+
+    function barHtml(it, p, ctx) {
+      const on = !!p.active;
+      const tint = tintOf(p);
+      const pct = on ? (Number(p.pct) || 0) : 0;
+      if (!on) {
+        return `<div class="ibar is-nameonly" data-ctx="${esc(ctx)}">
+          <div class="ibar__track" data-track="${esc(ctx)}">
+            <div class="ibar__nm">${esc(p.name)}</div>
+          </div>
+        </div>`;
+      }
+      return `<div class="ibar is-on${p.dianke ? " is-dk" : ""}" data-ctx="${esc(ctx)}"
+        style="--ibar-color:${tint.fill};--ibar-pct-color:${tint.pct}">
+        <div class="ibar__track" data-track="${esc(ctx)}">
+          <div class="ibar__fill" style="width:${pct}%">
+            <span class="ibar__handle" data-handle="${esc(ctx)}" aria-hidden="true"></span>
+          </div>
+          <div class="ibar__nm">${esc(p.name)}</div>
+          <span class="ibar__pct" style="left:${pctLabelLeft(pct)}%">${Math.round(pct)}%</span>
+          <button type="button" class="ibar__dk${p.dianke ? " is-on" : ""}" data-dk="${esc(ctx)}" aria-label="点客">
+            <span class="ibar__dk-lab">点客</span>
+          </button>
+          <button type="button" class="ibar__x" data-clear="${esc(ctx)}" aria-label="取消选中">×</button>
+          <div class="ibar__bubble" hidden>${bubbleHtml()}</div>
+        </div>
+      </div>`;
+    }
+
+    function foldPeople(list, foldKey) {
+      const open = !!ui.foldOpen[foldKey];
+      if (list.length <= 4 || open) return { show: list, more: true, open };
+      const active = list.filter((p) => p.active);
+      const inactiveSlots = Math.max(0, 3 - active.length);
+      const show = [];
+      let inactiveShown = 0;
+      list.forEach((p) => {
+        if (p.active) show.push(p);
+        else if (inactiveShown < inactiveSlots) {
+          show.push(p);
+          inactiveShown += 1;
+        }
+      });
+      return { show, more: show.length < list.length, open: false };
+    }
+
+    function personFromCtx(ctx) {
+      const [itemId, mode, a, b] = ctx.split("|");
+      const it = items.find((x) => x.id === itemId) || (itemId === orderStaff.id ? orderStaff : null);
+      if (!it) return null;
+      if (mode === "avg") {
+        const idx = Number(a);
+        return { it, p: it.people[idx], mode, idx };
+      }
+      const st = a;
+      const idx = Number(b);
+      const p = it.stations && it.stations[st] ? it.stations[st][idx] : null;
+      return { it, p, mode, st, idx };
+    }
+
+    function syncDomBar(ctx) {
+      const hit = personFromCtx(ctx);
+      if (!hit || !hit.p) return;
+      const { it, p } = hit;
+      const root = document.querySelector(`.ibar[data-ctx="${ctx}"]`);
+      if (!root || !p.active) {
+        renderPerf();
+        return;
+      }
+      const pct = Number(p.pct) || 0;
+      const fill = root.querySelector(".ibar__fill");
+      const pctEl = root.querySelector(".ibar__pct");
+      const bubble = root.querySelector(".ibar__bubble");
+      if (fill) fill.style.width = pct + "%";
+      if (pctEl) {
+        pctEl.style.left = pctLabelLeft(pct) + "%";
+        pctEl.textContent = Math.round(pct) + "%";
+      }
+      if (bubble && !bubble.hidden) {
+        setBubbleAmount(bubble, perfOf(it, p));
+        bubble.style.left = pct + "%";
+      }
+      $$(`[data-edit][data-ctx="${ctx}"]`).forEach((btn) => {
+        if (btn.dataset.edit === "perf") btn.textContent = money(perfOf(it, p));
+        if (btn.dataset.edit === "comm") {
+          const d = displayComm(it, p);
+          btn.textContent = d.text;
+          btn.classList.toggle("muted", d.text === "—");
+          btn.disabled = !d.editable;
+        }
+      });
+    }
+
+    function setPct(ctx, pct) {
+      const hit = personFromCtx(ctx);
+      if (!hit || !hit.p || !hit.p.active) return;
+      // 不互挤：只改当前人
+      hit.p.pct = Math.max(0, Math.min(100, Math.round((Number(pct) || 0) * 2) / 2));
+      hit.p.commissionFixed = null;
+      syncDomBar(ctx);
+    }
+
+    function activatePerson(it, p) {
+      if (p.active) return;
+      p.active = true;
+      p.pct = ui.shopMode === "average" ? 100 : (STATIONS.find((s) => s.id === p.station)?.defPct || 100);
+      p.dianke = autoDianke(it.name, p.name);
+      const scope = ui.shopMode === "average"
+        ? it.people
+        : (it.stations[p.station] || []);
+      p.tintIdx = nextTint(scope);
+    }
+
+    function renderAverageBlock(it) {
+      const foldKey = it.id + "|avg";
+      const { show, open } = foldPeople(it.people, foldKey);
+      const bars = `<div class="ibar-stack">${show.map((p) => {
+        const realIdx = it.people.indexOf(p);
+        return barHtml(it, p, `${it.id}|avg|${realIdx}`);
+      }).join("")}</div>`;
+
+      const valCol = `<div style="display:flex;flex-direction:column;">${show.map((p) => {
+        const realIdx = it.people.indexOf(p);
+        const ctx = `${it.id}|avg|${realIdx}`;
+        const on = !!p.active;
+        const perf = on ? money(perfOf(it, p)) : "—";
+        const d = displayComm(it, p);
+        return `<div style="display:grid;grid-template-columns:var(--col-w) var(--col-w);height:36px;align-items:center;gap:4px;">
+          <button type="button" class="val${on ? "" : " muted"}" data-edit="perf" data-ctx="${esc(ctx)}" ${on && canEditPerf() ? "" : "disabled"} style="height:36px">${perf}</button>
+          <button type="button" class="val${d.text === "—" ? " muted" : ""}" data-edit="comm" data-ctx="${esc(ctx)}" ${d.editable ? "" : "disabled"} style="height:36px">${d.text}</button>
+        </div>`;
+      }).join("")}</div>`;
+
+      const moreBtn = it.people.length > 4
+        ? `<button type="button" class="ibar-more${open ? " is-open" : ""}" data-fold="${esc(foldKey)}">${open ? "收起" : "展开"}（共${it.people.length}人）${CHEV_SVG}</button>`
+        : "";
+
+      return `<div class="perf-block" data-item="${it.id}">
+        <div class="perf-hd">
+          <div class="nm">${esc(it.name)}</div>
+          <div class="col">业绩</div>
+          <div class="col">提成</div>
+        </div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:8px 8px 4px;align-items:start;">
+          ${bars}
+          ${valCol}
+        </div>
+        ${moreBtn}
+      </div>`;
+    }
+
+    function renderStationBlock(it) {
+      let body = "";
+      STATIONS.forEach((st) => {
+        const list = (it.stations && it.stations[st.id]) || [];
+        body += `<div class="st-lab">${st.lab}</div>`;
+        if (!list.length) {
+          body += `<div class="perf-empty" style="padding-top:4px;padding-bottom:8px">暂无员工</div>`;
+          return;
+        }
+        const bars = `<div class="ibar-stack" style="margin:0 8px;">${list.map((p, i) => barHtml(it, p, `${it.id}|st|${st.id}|${i}`)).join("")}</div>`;
+        const valCol = `<div style="display:flex;flex-direction:column;padding-right:8px;">${list.map((p, i) => {
+          const ctx = `${it.id}|st|${st.id}|${i}`;
+          const perf = money(perfOf(it, p));
+          const d = displayComm(it, p);
+          return `<div style="display:grid;grid-template-columns:var(--col-w) var(--col-w);height:36px;align-items:center;gap:4px;">
+            <button type="button" class="val" data-edit="perf" data-ctx="${esc(ctx)}" ${canEditPerf() ? "" : "disabled"} style="height:36px">${perf}</button>
+            <button type="button" class="val${d.text === "—" ? " muted" : ""}" data-edit="comm" data-ctx="${esc(ctx)}" ${d.editable ? "" : "disabled"} style="height:36px">${d.text}</button>
+          </div>`;
+        }).join("")}</div>`;
+        body += `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:start;margin-bottom:8px;">${bars}${valCol}</div>`;
+      });
+      return `<div class="perf-block" data-item="${it.id}">
+        <div class="perf-hd">
+          <div class="nm">${esc(it.name)}</div>
+          <div class="col">业绩</div>
+          <div class="col">提成</div>
+        </div>
+        ${body}
+      </div>`;
+    }
+
+    function renderPerf() {
+      const mount = $("#perfMount");
+      const card = $("#perfCard");
+      if (!ui.permPerfView) {
+        card.classList.add("hidden");
+        mount.innerHTML = "";
+        return;
+      }
+      card.classList.remove("hidden");
+      syncContentMode();
+      if (isCardDoc()) {
+        orderStaff.paid = totalPaid();
+        orderStaff.name = ui.doc === "card_recharge" ? "充值业绩" : "开卡业绩";
+        if (!orderStaff.people.length) {
+          orderStaff.assigned = [OPERATOR];
+          if (ui.shopMode === "station") fillStation(orderStaff);
+          else fillAverage(orderStaff);
+        }
+        mount.innerHTML = ui.shopMode === "station"
+          ? renderStationBlock(orderStaff)
+          : renderAverageBlock(orderStaff);
+      } else if (contentMode === "quick" || ui.doc === "quick") {
+        orderStaff.paid = totalPaid();
+        orderStaff.name = "快捷开单";
+        if (!orderStaff.people.length) {
+          if (ui.shopMode === "station") fillStation(orderStaff);
+          else fillAverage(orderStaff);
+        }
+        mount.innerHTML = ui.shopMode === "station"
+          ? renderStationBlock(orderStaff)
+          : renderAverageBlock(orderStaff);
+      } else {
+        mount.innerHTML = items.map((it) => {
+          if (ui.shopMode === "station") return renderStationBlock(it);
+          return renderAverageBlock(it);
+        }).join("");
+      }
+      bindPerfEvents(mount);
+    }
+
+    function renderCardBiz() {
+      const card = $("#cardBizCard");
+      if (!isCardDoc()) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      if (ui.doc === "card_open") {
+        $("#cardBizTitle").textContent = "开卡信息";
+        $("#cardBizRows").innerHTML = `
+          <div class="row"><span class="k">卡名称</span><span class="v">储值尊享卡</span></div>
+          <div class="row"><span class="k">开卡金额</span><span class="v money">¥198</span></div>
+          <div class="row"><span class="k">赠金</span><span class="v money">¥20</span></div>
+          <div class="row"><span class="k">适用范围</span><span class="v">全场项目</span></div>`;
+      } else {
+        $("#cardBizTitle").textContent = "充值信息";
+        $("#cardBizRows").innerHTML = `
+          <div class="row"><span class="k">卡名称</span><span class="v">储值尊享卡</span></div>
+          <div class="row"><span class="k">充值金额</span><span class="v money">¥198</span></div>
+          <div class="row"><span class="k">充后余额</span><span class="v money">¥1,478</span></div>`;
+      }
+    }
+
+    function refreshConsume() {
+      const consumeCard = $("#itemList")?.closest(".card");
+      if (isCardDoc()) {
+        if (consumeCard) consumeCard.classList.add("hidden");
+      } else if (consumeCard) {
+        consumeCard.classList.remove("hidden");
+        renderItems();
+      }
+      renderCardBiz();
+      renderPerf();
+    }
+
+    function applyDocType(doc) {
+      ui.doc = doc;
+      ui.guest = false;
+      // 切换单据时清辅助态高亮
+      $$("#stateSeg button").forEach((b) => b.classList.remove("on"));
+      if (doc === "pending_paid") {
+        ui.mode = "paid";
+        ui.handNo = "12";
+        ui.canConfirm = true;
+        contentMode = "items";
+        if (!items.length) {
+          items = [
+            { id: "i1", name: "设计师剪发", paid: 128, assigned: ["王倩", "赵衡"], people: [], stations: null },
+            { id: "i2", name: "头皮护理", paid: 88, assigned: [], people: [], stations: null },
+          ];
+          autofillAll();
+        }
+      } else if (doc === "pending_unpaid") {
+        ui.mode = "unpaid";
+        ui.handNo = "12";
+        ui.canConfirm = true;
+      } else if (doc === "quick") {
+        ui.mode = "done";
+        ui.handNo = "12";
+        items = [];
+        contentMode = "quick";
+        orderStaff = { id: "quick", name: "快捷开单", paid: PAID_LOCKED, assigned: [], people: [], stations: null };
+      } else if (doc === "refund") {
+        ui.mode = "done";
+        ui.handNo = "";
+      } else if (doc === "void") {
+        ui.mode = "done";
+        ui.handNo = "";
+      } else if (doc === "card_open" || doc === "card_recharge") {
+        ui.mode = "done";
+        ui.handNo = "";
+        orderStaff.people = [];
+      } else {
+        // project / product
+        ui.mode = "done";
+        ui.handNo = "12";
+        contentMode = "items";
+        if (!items.length) {
+          items = [
+            { id: "i1", name: doc === "product" ? "护发精油" : "设计师剪发", paid: doc === "product" ? 88 : 128, assigned: ["王倩"], people: [], stations: null },
+          ];
+          autofillAll();
+        } else if (doc === "product") {
+          items[0].name = "护发精油";
+        }
+      }
+      applyState();
+      refreshConsume();
+    }
+
+    function hideBubbles() {
+      $$(".ibar__bubble").forEach((b) => { b.hidden = true; });
+    }
+
+    function showBubble(track, it, p) {
+      hideBubbles();
+      const bubble = track.querySelector(".ibar__bubble");
+      if (!bubble || !p.active) return;
+      const pct = Number(p.pct) || 0;
+      setBubbleAmount(bubble, perfOf(it, p));
+      bubble.style.left = pct + "%";
+      bubble.hidden = false;
+    }
+
+    function bindPerfEvents(mount) {
+      // fold
+      $$("[data-fold]", mount).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.fold;
+          ui.foldOpen[k] = !ui.foldOpen[k];
+          renderPerf();
+        });
+      });
+
+      // dk / clear / edit
+      mount.addEventListener("click", (e) => {
+        const dk = e.target.closest("[data-dk]");
+        if (dk) {
+          e.stopPropagation();
+          const hit = personFromCtx(dk.dataset.dk);
+          if (hit && hit.p && hit.p.active) {
+            hit.p.dianke = !hit.p.dianke;
+            renderPerf();
+          }
+          return;
+        }
+        const clr = e.target.closest("[data-clear]");
+        if (clr) {
+          e.stopPropagation();
+          const hit = personFromCtx(clr.dataset.clear);
+          if (hit && hit.p) {
+            if (ui.shopMode === "station") {
+              const arr = hit.it.stations[hit.st];
+              arr.splice(hit.idx, 1);
+              hit.it.people = STATIONS.flatMap((st) => hit.it.stations[st.id]);
+            } else {
+              hit.p.active = false;
+              hit.p.pct = 0;
+              hit.p.dianke = false;
+              hit.p.tintIdx = null;
+            }
+            renderPerf();
+          }
+          return;
+        }
+        const edit = e.target.closest("[data-edit]");
+        if (edit && !edit.disabled) {
+          openKeypad(edit.dataset.ctx, edit.dataset.edit);
+        }
+      });
+
+      // pointer: select / drag / hold bubble
+      mount.addEventListener("pointerdown", (e) => {
+        const track = e.target.closest("[data-track]");
+        if (!track) return;
+        const ctx = track.dataset.track;
+        const hit = personFromCtx(ctx);
+        if (!hit || !hit.p) return;
+        const { it, p } = hit;
+        const useHandle = !!e.target.closest("[data-handle]");
+
+        if (!p.active) {
+          activatePerson(it, p);
+          renderPerf();
+          return;
+        }
+
+        // tap cycle 点客 if no drag
+        ui.tap = { ctx, x: e.clientX, y: e.clientY, t: Date.now(), moved: false, useHandle };
+        showBubble(track, it, p);
+
+        ui.drag = {
+          pointerId: e.pointerId,
+          ctx,
+          startX: e.clientX,
+          startPct: Number(p.pct) || 0,
+          useHandle,
+          track,
+        };
+        try { track.setPointerCapture(e.pointerId); } catch (_) {}
+        e.preventDefault();
+      });
+
+      mount.addEventListener("pointermove", (e) => {
+        if (!ui.drag || e.pointerId !== ui.drag.pointerId) return;
+        const dx = e.clientX - ui.drag.startX;
+        if (Math.abs(dx) > 4) {
+          if (ui.tap) ui.tap.moved = true;
+        }
+        const rect = ui.drag.track.getBoundingClientRect();
+        const usable = Math.max(1, rect.width);
+        let next;
+        if (ui.drag.useHandle) {
+          next = Math.max(0, Math.min(100, ui.drag.startPct + (dx / usable) * 100));
+        } else {
+          next = Math.max(0, Math.min(100, ((e.clientX - rect.left) / usable) * 100));
+        }
+        setPct(ui.drag.ctx, next);
+        const hit = personFromCtx(ui.drag.ctx);
+        if (hit) showBubble(ui.drag.track, hit.it, hit.p);
+      });
+
+      const endDrag = (e) => {
+        if (!ui.drag || (e && e.pointerId !== ui.drag.pointerId)) return;
+        const drag = ui.drag;
+        ui.drag = null;
+        const tap = ui.tap;
+        ui.tap = null;
+        hideBubbles();
+        // 点已选中条（无拖动）→ 切换点客
+        if (tap && !tap.moved && !tap.useHandle && Date.now() - tap.t < 400) {
+          const hit = personFromCtx(tap.ctx);
+          if (hit && hit.p && hit.p.active) {
+            hit.p.dianke = !hit.p.dianke;
+            renderPerf();
+          }
+        }
+      };
+      mount.addEventListener("pointerup", endDrag);
+      mount.addEventListener("pointercancel", endDrag);
+    }
+
+    function openKeypad(ctx, kind) {
+      const hit = personFromCtx(ctx);
+      if (!hit || !hit.p || !hit.p.active) return;
+      if (kind === "comm" && !canEditComm()) {
+        toast("无编辑权限，请联系店主");
+        return;
+      }
+      if (kind === "perf" && !canEditPerf()) {
+        toast("无编辑权限，请联系店主");
+        return;
+      }
+      ui.keypad = { ctx, kind };
+      ui.buf = kind === "perf" ? String(perfOf(hit.it, hit.p)) : String(commOf(hit.it, hit.p) ?? 0);
+      $("#keypadTitle").textContent = kind === "perf" ? "修改业绩" : "修改提成";
+      $("#keypadDisplay").textContent = ui.buf;
+      $("#keypadSheet").classList.add("show");
+    }
+    function closeKeypad() {
+      $("#keypadSheet").classList.remove("show");
+      ui.keypad = null;
+      ui.buf = "";
+    }
+    function applyKeypad() {
+      if (!ui.keypad) return;
+      const hit = personFromCtx(ui.keypad.ctx);
+      if (!hit || !hit.p) return closeKeypad();
+      const n = Number(ui.buf);
+      if (!isFinite(n) || n < 0) return toast("请输入有效金额");
+      if (ui.keypad.kind === "perf") {
+        // 反算 %，不互挤
+        const pct = hit.it.paid > 0 ? (n / hit.it.paid) * 100 : 0;
+        hit.p.pct = Math.max(0, Math.min(100, Math.round(pct * 2) / 2));
+        hit.p.commissionFixed = null;
+      } else {
+        hit.p.commissionFixed = Math.round(n * 100) / 100;
+      }
+      closeKeypad();
+      renderPerf();
+    }
+
+    $("#keypadGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-k]");
+      if (!btn) return;
+      const k = btn.dataset.k;
+      if (k === "ok") return applyKeypad();
+      if (k === "del") {
+        ui.buf = ui.buf.slice(0, -1) || "0";
+      } else if (k === ".") {
+        if (!ui.buf.includes(".")) ui.buf += ".";
+      } else {
+        if (ui.buf === "0") ui.buf = k;
+        else ui.buf += k;
+      }
+      $("#keypadDisplay").textContent = ui.buf;
+    });
+    $("#keypadCancel").addEventListener("click", closeKeypad);
+    $("#keypadSheet").addEventListener("click", (e) => {
+      if (e.target.id === "keypadSheet") closeKeypad();
+    });
+
+    function setTitle() {
+      const handEl = $("#titleHand");
+      if (ui.handNo) {
+        handEl.textContent = ui.handNo;
+        handEl.classList.remove("hidden");
+      } else {
+        handEl.textContent = "";
+        handEl.classList.add("hidden");
+      }
+    }
+
+    function syncPaidToggle() {
+      const btn = $("#paidToggle");
+      const panel = $("#detailPanel");
+      const unpaid = ui.mode === "unpaid";
+      btn.classList.toggle("no-chev", unpaid);
+      btn.disabled = unpaid;
+      if (unpaid) {
+        ui.detailOpen = false;
+        panel.classList.remove("open");
+        btn.classList.remove("is-open");
+        btn.setAttribute("aria-expanded", "false");
+      } else {
+        panel.classList.toggle("open", ui.detailOpen);
+        btn.classList.toggle("is-open", ui.detailOpen);
+        btn.setAttribute("aria-expanded", ui.detailOpen ? "true" : "false");
+      }
+    }
+
+    function applyState() {
+      $("#memberCard").classList.toggle("hidden", ui.guest);
+      $("#guestCard").classList.toggle("hidden", !ui.guest);
+      setTitle();
+
+      const main = $("#statusMain");
+      const sub = $("#statusSub");
+      const payTag = $("#payTag");
+      const confirm = $("#btnConfirm");
+      const payRow = $("#metaPayRow");
+
+      if (ui.mode === "paid") {
+        main.textContent = "待确认";
+        sub.textContent = "请核对顾客、项目与业绩后确认";
+        payTag.classList.remove("hidden", "is-unpaid");
+        payTag.textContent = "已支付";
+        $("#metaOrderTime").textContent = "今天 11:20";
+        $("#metaPayTime").textContent = "今天 11:22";
+        payRow.classList.remove("hidden");
+        confirm.classList.remove("hidden");
+        confirm.disabled = !ui.canConfirm;
+      } else if (ui.mode === "unpaid") {
+        main.textContent = "待确认";
+        sub.textContent = "请核对顾客、项目与业绩后确认";
+        payTag.classList.remove("hidden");
+        payTag.classList.add("is-unpaid");
+        payTag.textContent = "未支付";
+        $("#metaOrderTime").textContent = "今天 11:05";
+        payRow.classList.add("hidden");
+        confirm.classList.remove("hidden");
+        confirm.disabled = !ui.canConfirm;
+      } else {
+        main.textContent = "已确认";
+        sub.textContent = "";
+        payTag.classList.add("hidden");
+        $("#metaOrderTime").textContent = "今天 11:20";
+        $("#metaPayTime").textContent = "今天 11:22";
+        payRow.classList.remove("hidden");
+        confirm.classList.add("hidden");
+      }
+      // 状态主文案按单据类型微调
+      if (ui.doc === "refund") {
+        main.textContent = "退单流水";
+        sub.textContent = "";
+        payTag.classList.add("hidden");
+      } else if (ui.doc === "void") {
+        main.textContent = "作废流水";
+        sub.textContent = "";
+        payTag.classList.add("hidden");
+      } else if (ui.doc === "card_open") {
+        main.textContent = "开卡完成";
+        sub.textContent = "";
+        payTag.classList.add("hidden");
+      } else if (ui.doc === "card_recharge") {
+        main.textContent = "充值完成";
+        sub.textContent = "";
+        payTag.classList.add("hidden");
+      } else if (ui.mode === "done" && !ui.guest) {
+        if (ui.doc === "product") main.textContent = "已确认·产品";
+        else if (ui.doc === "quick") main.textContent = "已确认·快捷开单";
+        else if (ui.doc === "project") main.textContent = "已确认·项目";
+      }
+
+      syncPaidToggle();
+      const g = ui.guestGender;
+      $("#guestAvatar").textContent = g;
+      $("#guestName").textContent = "散客" + g;
+      $$("#guestGenderSeg button").forEach((b) => b.classList.toggle("on", b.dataset.gender === g));
+      renderItems();
+      renderCardBiz();
+      renderPerf();
+    }
+
+    $("#paidToggle").addEventListener("click", () => {
+      if (ui.mode === "unpaid") return;
+      ui.detailOpen = !ui.detailOpen;
+      syncPaidToggle();
+    });
+
+    $("#docSeg").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-doc]");
+      if (!btn) return;
+      $$("#docSeg button").forEach((b) => b.classList.remove("on"));
+      btn.classList.add("on");
+      applyDocType(btn.dataset.doc);
+    });
+
+    $("#stateSeg").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-state]");
+      if (!btn) return;
+      const s = btn.dataset.state;
+      const on = !btn.classList.contains("on");
+      $$("#stateSeg button").forEach((b) => b.classList.remove("on"));
+      if (!on) {
+        // 取消辅助态
+        if (isPending()) ui.mode = ui.doc === "pending_unpaid" ? "unpaid" : "paid";
+        else ui.mode = "done";
+        ui.guest = false;
+        ui.canConfirm = true;
+        if (ui.doc !== "refund" && ui.doc !== "void" && !isCardDoc()) ui.handNo = "12";
+        applyState();
+        refreshConsume();
+        return;
+      }
+      btn.classList.add("on");
+      if (s === "guest") {
+        ui.guest = true;
+        if (isPending()) ui.mode = "paid";
+      } else if (s === "noperm") {
+        ui.guest = false;
+        ui.canConfirm = false;
+        if (isPending()) ui.mode = "paid";
+      } else if (s === "nohand") {
+        ui.guest = false;
+        ui.canConfirm = true;
+        ui.handNo = "";
+        if (isPending()) ui.mode = "paid";
+      }
+      applyState();
+      refreshConsume();
+    });
+
+    $("#shopSeg").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-shop]");
+      if (!btn) return;
+      [...$("#shopSeg").querySelectorAll("button")].forEach((b) => b.classList.remove("on"));
+      btn.classList.add("on");
+      ui.shopMode = btn.dataset.shop;
+      autofillAll();
+      orderStaff.people = [];
+      orderStaff.stations = null;
+      refreshConsume();
+      applyState();
+    });
+
+    $("#itemList").addEventListener("click", (e) => {
+      const del = e.target.closest("[data-del]");
+      if (del && canEditItems()) {
+        const id = del.dataset.del;
+        const sumBefore = items.reduce((s, it) => s + (Number(it.paid) || 0), 0);
+        items = items.filter((x) => x.id !== id);
+        if (!items.length) {
+          if (!isPaidLike()) orderPaidKeep = sumBefore;
+          orderStaff = { id: "quick", name: "快捷开单", paid: totalPaid(), assigned: [], people: [], stations: null };
+        }
+        refreshConsume();
+        return;
+      }
+    });
+
+    function openAddItem() {
+      if (!canEditItems()) return;
+      const box = $("#addItemList");
+      box.innerHTML = CATALOG.map((c, i) =>
+        `<button class="item" type="button" data-add="${i}">${esc(c.name)} · ${money(c.paid)}</button>`
+      ).join("");
+      $("#addItemSheet").classList.add("show");
+    }
+    function closeAddItem() {
+      $("#addItemSheet").classList.remove("show");
+    }
+    $("#btnAddItem").addEventListener("click", openAddItem);
+    $("#btnToItems").addEventListener("click", openAddItem);
+    $("#addItemCancel").addEventListener("click", closeAddItem);
+    $("#addItemSheet").addEventListener("click", (e) => {
+      if (e.target.id === "addItemSheet") closeAddItem();
+      const btn = e.target.closest("[data-add]");
+      if (!btn) return;
+      const cat = CATALOG[Number(btn.dataset.add)];
+      if (!cat) return;
+      const it = {
+        id: "i" + Date.now(),
+        name: cat.name,
+        paid: cat.paid,
+        assigned: [],
+        people: [],
+        stations: null,
+      };
+      if (ui.shopMode === "station") fillStation(it);
+      else fillAverage(it);
+      items.push(it);
+      if (!isPaidLike()) orderPaidKeep = totalPaid();
+      orderStaff.people = [];
+      closeAddItem();
+      refreshConsume();
+    });
+
+    $("#permSeg").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-perm]");
+      if (!btn) return;
+      btn.classList.toggle("on");
+      const on = btn.classList.contains("on");
+      if (btn.dataset.perm === "perfView") ui.permPerfView = on;
+      if (btn.dataset.perm === "updateAmt") ui.permUpdateAmt = on;
+      if (btn.dataset.perm === "editReceipt") ui.permEditReceipt = on;
+      refreshConsume();
+      applyState();
+    });
+
+    $("#guestGenderSeg").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-gender]");
+      if (!btn) return;
+      ui.guestGender = btn.dataset.gender;
+      applyState();
+      toast("已切换为散客" + ui.guestGender);
+    });
+
+    $("#btnToggleLog").addEventListener("click", () => {
+      ui.logOpen = !ui.logOpen;
+      $("#logBody").classList.toggle("open", ui.logOpen);
+      $("#btnToggleLog").textContent = ui.logOpen ? "收起" : "展开";
+    });
+
+    const openMore = () => $("#moreSheet").classList.add("show");
+    const closeMore = () => $("#moreSheet").classList.remove("show");
+    $("#btnMore").addEventListener("click", openMore);
+    $("#btnTopMore").addEventListener("click", openMore);
+    $("#moreCancel").addEventListener("click", closeMore);
+    $("#moreSheet").addEventListener("click", (e) => {
+      if (e.target.id === "moreSheet") closeMore();
+      const act = e.target.closest("[data-act]");
+      if (!act) return;
+      closeMore();
+      if (act.dataset.act === "staff") {
+        if (contentMode === "quick") {
+          orderStaff.assigned = ["周然"];
+          orderStaff.people = [];
+          if (ui.shopMode === "station") fillStation(orderStaff);
+          else fillAverage(orderStaff);
+        } else {
+          const it = items[0];
+          if (!it) return toast("请先添加项目");
+          it.assigned = ["周然"];
+          autofillAll();
+        }
+        refreshConsume();
+        toast("已更新服务员工并重算业绩");
+        return;
+      }
+      const map = {
+        change: "更换顾客",
+        void: "作废",
+        print: "打印小票",
+        refund: "退款",
+        edit: "修改订单",
+      };
+      toast(map[act.dataset.act] || "");
+    });
+
+    $("#btnRightsMore").addEventListener("click", () => toast("会员权益"));
+    $("#btnChangeMember").addEventListener("click", () => toast("更换顾客"));
+    $("#btnPickGuest").addEventListener("click", () => toast("选择顾客"));
+    $("#btnConfirm").addEventListener("click", () => {
+      if (!ui.canConfirm || !isPending()) return;
+      syncContentMode();
+      if (!items.length || contentMode === "quick") {
+        toast(ui.mode === "unpaid"
+          ? "已确认 → 项目流水·快捷开单，并收款"
+          : "已确认 → 离开待确认，进入项目流水·快捷开单");
+        return;
+      }
+      const hasProduct = items.some((it) => /精油|产品|护发/.test(it.name));
+      const hasProject = items.some((it) => !/精油|产品|护发/.test(it.name));
+      let dest = "项目流水";
+      if (hasProduct && !hasProject) dest = "产品流水";
+      else if (hasProduct && hasProject) dest = "项目/产品流水";
+      toast((ui.mode === "unpaid" ? "确认并收款 → " : "已确认 → 离开待确认，进入") + dest);
+    });
+
+    autofillAll();
+    renderPayDetail();
+    applyDocType("pending_paid");
+  </script>
+</body>
+</html>
