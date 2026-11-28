@@ -39,26 +39,132 @@
       position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
       height: 48px; padding: 0 12px; background: #fff; border-bottom: 1px solid var(--line);
     }
-    .toolbar .back { width: 32px; height: 32px; border: 0; background: transparent; font-size: 20px; }
-    .toolbar h1 { margin: 0; font-size: 17px; font-weight: 400; display: flex; gap: 6px; align-items: baseline; }
+    .toolbar .back {
+      position: relative; z-index: 1; width: 32px; height: 32px; border: 0; background: transparent; font-size: 20px;
+    }
+    .toolbar h1 {
+      margin: 0; font-size: 17px; font-weight: 400; display: flex; gap: 6px; align-items: baseline;
+      position: absolute; left: 50%; transform: translateX(-50%);
+      max-width: calc(100% - 96px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .toolbar .hand-no { font-weight: 700; }
     .toolbar .title-txt { font-weight: 600; }
-    .toolbar .ghost { border: 0; background: transparent; color: var(--muted); font-size: 13px; }
+    .toolbar .ghost {
+      position: relative; z-index: 1; min-width: 32px; height: 32px; border: 0; background: transparent;
+      color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; justify-content: center;
+    }
 
     /* 状态+会员通栏 */
     .hero {
       background: #fff; padding: 14px 16px 16px;
     }
-    .hero .main-row { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; flex-wrap: wrap; }
+    .hero .main-row {
+      position: relative; display: flex; align-items: center; gap: 8px; margin: 0 0 10px; flex-wrap: wrap;
+      padding-right: 84px; min-height: 36px;
+    }
     .hero .main { font-size: 22px; font-weight: 700; margin: 0; }
     .pay-tag {
       display: inline-flex; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;
       background: #fff2f2; color: var(--brand);
     }
     .pay-tag.is-unpaid { background: #f5f5f5; color: #595959; }
+    .pay-tag.is-muted { background: #f5f5f5; color: #8c8c8c; }
     .hero .sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .status-stamp {
+      position: absolute; right: 4px; top: -2px; z-index: 2;
+      min-width: 72px; height: 72px; padding: 0 6px; box-sizing: border-box;
+      border: 2.5px solid rgba(140,140,140,.5); border-radius: 50%;
+      color: rgba(120,120,120,.72); font-size: 13px; font-weight: 700;
+      display: none; align-items: center; justify-content: center; text-align: center;
+      transform: rotate(-22deg); pointer-events: none; letter-spacing: 1px; line-height: 1.15;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 58%, rgba(140,140,140,.08) 59%, transparent 62%),
+        repeating-radial-gradient(circle at 50% 50%, transparent 0 9px, rgba(140,140,140,.06) 9px 10px);
+      text-shadow: 0 0 0 currentColor;
+    }
+    .status-stamp.show { display: flex; }
+    .status-stamp.is-partial {
+      border-color: rgba(212,136,6,.55); color: rgba(196,120,10,.78);
+      background:
+        radial-gradient(circle at 50% 50%, transparent 58%, rgba(212,136,6,.1) 59%, transparent 62%),
+        repeating-radial-gradient(circle at 50% 50%, transparent 0 9px, rgba(212,136,6,.07) 9px 10px);
+    }
+    .status-stamp.is-void {
+      border-color: rgba(243,47,65,.45); color: rgba(200,40,55,.72);
+      background:
+        radial-gradient(circle at 50% 50%, transparent 58%, rgba(243,47,65,.1) 59%, transparent 62%),
+        repeating-radial-gradient(circle at 50% 50%, transparent 0 9px, rgba(243,47,65,.07) 9px 10px);
+    }
+    .refund-meta {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+      display: grid; gap: 8px;
+    }
+    .refund-meta .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+    .refund-meta .k { color: var(--muted); }
+    .refund-meta .v { text-align: right; }
+    .perf-hint {
+      display: flex; align-items: flex-start; gap: 6px; margin: 0 0 12px;
+      padding: 8px 10px; border-radius: 8px; background: #f4f4f4; font-size: 12px; color: #333; line-height: 1.4;
+    }
+    .perf-hint .ico {
+      flex: none; width: 14px; height: 14px; margin-top: 1px; border-radius: 50%;
+      background: #929292; color: #fff; font-size: 10px; font-weight: 700;
+      display: grid; place-items: center;
+    }
+    .util-card .util-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px;
+    }
+    .util-card .util-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .util-card .util-row:first-child { padding-top: 0; }
+    .util-card .util-k { color: var(--ink); font-weight: 500; }
+    .util-card .util-k.is-muted { color: var(--muted); font-weight: 500; }
+    .util-card .util-v { color: var(--muted); font-size: 13px; text-align: right; flex: 1; }
+    .util-card .util-debt {
+      display: inline-flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0;
+    }
+    .util-card .util-debt .util-amt {
+      font-size: 14px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums;
+    }
+    .util-card .util-go {
+      border: 0; background: transparent; color: var(--ok); font-size: 13px; padding: 0; cursor: pointer; flex: none;
+    }
+    .util-card .btn-pill {
+      flex: none; height: 28px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--brand); background: #fff; color: var(--brand);
+      font-size: 13px; font-weight: 500; cursor: pointer; line-height: 26px;
+    }
+    .util-card .sign-thumb {
+      flex: none; width: 40px; height: 40px; border-radius: 6px; object-fit: cover;
+      border: 1px solid var(--line); background: #fafafa; display: block; cursor: pointer; padding: 0;
+    }
+    .util-card .log-block { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .util-card .log-block.is-empty-top { border-top: 0; padding-top: 0; margin-top: 0; }
+    .val.is-neg { color: var(--brand); }
+    .bolt {
+      width: 18px; height: 18px; border-radius: 4px; background: #FF571A; color: #fff;
+      display: inline-grid; place-items: center; flex: none;
+    }
+    .bolt svg { width: 11px; height: 11px; display: block; }
+    .dialog-mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none;
+      align-items: center; justify-content: center; z-index: 55; padding: 24px;
+    }
+    .dialog-mask.show { display: flex; }
+    .dialog {
+      width: 100%; max-width: 300px; background: #fff; border-radius: 14px; padding: 20px 16px 14px;
+      text-align: center;
+    }
+    .dialog-title { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
+    .dialog-body { margin: 0 0 16px; font-size: 14px; color: #595959; line-height: 1.4; }
+    .dialog-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dialog-acts button {
+      height: 40px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .dialog-acts .no { background: #f5f5f5; color: #333; }
+    .dialog-acts .yes { background: var(--brand); color: #fff; }
     .mem {
-      display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 10px; align-items: center;
+      display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 10px 12px; align-items: center;
     }
     .avatar {
       width: 48px; height: 48px; border-radius: 50%;
@@ -68,9 +174,15 @@
     .avatar.guest { background: #cfcfcf; }
     .mem .nm { font-size: 16px; font-weight: 600; }
     .mem .phone { font-size: 13px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .mem .bals { text-align: right; }
-    .mem .bal-lab { font-size: 11px; color: var(--muted); }
-    .mem .bal-num { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .mem .bals {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 0;
+    }
+    .mem .bal-row {
+      display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 6px;
+      white-space: nowrap; max-width: 100%;
+    }
+    .mem .bal-lab { font-size: 12px; color: var(--muted); font-weight: 400; }
+    .mem .bal-num { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
     .mem-more {
       display: block; width: 100%; margin-top: 10px; border: 0; background: transparent;
       color: var(--ok); font-size: 13px; padding: 0; cursor: pointer; text-align: right;
@@ -104,21 +216,27 @@
       display: grid; place-items: center; font-size: 10px; color: var(--muted); text-align: center; padding: 4px;
     }
     .thumbs-meta { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; padding-left: 4px; }
+    .item-block { padding: 8px 0; border-bottom: .5px solid rgba(60,60,67,.08); }
+    .item-block:last-of-type { border-bottom: 0; }
     .item-vert {
       display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center;
-      padding: 8px 0; cursor: pointer;
+      cursor: pointer;
     }
     .item-vert .t { font-size: 14px; font-weight: 600; }
     .item-vert .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .item-vert .p { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .item-bene { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .item-bene__card {
+      display: flex; align-items: center; gap: 10px;
+      background: #f5f5f5; border-radius: 8px; padding: 10px 12px;
+      font-size: 13px; color: var(--ink);
+    }
+    .item-bene__card .nm { flex: 1; min-width: 0; }
+    .item-bene__card .amt { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
     .quick-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; padding: 4px 0;
     }
     .quick-lab { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
-    .bolt {
-      width: 18px; height: 18px; border-radius: 4px; background: #FF571A; color: #fff;
-      font-size: 11px; font-weight: 700; display: grid; place-items: center;
-    }
     .price-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
@@ -130,8 +248,10 @@
     .price-left .chev { width: 14px; height: 14px; color: #929292; transition: transform .18s ease; }
     .price-left.is-open .chev { transform: rotate(180deg); }
     .price-right { display: flex; align-items: baseline; gap: 10px; font-size: 13px; }
-    .price-right .disc { color: var(--muted); }
+    .price-right .disc { color: var(--brand); }
     .price-right .disc b { color: var(--brand); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .price-right .paid-wrap { display: inline-flex; align-items: baseline; gap: 4px; }
+    .price-right .paid-lab { font-size: 13px; color: var(--muted); font-weight: 500; }
     .price-right .paid { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .gray-box {
       margin-top: 10px; background: #f5f5f5; border-radius: 8px; padding: 12px;
@@ -254,9 +374,55 @@
     }
     .ibar-more {
       width: 100%; margin-top: 8px; border: 0; background: none; font-size: 12px; color: #929292;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 2px;
     }
+    .ibar-more .chev { width: 14px; height: 14px; color: #929292; transition: transform .18s ease; flex: none; }
+    .ibar-more.is-open .chev { transform: rotate(180deg); }
     .st-lab { font-size: 12px; color: #929292; padding: 8px 0 4px; }
+    .st-main { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+    .st-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+    .st-slot {
+      height: 32px; min-width: 56px; padding: 0 10px;
+      border: 1px dashed #C7C7CC; border-radius: 8px; background: #FAFAFA;
+      font: inherit; font-size: 18px; font-weight: 400; color: #929292; line-height: 1;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .staff-pick-body { max-height: 42vh; overflow: auto; margin: 0 -4px; padding: 0 4px; }
+    .staff-pick-row {
+      display: flex; align-items: center; gap: 12px; padding: 14px 0;
+      border-bottom: .5px solid rgba(60,60,67,.1); cursor: pointer;
+    }
+    .staff-pick-row:last-child { border-bottom: 0; }
+    .staff-pick-row__nm { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: var(--ink); }
+    .staff-pick-dk {
+      flex: none; width: 28px; height: 28px; padding: 0; border: 1px solid #C7C7CC;
+      border-radius: 50%; background: #fff; color: transparent; font: inherit;
+      font-size: 10px; font-weight: 700; overflow: hidden; cursor: pointer;
+      transition: width .18s ease, border-radius .18s ease, background .18s ease, border-color .18s ease, color .15s ease;
+    }
+    .staff-pick-dk span { opacity: 0; transition: opacity .12s ease; }
+    .staff-pick-dk.is-on {
+      width: 40px; height: 26px; border-radius: 16px; border: .5px solid #1B6B4A;
+      background: rgba(200,230,208,.85); color: #1B6B4A;
+    }
+    .staff-pick-dk.is-on span { opacity: 1; }
+    .staff-pick-switch { flex: none; border: 0; background: none; padding: 0; cursor: pointer; }
+    .staff-pick-switch__track {
+      position: relative; display: block; width: 40px; height: 24px; border-radius: 12px;
+      background: #E5E5EA; transition: background .2s ease;
+    }
+    .staff-pick-switch__knob {
+      position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
+      background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.18); transition: transform .2s ease;
+    }
+    .staff-pick-switch.is-on .staff-pick-switch__track { background: #34C759; }
+    .staff-pick-switch.is-on .staff-pick-switch__knob { transform: translateX(16px); }
+    .staff-pick-foot { display: flex; gap: 10px; margin-top: 12px; }
+    .staff-pick-foot button {
+      flex: 1; height: 48px; border: 0; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .staff-pick-foot .sec { background: #F2F2F7; color: var(--ink); }
+    .staff-pick-foot .main { background: var(--brand); color: #fff; }
 
     /* 修改记录 */
     .log-card .log-hd { display: none; margin-bottom: 10px; }
@@ -280,6 +446,7 @@
     }
     .btn { height: 44px; border-radius: 10px; border: 0; font-size: 15px; font-weight: 600; }
     .btn.more { flex: 0 0 88px; background: #f5f5f5; color: #333; }
+    .btn.abort { flex: 1; background: #f5f5f5; color: #333; }
     .btn.primary { flex: 1; background: var(--brand); color: #fff; }
     .btn.primary:disabled { opacity: .4; }
 
@@ -336,9 +503,10 @@
     .dual-bar .actions .ok { background: var(--brand); color: #fff; }
 
     .toast {
-      position: absolute; left: 50%; bottom: 110px; transform: translateX(-50%);
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
       background: rgba(0,0,0,.78); color: #fff; padding: 8px 14px; border-radius: 8px;
       font-size: 13px; display: none; z-index: 50; max-width: 80%; text-align: center;
+      pointer-events: none;
     }
     .hidden { display: none !important; }
     .money { font-variant-numeric: tabular-nums; }
@@ -355,6 +523,7 @@
         <button type="button" data-doc="product">已确认·产品</button>
         <button type="button" data-doc="quick">已确认·快捷</button>
         <button type="button" data-doc="refund">退单</button>
+        <button type="button" data-doc="refund_partial">退单·部分</button>
         <button type="button" data-doc="void">作废</button>
         <button type="button" data-doc="card_open">开卡</button>
         <button type="button" data-doc="card_recharge">充值</button>
@@ -365,6 +534,8 @@
         <button type="button" data-state="noperm">无开单权</button>
         <button type="button" data-state="nohand">无手牌</button>
         <button type="button" data-state="nolog">无修改记录</button>
+        <button type="button" data-state="debt">有欠款</button>
+        <button type="button" data-state="nosign">无签名</button>
       </div>
       <p class="lab">店级分配</p>
       <div class="seg" id="shopSeg">
@@ -377,13 +548,15 @@
         <button type="button" data-perm="updateAmt" class="on">可改金额</button>
         <button type="button" data-perm="editReceipt" class="on">可改单据</button>
         <button type="button" data-perm="print" class="on">可打印</button>
+        <button type="button" data-perm="cancel" class="on">可作废</button>
+        <button type="button" data-perm="refund" class="on">可退款</button>
       </div>
     </aside>
 
     <div class="stage" id="app">
       <header class="toolbar">
         <button class="back" type="button" aria-label="返回">‹</button>
-        <h1><span class="hand-no" id="titleHand">12</span><span class="title-txt">订单详情</span></h1>
+        <h1><span class="hand-no" id="titleHand">#112</span><span class="title-txt" id="titleTxt">订单详情</span></h1>
         <button class="ghost" type="button" id="btnTopMore">···</button>
       </header>
 
@@ -391,9 +564,11 @@
         <div class="main-row">
           <p class="main" id="statusMain">待确认</p>
           <span class="pay-tag" id="payTag">已支付</span>
+          <span class="status-stamp" id="statusStamp" aria-hidden="true"></span>
         </div>
         <p class="sub" id="statusSub">请核对顾客、项目与业绩后确认</p>
         <div id="memberMount"></div>
+        <div class="refund-meta hidden" id="refundMeta"></div>
       </div>
 
       <section class="section">
@@ -405,25 +580,32 @@
         </div>
         <div class="card" id="perfCard">
           <h2 class="card-title">配置本单的业绩提成</h2>
+          <div id="perfHint" class="perf-hint hidden"><span class="ico">!</span><span id="perfHintTxt"></span></div>
           <div id="perfMount"></div>
         </div>
-        <div class="card log-card" id="logCard">
-          <div class="log-hd"><h2>修改记录</h2></div>
-          <div id="logMount"></div>
-          <button type="button" class="log-toggle" id="btnToggleLog">展开全部</button>
+        <div class="card util-card hidden" id="signCard"><div id="signMount"></div></div>
+        <div class="card util-card hidden" id="refundLogCard"><div id="refundLogMount"></div></div>
+        <div class="card util-card log-card hidden" id="editCard">
+          <div id="editMount"></div>
+          <div class="log-block hidden" id="logBlock">
+            <div class="log-hd"><h2>修改记录</h2></div>
+            <div id="logMount"></div>
+            <button type="button" class="log-toggle" id="btnToggleLog">展开全部</button>
+          </div>
         </div>
+        <div class="card util-card hidden" id="debtCard"><div id="debtMount"></div></div>
       </section>
 
       <footer class="foot">
         <button class="btn more" type="button" id="btnMore">更多</button>
+        <button class="btn abort hidden" type="button" id="btnAbort">放弃修改</button>
         <button class="btn primary" type="button" id="btnPrimary">确认</button>
       </footer>
 
       <div class="sheet-mask" id="moreSheet">
         <div class="sheet">
           <h3>更多</h3>
-          <button class="item" type="button" data-act="void">作废</button>
-          <button class="item" type="button" data-act="refund">退款</button>
+          <div id="moreActs"></div>
           <button class="cancel" type="button" id="moreCancel">取消</button>
         </div>
       </div>
@@ -434,6 +616,17 @@
           <div id="pickList"></div>
           <button class="ok-bar" type="button" id="pickOk">完成</button>
           <button class="cancel" type="button" id="pickCancel">取消</button>
+        </div>
+      </div>
+
+      <div class="sheet-mask" id="staffPickSheet">
+        <div class="sheet">
+          <h3 id="staffPickTitle">选择员工</h3>
+          <div class="staff-pick-body" id="staffPickBody"></div>
+          <div class="staff-pick-foot" id="staffPickFoot">
+            <button type="button" class="sec" id="staffPickCancel">取消</button>
+            <button type="button" class="main" id="staffPickOk">确认</button>
+          </div>
         </div>
       </div>
 
@@ -454,12 +647,24 @@
         </div>
       </div>
 
+      <div class="dialog-mask" id="saveDialog">
+        <div class="dialog">
+          <p class="dialog-title">修改尚未保存</p>
+          <p class="dialog-body">是否保存本次修改？</p>
+          <div class="dialog-acts">
+            <button type="button" class="no" id="saveDialogNo">不保存</button>
+            <button type="button" class="yes" id="saveDialogYes">保存</button>
+          </div>
+        </div>
+      </div>
+
       <div class="toast" id="toast"></div>
     </div>
   </div>
 
   <script>
     const CHEV = '<svg class="chev" viewBox="0 0 16 16"><path fill="currentColor" d="M4.2 6.2a.75.75 0 0 1 1.06 0L8 8.94l2.74-2.74a.75.75 0 1 1 1.06 1.06l-3.27 3.27a.75.75 0 0 1-1.06 0L4.2 7.26a.75.75 0 0 1 0-1.06z"/></svg>';
+    const BOLT = '<span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13 2L4.5 13.5h5.2L9 22l10-13h-5.5L13 2z"/></svg></span>';
     const OPERATOR = "李敏";
     const RATE = { "赵衡": 0.25, "李敏": 0.22, "王倩": 0.2, "周然": 0.18, "陈默": 0.15, "林屿": 0.12 };
     const COOP = ["赵衡", "李敏", "王倩", "周然", "陈默", "林屿"];
@@ -475,8 +680,18 @@
       { fill: "#A8C8F0", pct: "#2F5F9E" },
     ];
     const LAST_PICK = {
-      "设计师剪发": { staff: ["王倩", "赵衡"], pct: { "王倩": 60, "赵衡": 40 }, dianke: { "王倩": true }, stations: { senior: ["赵衡"], mid: ["王倩"], junior: [] } },
-      "头皮护理": { staff: ["周然", "陈默"], pct: { "周然": 60, "陈默": 40 }, dianke: { "陈默": true }, stations: { senior: ["周然"], mid: ["陈默"], junior: [] } },
+      "设计师剪发": {
+        staff: ["王倩", "赵衡", "李敏"],
+        pct: { "王倩": 60, "赵衡": 40, "李敏": 100, "林屿": 75 },
+        dianke: { "王倩": true },
+        stations: { senior: ["赵衡", "李敏"], mid: ["王倩"], junior: ["林屿"] },
+      },
+      "头皮护理": {
+        staff: ["周然", "陈默"],
+        pct: { "周然": 60, "陈默": 40, "王倩": 85, "林屿": 75 },
+        dianke: { "陈默": true },
+        stations: { senior: ["周然"], mid: ["陈默", "王倩"], junior: ["林屿"] },
+      },
     };
     const CATALOG = [
       { name: "设计师剪发", paid: 128 },
@@ -490,6 +705,12 @@
       { k: "活动优惠", v: 18 },
       { k: "优惠券", v: 10 },
     ];
+    /** 演示：两项时仅一项挂 1 张灰卡，另一项不挂 */
+    const ITEM_BENEFITS = {
+      "设计师剪发": {
+        rights: { name: "权益优惠（666计次卡）", amount: 10 },
+      },
+    };
     const LOGS = [
       { when: "今天 11:30", txt: "店长 李敏 调整「设计师剪发」业绩至王倩 100%" },
       { when: "今天 11:28", txt: "店长 李敏 将顾客从「散客女」改为「林晓晓」" },
@@ -509,14 +730,22 @@
       const x = Math.round(Number(n) * 100) / 100;
       return "¥" + String(x).replace(/\.0$/, "").replace(/(\.\d)0$/, "$1");
     };
+    const moneySigned = (n, neg) => {
+      const raw = money(Math.abs(Number(n) || 0));
+      return neg ? "-" + raw : raw;
+    };
     const roundHalf = (n) => Math.round((Number(n) || 0) * 2) / 2;
 
     const ui = {
       doc: "pending_paid", mode: "paid", guest: false, guestGender: "女",
       canConfirm: true, permPerfView: true, permUpdateAmt: true, permEditReceipt: true, permPrint: true,
-      handNo: "12", shopMode: "average",
+      permCancel: true, permRefund: true,
+      handNo: "112", shopMode: "average",
       priceOpen: false, metaOpen: false, logOpen: false, noLog: false,
+      partialRefund: false, hasDebt: false, hasSign: true,
+      editMode: false, dirty: false,
       foldOpen: {}, drag: null, tap: null, dual: null,
+      staffPick: null, staffDraft: {},
     };
 
     let items = [];
@@ -524,16 +753,120 @@
     let contentMode = "items";
     let orderPaidKeep = PAID_LOCKED;
     let pickDraft = {};
+    let editSnapshot = null;
+    let pendingLeave = null;
 
     function isPending() { return ui.doc === "pending_paid" || ui.doc === "pending_unpaid"; }
     function isCardDoc() { return ui.doc === "card_open" || ui.doc === "card_recharge"; }
+    function isRefundDoc() { return ui.doc === "refund" || ui.doc === "refund_partial"; }
+    function isVoidDoc() { return ui.doc === "void"; }
     function isPaidLike() { return ui.mode === "paid" || ui.mode === "done"; }
-    function canEditItems() { return isPending() && ui.canConfirm && ui.permEditReceipt; }
-    function totalPaid() { return isPaidLike() ? PAID_LOCKED : (!items.length ? orderPaidKeep : items.reduce((s, it) => s + it.paid, 0)); }
+    /** 已确认 / 退单 / 卡类：须「去改单」后才能改；待确认直接改；作废写死不可改 */
+    function needsEditGate() { return !isPending() && !isVoidDoc(); }
+    function canEditItems() {
+      if (isVoidDoc()) return false;
+      if (isPending()) return ui.canConfirm && ui.permEditReceipt;
+      return ui.editMode && ui.permEditReceipt;
+    }
+    function totalPaid() {
+      if (isRefundDoc()) return items.reduce((s, it) => s + it.paid, 0);
+      return isPaidLike() ? PAID_LOCKED : (!items.length ? orderPaidKeep : items.reduce((s, it) => s + it.paid, 0));
+    }
     function totalList() { return items.reduce((s, it) => s + it.paid, 0); }
     function totalDiscount() { return DISCOUNTS.reduce((s, d) => s + d.v, 0); }
     function canSeePerf() { return ui.permPerfView; }
-    function canEditAmt() { return ui.permPerfView && ui.permUpdateAmt; }
+    function canEditAmt() {
+      if (isVoidDoc()) return false;
+      if (!(ui.permPerfView && ui.permUpdateAmt)) return false;
+      if (needsEditGate() && !ui.editMode) return false;
+      return true;
+    }
+    function editBlockedToast() {
+      if (isVoidDoc()) toast("作废订单不可修改");
+      else toast("请先点击「去改单」");
+    }
+    function toastNav(page) { toast("→ " + page); }
+    function cloneState() {
+      return JSON.parse(JSON.stringify({
+        items, orderStaff, contentMode, orderPaidKeep, foldOpen: ui.foldOpen,
+      }));
+    }
+    function restoreState(snap) {
+      if (!snap) return;
+      items = snap.items;
+      orderStaff = snap.orderStaff;
+      contentMode = snap.contentMode;
+      orderPaidKeep = snap.orderPaidKeep;
+      ui.foldOpen = snap.foldOpen || {};
+    }
+    function markDirty() {
+      if (ui.editMode) ui.dirty = true;
+    }
+    function enterEditMode() {
+      if (isVoidDoc()) { toast("作废订单不可修改"); return; }
+      if (!ui.permEditReceipt) { toast("无改单权限"); return; }
+      editSnapshot = cloneState();
+      ui.editMode = true;
+      ui.dirty = false;
+      applyState();
+      toast("已进入改单");
+    }
+    function exitEditMode(save) {
+      if (!save && editSnapshot) restoreState(editSnapshot);
+      ui.editMode = false;
+      ui.dirty = false;
+      editSnapshot = null;
+      applyState();
+    }
+    function commitEdit() {
+      ui.editMode = false;
+      ui.dirty = false;
+      editSnapshot = null;
+      toast("确认修改已保存");
+      applyState();
+    }
+    function askLeaveEdit(next) {
+      if (!ui.editMode) {
+        if (typeof next === "function") next();
+        return;
+      }
+      if (!ui.dirty) {
+        exitEditMode(false);
+        if (typeof next === "function") next();
+        return;
+      }
+      pendingLeave = next;
+      $("#saveDialog").classList.add("show");
+    }
+    function moreActions() {
+      // 退单/作废态：作废、退款按现网关闭；其余态跟 Yn
+      if (isRefundDoc() || isVoidDoc()) return [];
+      const acts = [];
+      if (ui.permCancel) acts.push({ act: "void", lab: "作废" });
+      if (ui.permRefund) acts.push({ act: "refund", lab: "退款" });
+      return acts;
+    }
+    function canOpenMore() { return moreActions().length > 0; }
+    function payMethodRows() {
+      if (isRefundDoc()) {
+        return [
+          ["退款方式", "微信"],
+          ["退款金额", money(totalPaid())],
+        ];
+      }
+      if (isVoidDoc()) {
+        return [
+          ["支付方式", "微信 + 卡金"],
+          ["微信", money(100)],
+          ["卡金", money(98)],
+        ];
+      }
+      return [
+        ["支付方式", "微信 + 卡金"],
+        ["微信", money(100)],
+        ["卡金", money(98)],
+      ];
+    }
 
     function pickStaff(it) {
       if (it.assigned?.length) return [...it.assigned];
@@ -676,14 +1009,43 @@
             <div class="phone">138****2618</div>
           </div>
           <div class="bals">
-            <div class="bal-lab">充值</div><div class="bal-num">¥1,280</div>
-            <div class="bal-lab" style="margin-top:4px">赠金</div><div class="bal-num">¥210</div>
+            <div class="bal-row"><span class="bal-lab">充值余额</span><span class="bal-num">¥1,280</span></div>
+            <div class="bal-row"><span class="bal-lab">赠金</span><span class="bal-num">¥210</span></div>
           </div>
         </div>
         <button type="button" class="mem-more" id="btnMemberMore">更多</button>`;
       }
     }
 
+    function itemBenefitOf(it) {
+      return it.benefits || ITEM_BENEFITS[it.name] || null;
+    }
+    function renderItemBenefits(it) {
+      const b = itemBenefitOf(it);
+      if (!b) return "";
+      const cards = [];
+      if (b.rights) {
+        cards.push(`<div class="item-bene__card"><span class="nm">${esc(b.rights.name)}</span><span class="amt">−${money(b.rights.amount)}</span></div>`);
+      }
+      if (b.coupon) {
+        cards.push(`<div class="item-bene__card"><span class="nm">${esc(b.coupon.name)}</span><span class="amt">−${money(b.coupon.amount)}</span></div>`);
+      }
+      if (b.projectReduce) {
+        cards.push(`<div class="item-bene__card"><span class="nm">${esc(b.projectReduce.name || "项目立减券")}</span><span class="amt">−${money(b.projectReduce.amount)}</span></div>`);
+      }
+      if (!cards.length) return "";
+      return `<div class="item-bene">${cards.join("")}</div>`;
+    }
+    function renderItemBlock(it, pickAttr, pickCursor, showBene) {
+      return `<div class="item-block">
+        <div class="item-vert"${pickAttr}${pickCursor}>
+          <div class="thumb-sm">图</div>
+          <div><div class="t">${esc(it.name)}</div><div class="s">×1</div></div>
+          <div class="p money">${money(it.paid)}</div>
+        </div>
+        ${showBene ? renderItemBenefits(it) : ""}
+      </div>`;
+    }
     function renderConsume() {
       const mount = $("#consumeMount");
       const card = $("#consumeCard");
@@ -691,51 +1053,64 @@
       card.classList.remove("hidden");
       syncContentMode();
 
+      const pickAttr = canEditItems() ? ' data-open-pick' : "";
+      const pickCursor = canEditItems() ? "" : " style=\"cursor:default\"";
+      const showBene = !!ui.priceOpen;
       let goods = "";
       if (contentMode === "quick" || ui.doc === "quick") {
-        goods = `<div class="quick-row" data-open-pick>
-          <div class="quick-lab"><span class="bolt">闪</span>快捷开单</div>
+        goods = `<div class="quick-row"${pickAttr}${pickCursor}>
+          <div class="quick-lab">${BOLT}快捷开单</div>
           <div class="p money">${money(totalPaid())}</div>
         </div>`;
       } else if (items.length <= 1) {
-        goods = items.map((it) => `<div class="item-vert" data-open-pick>
-          <div class="thumb-sm">图</div>
-          <div><div class="t">${esc(it.name)}</div><div class="s">×1</div></div>
-          <div class="p money">${money(it.paid)}</div>
-        </div>`).join("") || `<div class="quick-row" data-open-pick><div class="quick-lab"><span class="bolt">闪</span>快捷开单</div><div class="p money">${money(totalPaid())}</div></div>`;
+        goods = items.map((it) => renderItemBlock(it, pickAttr, pickCursor, showBene)).join("")
+          || `<div class="quick-row"${pickAttr}${pickCursor}><div class="quick-lab">${BOLT}快捷开单</div><div class="p money">${money(totalPaid())}</div></div>`;
       } else if (!ui.priceOpen) {
-        goods = `<div class="thumbs" data-open-pick>
+        goods = `<div class="thumbs"${pickAttr}${pickCursor}>
           <div class="thumbs-scroll">${items.map(() => `<div class="thumb-sm">图</div>`).join("")}</div>
           <div class="thumbs-meta">共${items.length}件</div>
         </div>`;
       } else {
-        goods = items.map((it) => `<div class="item-vert" data-open-pick>
-          <div class="thumb-sm">图</div>
-          <div><div class="t">${esc(it.name)}</div><div class="s">×1</div></div>
-          <div class="p money">${money(it.paid)}</div>
-        </div>`).join("");
+        goods = items.map((it) => renderItemBlock(it, pickAttr, pickCursor, true)).join("");
       }
 
       const disc = totalDiscount();
       const listAmt = contentMode === "quick" || !items.length ? totalPaid() : totalList();
+      const paidLab = isRefundDoc() ? "退款总额" : "实付";
+      const paidVal = money(totalPaid());
       const gray = `<div class="gray-box ${ui.priceOpen ? "open" : ""}" id="grayBox">
-        <div class="grow"><span>总价</span><span class="money">${money(listAmt)}</span></div>
-        ${DISCOUNTS.map((d) => `<div class="grow"><span>${esc(d.k)}</span><span class="red">−${money(d.v)}</span></div>`).join("")}
+        <div class="grow"><span>${isRefundDoc() ? "退款项目合计" : "总价"}</span><span class="money">${money(listAmt)}</span></div>
+        ${isRefundDoc() ? "" : DISCOUNTS.map((d) => `<div class="grow"><span>${esc(d.k)}</span><span class="red">−${money(d.v)}</span></div>`).join("")}
       </div>`;
 
       const metaRows = [
-        ["单号", "AC202611270012"],
-        ["下单时间", $("#metaOrderTimeHint")?.textContent || "今天 11:20"],
+        ["单号", isRefundDoc() ? "TK202611270088" : "AC202611270012"],
+        [isRefundDoc() ? "原单号" : "下单时间", isRefundDoc() ? "AC202611270012" : "今天 11:20"],
       ];
-      if (isPaidLike() && ui.mode !== "unpaid") metaRows.push(["支付时间", "今天 11:22"]);
+      if (!isRefundDoc() && !isVoidDoc()) {
+        metaRows.push(["开单人员", OPERATOR]);
+        metaRows.push(["归属门店", "朝阳店"]);
+      }
+      if (isVoidDoc()) {
+        metaRows.push(["开单人员", OPERATOR]);
+        metaRows.push(["开单时间", "今天 11:20"]);
+        metaRows.push(["作废时间", "今天 15:08"]);
+      }
+      if (!isRefundDoc() && isPaidLike() && ui.mode !== "unpaid") metaRows.push(["支付时间", "今天 11:22"]);
+      if (!isPending()) metaRows.push(["备注", isRefundDoc() ? "顾客要求退剪发" : "无"]);
+      payMethodRows().forEach((row) => metaRows.push(row));
+
+      const discHtml = isRefundDoc()
+        ? ""
+        : `<span class="disc">总优惠 <b>${money(disc)}</b></span>`;
 
       mount.innerHTML = `
         ${goods}
         <div class="price-row">
           <button type="button" class="price-left ${ui.priceOpen ? "is-open" : ""}" id="btnPrice">${ui.priceOpen ? "收起" : "价格明细"}${CHEV}</button>
           <div class="price-right">
-            <span class="disc">总优惠 <b>−${money(disc)}</b></span>
-            <span class="paid money">${money(totalPaid())}</span>
+            ${discHtml}
+            <span class="paid-wrap"><span class="paid-lab">${paidLab}</span><span class="paid money">${paidVal}</span></span>
           </div>
         </div>
         ${gray}
@@ -770,7 +1145,9 @@
     }
     function setBubbleAmount(bubble, amount) {
       if (!bubble) return;
-      const v = Number(amount); const txt = (isFinite(v) ? Math.abs(v) : 0).toFixed(1);
+      let v = Number(amount);
+      if (isRefundDoc() && v > 0) v = -v;
+      const txt = (isFinite(v) ? Math.abs(v) : 0).toFixed(1);
       const dot = txt.indexOf(".");
       bubble.querySelector(".ibar__bubble-int").textContent = (v < 0 ? "-" : "") + (dot < 0 ? txt : txt.slice(0, dot));
       bubble.querySelector(".ibar__bubble-dec").textContent = dot < 0 ? "0" : txt.slice(dot + 1);
@@ -780,22 +1157,24 @@
       const on = !!p.active;
       const tint = tintOf(p);
       const pct = on ? (Number(p.pct) || 0) : 0;
+      const editable = canEditAmt();
+      const gateTap = isVoidDoc() || (needsEditGate() && !ui.editMode);
       if (!on) {
         return `<div class="ibar is-nameonly" data-ctx="${esc(ctx)}">
-          <div class="ibar__track" data-track="${esc(ctx)}"><div class="ibar__nm">${esc(p.name)}</div></div>
+          <div class="ibar__track"${(editable || gateTap) ? ` data-track="${esc(ctx)}"` : ""} style="${editable ? "" : "cursor:default"}"><div class="ibar__nm">${esc(p.name)}</div></div>
         </div>`;
       }
       return `<div class="ibar is-on" data-ctx="${esc(ctx)}" style="--ibar-color:${tint.fill};--ibar-pct-color:${tint.pct}">
-        <div class="ibar__track" data-track="${esc(ctx)}">
+        <div class="ibar__track"${(editable || gateTap) ? ` data-track="${esc(ctx)}"` : ""} style="${editable ? "" : "cursor:default;touch-action:auto"}">
           <div class="ibar__fill" style="width:${barWidthPct(pct)}%">
-            <span class="ibar__handle" data-handle="${esc(ctx)}"></span>
+            ${editable ? `<span class="ibar__handle" data-handle="${esc(ctx)}"></span>` : ""}
           </div>
           <div class="ibar__content">
-            <button type="button" class="ibar__dk${p.dianke ? " is-on" : ""}" data-dk="${esc(ctx)}" aria-label="点客"><span class="ibar__dk-lab">点客</span></button>
+            <button type="button" class="ibar__dk${p.dianke ? " is-on" : ""}" data-dk="${esc(ctx)}" ${editable ? "" : gateTap ? "" : "disabled"} aria-label="点客"><span class="ibar__dk-lab">点客</span></button>
             <span class="ibar__name">${esc(p.name)}</span>
           </div>
           <span class="ibar__pct" style="left:${pctLabelLeft(barWidthPct(pct))}%">${pctText(pct)}</span>
-          <button type="button" class="ibar__x" data-clear="${esc(ctx)}" aria-label="取消">×</button>
+          ${(editable || gateTap) ? `<button type="button" class="ibar__x" data-clear="${esc(ctx)}" aria-label="取消">×</button>` : ""}
           <div class="ibar__bubble" hidden>${bubbleHtml()}</div>
         </div>
       </div>`;
@@ -816,11 +1195,14 @@
     }
 
     function displayComm(it, p) {
-      if (!p?.active) return { text: "—", editable: false };
-      if (!canSeePerf()) return { text: "—", editable: false };
+      if (!p?.active) return { text: "—", editable: false, neg: false };
+      if (!canSeePerf()) return { text: "—", editable: false, neg: false };
       const c = commOf(it, p);
-      if (c == null) return { text: "—", editable: false };
-      return { text: money(c), editable: canEditAmt() };
+      if (c == null) return { text: "—", editable: false, neg: false };
+      const neg = isRefundDoc();
+      // 已确认/退单未改单、作废：仍可点，用于 toast 拦截（不 disabled）
+      const clickable = canEditAmt() || isVoidDoc() || (needsEditGate() && !ui.editMode);
+      return { text: moneySigned(c, neg), editable: clickable, neg };
     }
 
     function renderAvgBlock(it, showCommHeader) {
@@ -831,11 +1213,11 @@
         const ctx = `${it.id}|avg|${it.people.indexOf(p)}`;
         const d = displayComm(it, p);
         return `<div style="height:36px;display:flex;align-items:center">
-          <button type="button" class="val${d.text === "—" ? " muted" : ""}" data-edit="comm" data-ctx="${esc(ctx)}" ${d.editable ? "" : "disabled"}>${d.text}</button>
+          <button type="button" class="val${d.text === "—" ? " muted" : ""}${d.neg ? " is-neg" : ""}" data-edit="comm" data-ctx="${esc(ctx)}" ${d.editable ? "" : "disabled"}>${d.text}</button>
         </div>`;
       }).join("")}</div>`;
       const more = it.people.length > 4
-        ? `<button type="button" class="ibar-more" data-fold="${esc(foldKey)}">${open ? "收起" : `展开 剩余${hiddenN || it.people.length - show.length}人`}</button>`
+        ? `<button type="button" class="ibar-more${open ? " is-open" : ""}" data-fold="${esc(foldKey)}">${CHEV}${open ? "收起" : `展开 剩余${hiddenN || it.people.length - show.length}人`}</button>`
         : "";
       const hd = showCommHeader
         ? `<div class="perf-hd"><div class="nm">${esc(it.name)}</div><div class="col">提成</div></div>`
@@ -843,23 +1225,46 @@
       return `<div class="perf-block">${hd}<div class="perf-line">${stack}${vals}</div>${more}</div>`;
     }
 
+    function stationCanAddMore(list) {
+      const used = new Set((list || []).map((p) => p.name));
+      return COOP.some((n) => !used.has(n));
+    }
+    function canShowStationAdd() {
+      return ui.permPerfView && ui.permUpdateAmt && !isVoidDoc();
+    }
     function renderStationBlock(it, showCommHeader) {
       let body = showCommHeader
         ? `<div class="perf-hd"><div class="nm">${esc(it.name)}</div><div class="col">提成</div></div>`
         : `<div class="perf-hd"><div class="nm">${esc(it.name)}</div><div class="col"></div></div>`;
       STATIONS.forEach((st) => {
         const list = it.stations?.[st.id] || [];
-        body += `<div class="st-lab">${st.lab}</div>`;
-        if (!list.length) { body += `<div style="font-size:13px;color:#929292;padding:4px 0 8px">暂无员工</div>`; return; }
-        const stack = `<div class="ibar-stack">${list.map((p, i) => barHtml(it, p, `${it.id}|st|${st.id}|${i}`)).join("")}</div>`;
-        const vals = `<div>${list.map((p, i) => {
-          const d = displayComm(it, p);
-          const ctx = `${it.id}|st|${st.id}|${i}`;
-          return `<div style="height:36px;display:flex;align-items:center">
-            <button type="button" class="val${d.text === "—" ? " muted" : ""}" data-edit="comm" data-ctx="${esc(ctx)}" ${d.editable ? "" : "disabled"}>${d.text}</button>
-          </div>`;
-        }).join("")}</div>`;
-        body += `<div class="perf-line" style="margin-bottom:8px">${stack}${vals}</div>`;
+        const foldKey = `${it.id}|st|${st.id}`;
+        const { show, open, hiddenN } = foldPeople(list, foldKey);
+        body += `<div class="st-lab">${st.lab}</div><div class="st-main">`;
+        if (show.length) {
+          const stack = `<div class="ibar-stack">${show.map((p) => {
+            const i = list.indexOf(p);
+            return barHtml(it, p, `${it.id}|st|${st.id}|${i}`);
+          }).join("")}</div>`;
+          const vals = `<div>${show.map((p) => {
+            const i = list.indexOf(p);
+            const d = displayComm(it, p);
+            const ctx = `${it.id}|st|${st.id}|${i}`;
+            return `<div style="height:36px;display:flex;align-items:center">
+              <button type="button" class="val${d.text === "—" ? " muted" : ""}${d.neg ? " is-neg" : ""}" data-edit="comm" data-ctx="${esc(ctx)}" ${d.editable ? "" : "disabled"}>${d.text}</button>
+            </div>`;
+          }).join("")}</div>`;
+          body += `<div class="perf-line">${stack}${vals}</div>`;
+          if (list.length > 4) {
+            body += `<button type="button" class="ibar-more${open ? " is-open" : ""}" data-fold="${esc(foldKey)}">${CHEV}${open ? "收起" : `展开 剩余${hiddenN || list.length - show.length}人`}</button>`;
+          }
+        }
+        if (canShowStationAdd() && stationCanAddMore(list)) {
+          body += `<div class="st-slots"><button type="button" class="st-slot" data-st-add="${esc(it.id)}|${esc(st.id)}" aria-label="添加${st.lab}">+</button></div>`;
+        } else if (!list.length) {
+          body += `<div style="font-size:13px;color:#929292;padding:4px 0">暂无员工</div>`;
+        }
+        body += `</div>`;
       });
       return `<div class="perf-block">${body}</div>`;
     }
@@ -867,8 +1272,15 @@
     function renderPerf() {
       const card = $("#perfCard");
       const mount = $("#perfMount");
+      const hint = $("#perfHint");
       if (!canSeePerf()) { card.classList.add("hidden"); return; }
       card.classList.remove("hidden");
+      if (isRefundDoc()) {
+        hint.classList.remove("hidden");
+        $("#perfHintTxt").textContent = "此项表示对单个退款项目的业绩与提成的扣除";
+      } else {
+        hint.classList.add("hidden");
+      }
       syncContentMode();
       let blocks = [];
       if (isCardDoc()) {
@@ -891,15 +1303,81 @@
       bindPerf(mount);
     }
 
-    function renderLog() {
-      const card = $("#logCard");
-      if (ui.noLog || !LOGS.length) { card.classList.add("hidden"); return; }
-      card.classList.remove("hidden");
-      card.classList.toggle("is-open", ui.logOpen);
-      const list = ui.logOpen ? LOGS : LOGS.slice(0, 1);
-      $("#logMount").innerHTML = list.map((l) => `<div class="log-row"><div class="when">${esc(l.when)}</div><div class="txt">${esc(l.txt)}</div></div>`).join("");
-      $("#btnToggleLog").textContent = ui.logOpen ? "收起" : "展开全部";
-      $("#btnToggleLog").classList.toggle("hidden", LOGS.length <= 1);
+    function renderRefundMeta() {
+      const box = $("#refundMeta");
+      if (!isRefundDoc()) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      box.classList.remove("hidden");
+      box.innerHTML = [
+        ["退款人员", OPERATOR],
+        ["退款时间", "今天 14:36"],
+        ["退款单号", "TK202611270088"],
+      ].map(([k, v]) => `<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join("");
+    }
+
+    function renderAuxCards() {
+      const signCard = $("#signCard"), refundLogCard = $("#refundLogCard");
+      const editCard = $("#editCard"), debtCard = $("#debtCard"), logBlock = $("#logBlock");
+
+      // 1 签名（非待确认始终展示卡）
+      if (!isPending()) {
+        signCard.classList.remove("hidden");
+        if (ui.hasSign) {
+          // 简易签名示意：浅底笔迹 SVG
+          const thumb = `<button type="button" class="sign-thumb" data-util="sign" aria-label="查看签名"><svg viewBox="0 0 80 80" width="40" height="40"><rect width="80" height="80" fill="#fafafa"/><path d="M12 52c8-18 18-28 28-22s14 20 28 8" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round"/><path d="M18 58c10-8 22-6 34 2" fill="none" stroke="#555" stroke-width="2.5" stroke-linecap="round"/></svg></button>`;
+          $("#signMount").innerHTML = `<div class="util-row"><span class="util-k">电子签名</span>${thumb}</div>`;
+        } else {
+          $("#signMount").innerHTML = `<div class="util-row"><span class="util-k">暂未签名</span><button type="button" class="btn-pill" data-util="sign">补签</button></div>`;
+        }
+      } else {
+        signCard.classList.add("hidden");
+      }
+
+      // 部分退：退款记录单独卡（签名后、修改前）
+      if (ui.partialRefund) {
+        refundLogCard.classList.remove("hidden");
+        $("#refundLogMount").innerHTML = `<div class="util-row"><span class="util-k">退款记录</span><button type="button" class="util-go" data-util="refundLog">查看</button></div>`;
+      } else {
+        refundLogCard.classList.add("hidden");
+      }
+
+      // 2 修改订单 + 修改记录（作废无改单；待确认仅记录；退单/已确认可去改单）
+      const showEditRow = !isPending() && !isVoidDoc() && ui.permEditReceipt;
+      const showLog = !ui.noLog && LOGS.length > 0;
+      if (showEditRow || showLog) {
+        editCard.classList.remove("hidden");
+        if (showEditRow) {
+          if (ui.editMode) {
+            $("#editMount").innerHTML = `<div class="util-row"><span class="util-k is-muted">正在修改</span></div>`;
+          } else {
+            $("#editMount").innerHTML = `<div class="util-row"><span class="util-k">修改订单</span><button type="button" class="btn-pill" data-util="edit">去改单</button></div>`;
+          }
+        } else {
+          $("#editMount").innerHTML = "";
+        }
+        if (showLog) {
+          logBlock.classList.remove("hidden");
+          logBlock.classList.toggle("is-empty-top", !showEditRow);
+          editCard.classList.toggle("is-open", ui.logOpen);
+          const list = ui.logOpen ? LOGS : LOGS.slice(0, 1);
+          $("#logMount").innerHTML = list.map((l) => `<div class="log-row"><div class="when">${esc(l.when)}</div><div class="txt">${esc(l.txt)}</div></div>`).join("");
+          $("#btnToggleLog").textContent = ui.logOpen ? "收起" : "展开全部";
+          $("#btnToggleLog").classList.toggle("hidden", LOGS.length <= 1);
+        } else {
+          logBlock.classList.add("hidden");
+        }
+      } else {
+        editCard.classList.add("hidden");
+      }
+
+      // 3 欠款卡：无欠款整卡不显示
+      if (!isPending() && ui.hasDebt) {
+        debtCard.classList.remove("hidden");
+        $("#debtMount").innerHTML = `
+          <div class="util-row"><span class="util-debt"><span class="util-k">欠款</span><span class="util-amt">¥50</span></span><button type="button" class="util-go" data-util="repay">还款</button></div>
+          <div class="util-row"><span class="util-k">还款记录</span><button type="button" class="util-go" data-util="repayLog">查看</button></div>`;
+      } else {
+        debtCard.classList.add("hidden");
+      }
     }
 
     function hideBubbles() { $$(".ibar__bubble").forEach((b) => (b.hidden = true)); }
@@ -930,6 +1408,7 @@
         btn.textContent = d.text;
         btn.disabled = !d.editable;
         btn.classList.toggle("muted", d.text === "—");
+        btn.classList.toggle("is-neg", !!d.neg && d.text !== "—");
       });
     }
     function setPct(ctx, pct) {
@@ -956,11 +1435,23 @@
           renderPerf();
           return;
         }
+        const addBtn = e.target.closest("[data-st-add]");
+        if (addBtn) {
+          const [itemId, stId] = addBtn.dataset.stAdd.split("|");
+          openStaffPick(itemId, stId);
+          return;
+        }
+        const wantsEdit = e.target.closest("[data-dk], [data-clear], [data-edit]");
+        if (wantsEdit && (isVoidDoc() || (needsEditGate() && !ui.editMode))) {
+          editBlockedToast();
+          return;
+        }
+        if (!canEditAmt()) return;
         const dk = e.target.closest("[data-dk]");
         if (dk) {
           e.stopPropagation();
           const hit = personFromCtx(dk.dataset.dk);
-          if (hit?.p?.active) { hit.p.dianke = !hit.p.dianke; renderPerf(); }
+          if (hit?.p?.active) { hit.p.dianke = !hit.p.dianke; markDirty(); renderPerf(); }
           return;
         }
         const clr = e.target.closest("[data-clear]");
@@ -978,6 +1469,7 @@
             hit.p.dianke = false;
             hit.p.tintIdx = null;
           }
+          markDirty();
           renderPerf();
           return;
         }
@@ -986,6 +1478,11 @@
       };
 
       mount.onpointerdown = (e) => {
+        if (isVoidDoc() || (needsEditGate() && !ui.editMode)) {
+          if (e.target.closest("[data-track], [data-handle]")) editBlockedToast();
+          return;
+        }
+        if (!canEditAmt()) return;
         if (e.target.closest("[data-clear]") || e.target.closest("[data-dk]") || e.target.closest("[data-edit]")) return;
         const track = e.target.closest("[data-track]");
         if (!track) return;
@@ -1012,6 +1509,7 @@
           : ((e.clientX - rect.left) / usable) * 100;
         next = Math.max(0, Math.min(100, Math.round(next * 2) / 2)); // 拖动上限 100%；超 100% 仅输入
         setPct(ui.drag.ctx, next);
+        markDirty();
         const hit = personFromCtx(ui.drag.ctx);
         if (hit) showBubble(ui.drag.track, hit.it, hit.p);
       };
@@ -1021,7 +1519,7 @@
         ui.drag = null; ui.tap = null; hideBubbles();
         if (tap && !tap.moved && !tap.useHandle && Date.now() - tap.t < 400) {
           const hit = personFromCtx(tap.ctx);
-          if (hit?.p?.active) { hit.p.dianke = !hit.p.dianke; renderPerf(); }
+          if (hit?.p?.active) { hit.p.dianke = !hit.p.dianke; markDirty(); renderPerf(); }
         }
       };
       mount.onpointerup = end;
@@ -1041,45 +1539,165 @@
     }
     function closeDual() { $("#dualBar").classList.remove("show"); ui.dual = null; }
 
+    function resolveItemById(itemId) {
+      return items.find((x) => x.id === itemId) || (itemId === orderStaff.id ? orderStaff : null);
+    }
+    function renderStaffPickBody() {
+      const body = $("#staffPickBody");
+      const foot = $("#staffPickFoot");
+      const ctx = ui.staffPick;
+      if (!body || !ctx) return;
+      const it = resolveItemById(ctx.itemId);
+      const list = it?.stations?.[ctx.st] || [];
+      const used = new Set(list.map((p) => p.name));
+      const pool = COOP.filter((n) => !used.has(n));
+      if (!pool.length) {
+        body.innerHTML = `<div style="font-size:13px;color:#929292;padding:12px 0;text-align:center">暂无可选员工</div>`;
+        if (foot) foot.classList.add("hidden");
+        return;
+      }
+      if (foot) foot.classList.remove("hidden");
+      body.innerHTML = pool.map((name) => {
+        const draft = ui.staffDraft[name] || { on: false, dianke: false };
+        return `<div class="staff-pick-row" data-staff-row="${esc(name)}">
+          <button type="button" class="staff-pick-dk${draft.dianke ? " is-on" : ""}" data-staff-dk="${esc(name)}" aria-label="点客"><span>点客</span></button>
+          <span class="staff-pick-row__nm">${esc(name)}</span>
+          <button type="button" class="staff-pick-switch${draft.on ? " is-on" : ""}" data-staff-check="${esc(name)}" role="switch" aria-checked="${draft.on ? "true" : "false"}" aria-label="选择">
+            <span class="staff-pick-switch__track"><span class="staff-pick-switch__knob"></span></span>
+          </button>
+        </div>`;
+      }).join("");
+    }
+    function openStaffPick(itemId, stId) {
+      if (ui.shopMode !== "station") { toast("平均分配下已展示全部员工"); return; }
+      if (isVoidDoc() || (needsEditGate() && !ui.editMode)) { editBlockedToast(); return; }
+      if (!canEditAmt()) return;
+      const it = resolveItemById(itemId);
+      if (!it?.stations) return;
+      const list = it.stations[stId] || [];
+      if (!stationCanAddMore(list)) { toast("暂无可选员工"); return; }
+      const st = STATIONS.find((s) => s.id === stId);
+      ui.staffPick = { itemId, st: stId };
+      ui.staffDraft = {};
+      $("#staffPickTitle").textContent = "选择" + (st ? st.lab : "员工");
+      renderStaffPickBody();
+      $("#staffPickSheet").classList.add("show");
+    }
+    function closeStaffPick() {
+      $("#staffPickSheet").classList.remove("show");
+      ui.staffPick = null;
+      ui.staffDraft = {};
+    }
+    function confirmStaffPick() {
+      const ctx = ui.staffPick;
+      if (!ctx) return closeStaffPick();
+      const it = resolveItemById(ctx.itemId);
+      if (!it?.stations) return closeStaffPick();
+      if (!it.stations[ctx.st]) it.stations[ctx.st] = [];
+      const list = it.stations[ctx.st];
+      const used = new Set(list.map((p) => p.name));
+      const stMeta = STATIONS.find((s) => s.id === ctx.st);
+      const defPct = stMeta?.defPct || 100;
+      Object.keys(ui.staffDraft).forEach((name) => {
+        const d = ui.staffDraft[name];
+        if (!d?.on || used.has(name)) return;
+        list.push({
+          name, active: true, dianke: !!d.dianke, pct: defPct,
+          tintIdx: nextTint(list), commissionFixed: null, station: ctx.st,
+        });
+        used.add(name);
+      });
+      it.people = STATIONS.flatMap((st) => it.stations[st.id] || []);
+      markDirty();
+      closeStaffPick();
+      renderPerf();
+    }
+
     function applyState() {
       renderMember();
       const main = $("#statusMain"), sub = $("#statusSub"), payTag = $("#payTag"), primary = $("#btnPrimary");
-      const hand = $("#titleHand");
-      if (ui.handNo) { hand.textContent = ui.handNo; hand.classList.remove("hidden"); }
+      const stamp = $("#statusStamp");
+      const hand = $("#titleHand"), titleTxt = $("#titleTxt");
+      if (ui.handNo) { hand.textContent = "#" + ui.handNo; hand.classList.remove("hidden"); }
       else { hand.textContent = ""; hand.classList.add("hidden"); }
 
-      if (ui.doc === "refund") { main.textContent = "退单流水"; sub.textContent = ""; payTag.classList.add("hidden"); }
-      else if (ui.doc === "void") { main.textContent = "作废流水"; sub.textContent = ""; payTag.classList.add("hidden"); }
-      else if (ui.doc === "card_open") { main.textContent = "开卡完成"; sub.textContent = ""; payTag.classList.add("hidden"); }
-      else if (ui.doc === "card_recharge") { main.textContent = "充值完成"; sub.textContent = ""; payTag.classList.add("hidden"); }
-      else if (ui.mode === "paid") {
+      stamp.classList.remove("show", "is-void", "is-partial");
+      payTag.classList.remove("is-unpaid", "is-muted");
+
+      if (isRefundDoc()) {
+        titleTxt.textContent = "退单流水详情";
+        main.textContent = "已退单";
+        sub.textContent = "";
+        payTag.classList.add("hidden");
+        if (ui.partialRefund) {
+          stamp.textContent = "部分退款";
+          stamp.classList.add("show", "is-partial");
+        } else {
+          stamp.textContent = "已退款";
+          stamp.classList.add("show");
+        }
+      } else if (isVoidDoc()) {
+        titleTxt.textContent = "作废流水详情";
+        main.textContent = "已作废";
+        sub.textContent = "";
+        payTag.classList.add("hidden");
+        stamp.textContent = "已作废";
+        stamp.classList.add("show", "is-void");
+      } else if (ui.doc === "card_open") {
+        titleTxt.textContent = "订单详情";
+        main.textContent = "开卡完成"; sub.textContent = ""; payTag.classList.add("hidden");
+      } else if (ui.doc === "card_recharge") {
+        titleTxt.textContent = "订单详情";
+        main.textContent = "充值完成"; sub.textContent = ""; payTag.classList.add("hidden");
+      } else if (ui.mode === "paid") {
+        titleTxt.textContent = "订单详情";
         main.textContent = "待确认"; sub.textContent = "请核对顾客、项目与业绩后确认";
-        payTag.classList.remove("hidden", "is-unpaid"); payTag.textContent = "已支付";
+        payTag.classList.remove("hidden"); payTag.textContent = "已支付";
       } else if (ui.mode === "unpaid") {
+        titleTxt.textContent = "订单详情";
         main.textContent = "待确认"; sub.textContent = "请核对顾客、项目与业绩后确认";
         payTag.classList.remove("hidden"); payTag.classList.add("is-unpaid"); payTag.textContent = "未支付";
       } else {
-        main.textContent = ui.doc === "product" ? "已确认" : ui.doc === "quick" ? "已确认" : "已确认";
+        titleTxt.textContent = "订单详情";
+        main.textContent = "已确认";
         sub.textContent = "";
         payTag.classList.add("hidden");
       }
 
+      const abortBtn = $("#btnAbort");
+      abortBtn.classList.add("hidden");
       if (isPending()) {
         primary.classList.remove("hidden");
         primary.textContent = ui.mode === "unpaid" ? "确认并收款" : "确认";
         primary.disabled = !ui.canConfirm;
+      } else if (ui.editMode) {
+        abortBtn.classList.remove("hidden");
+        primary.classList.remove("hidden");
+        primary.textContent = "确认修改";
+        primary.disabled = false;
+      } else if (ui.permPrint) {
+        primary.classList.remove("hidden");
+        primary.textContent = "打印小票";
+        primary.disabled = false;
       } else {
-        if (ui.permPrint) {
-          primary.classList.remove("hidden");
-          primary.textContent = "打印小票";
-          primary.disabled = false;
-        } else primary.classList.add("hidden");
+        primary.classList.add("hidden");
       }
+
+      const moreBtn = $("#btnMore");
+      const topMore = $("#btnTopMore");
+      // 改单中隐藏更多，避免误操作
+      const showMore = canOpenMore() && !ui.editMode;
+      moreBtn.classList.toggle("hidden", !showMore);
+      topMore.classList.toggle("hidden", !showMore);
+      $("#moreActs").innerHTML = moreActions()
+        .map((a) => `<button class="item" type="button" data-act="${a.act}">${a.lab}</button>`)
+        .join("");
 
       renderConsume();
       renderCardBiz();
+      renderRefundMeta();
       renderPerf();
-      renderLog();
+      renderAuxCards();
     }
 
     function seedItems() {
@@ -1092,30 +1710,58 @@
       orderPaidKeep = PAID_LOCKED;
     }
 
-    function applyDoc(doc) {
-      ui.doc = doc;
-      ui.guest = false; ui.noLog = false; ui.priceOpen = false; ui.metaOpen = false; ui.logOpen = false;
-      $$("#stateSeg button").forEach((b) => b.classList.remove("on"));
-      if (doc === "pending_paid") { ui.mode = "paid"; ui.handNo = "12"; ui.canConfirm = true; seedItems(); }
-      else if (doc === "pending_unpaid") { ui.mode = "unpaid"; ui.handNo = "12"; ui.canConfirm = true; seedItems(); }
-      else if (doc === "quick") {
-        ui.mode = "done"; ui.handNo = "12"; items = []; contentMode = "quick";
-        orderStaff = { id: "quick", name: "快捷开单", paid: PAID_LOCKED, assigned: [], people: [], stations: null };
-      } else if (doc === "product") {
-        ui.mode = "done"; ui.handNo = "12";
-        items = [{ id: "i1", name: "护发精油", paid: 88, assigned: ["王倩"], people: [], stations: null }];
-        autofillAll();
-      } else if (isCardDoc() || doc === "refund" || doc === "void") {
-        ui.mode = "done"; ui.handNo = "";
-        if (isCardDoc()) { items = []; orderStaff.people = []; }
-        else seedItems();
+    function seedRefundItems(partial) {
+      if (partial) {
+        items = [
+          { id: "i1", name: "设计师剪发", paid: 128, assigned: ["王倩", "赵衡"], people: [], stations: null },
+        ];
       } else {
-        ui.mode = "done"; ui.handNo = "12"; seedItems();
+        items = [
+          { id: "i1", name: "设计师剪发", paid: 128, assigned: ["王倩", "赵衡"], people: [], stations: null },
+          { id: "i2", name: "头皮护理", paid: 88, assigned: [], people: [], stations: null },
+        ];
       }
-      applyState();
+      autofillAll();
+      contentMode = "items";
+      orderPaidKeep = items.reduce((s, it) => s + it.paid, 0);
+    }
+
+    function applyDoc(doc) {
+      const run = () => {
+        ui.doc = doc;
+        ui.guest = false; ui.noLog = false; ui.priceOpen = false; ui.metaOpen = false; ui.logOpen = false;
+        ui.partialRefund = false; ui.hasDebt = false; ui.hasSign = true;
+        ui.editMode = false; ui.dirty = false; editSnapshot = null;
+        $$("#stateSeg button").forEach((b) => b.classList.remove("on"));
+        // hasSign 默认 true；「无签名」辅助态可关
+        if (doc === "pending_paid") { ui.mode = "paid"; ui.handNo = "112"; ui.canConfirm = true; seedItems(); }
+        else if (doc === "pending_unpaid") { ui.mode = "unpaid"; ui.handNo = "112"; ui.canConfirm = true; seedItems(); }
+        else if (doc === "quick") {
+          ui.mode = "done"; ui.handNo = "112"; items = []; contentMode = "quick";
+          orderStaff = { id: "quick", name: "快捷开单", paid: PAID_LOCKED, assigned: [], people: [], stations: null };
+        } else if (doc === "product") {
+          ui.mode = "done"; ui.handNo = "112";
+          items = [{ id: "i1", name: "护发精油", paid: 88, assigned: ["王倩"], people: [], stations: null }];
+          autofillAll();
+        } else if (doc === "refund") {
+          ui.mode = "done"; ui.handNo = ""; ui.partialRefund = false; seedRefundItems(false);
+        } else if (doc === "refund_partial") {
+          ui.mode = "done"; ui.handNo = ""; ui.partialRefund = true; seedRefundItems(true);
+        } else if (doc === "void") {
+          ui.mode = "done"; ui.handNo = ""; seedItems();
+        } else if (isCardDoc()) {
+          ui.mode = "done"; ui.handNo = ""; items = []; orderStaff.people = [];
+        } else {
+          ui.mode = "done"; ui.handNo = "112"; seedItems();
+        }
+        applyState();
+      };
+      askLeaveEdit(run);
     }
 
     function openPick() {
+      if (isVoidDoc()) { toast("作废订单不可修改"); return; }
+      if (needsEditGate() && !ui.editMode) { toast("请先点击「去改单」"); return; }
       if (!canEditItems()) { toast("当前不可改项目"); return; }
       pickDraft = {};
       items.forEach((it) => { pickDraft[it.name] = (pickDraft[it.name] || 0) + 1; });
@@ -1145,16 +1791,19 @@
       const on = !btn.classList.contains("on");
       $$("#stateSeg button").forEach((b) => b.classList.remove("on"));
       if (!on) {
-        ui.guest = false; ui.noLog = false; ui.canConfirm = true;
+        ui.guest = false; ui.noLog = false; ui.hasDebt = false; ui.hasSign = true; ui.canConfirm = true;
         if (isPending()) ui.mode = ui.doc === "pending_unpaid" ? "unpaid" : "paid";
-        if (!["refund","void"].includes(ui.doc) && !isCardDoc()) ui.handNo = "12";
+        if (!isRefundDoc() && !isVoidDoc() && !isCardDoc()) ui.handNo = "112";
         applyState(); return;
       }
       btn.classList.add("on");
+      ui.guest = false; ui.noLog = false; ui.hasDebt = false; ui.hasSign = true; ui.canConfirm = true;
       if (btn.dataset.state === "guest") ui.guest = true;
-      if (btn.dataset.state === "noperm") { ui.canConfirm = false; ui.guest = false; }
-      if (btn.dataset.state === "nohand") { ui.handNo = ""; ui.guest = false; ui.canConfirm = true; }
+      if (btn.dataset.state === "noperm") ui.canConfirm = false;
+      if (btn.dataset.state === "nohand") ui.handNo = "";
       if (btn.dataset.state === "nolog") ui.noLog = true;
+      if (btn.dataset.state === "debt") ui.hasDebt = true;
+      if (btn.dataset.state === "nosign") ui.hasSign = false;
       applyState();
     };
     $("#shopSeg").onclick = (e) => {
@@ -1170,12 +1819,14 @@
       if (btn.dataset.perm === "updateAmt") ui.permUpdateAmt = on;
       if (btn.dataset.perm === "editReceipt") ui.permEditReceipt = on;
       if (btn.dataset.perm === "print") ui.permPrint = on;
+      if (btn.dataset.perm === "cancel") ui.permCancel = on;
+      if (btn.dataset.perm === "refund") ui.permRefund = on;
       applyState();
     };
 
     $("#app").addEventListener("click", (e) => {
-      if (e.target.closest("#btnMemberMore")) { toast("会员详情"); return; }
-      if (e.target.closest("#btnPickGuest")) { toast("选择顾客"); return; }
+      if (e.target.closest("#btnMemberMore")) { toastNav("会员详情"); return; }
+      if (e.target.closest("#btnPickGuest")) { toastNav("顾客列表"); return; }
       const g = e.target.closest("#guestGenderSeg [data-gender]");
       if (g) { ui.guestGender = g.dataset.gender; applyState(); return; }
       if (e.target.closest("#btnPrice")) {
@@ -1185,10 +1836,29 @@
         ui.metaOpen = !ui.metaOpen; renderConsume(); return;
       }
       if (e.target.closest("[data-open-pick]")) { openPick(); return; }
-      if (e.target.closest("#btnToggleLog")) { ui.logOpen = !ui.logOpen; renderLog(); return; }
+      if (e.target.closest("#btnToggleLog")) { ui.logOpen = !ui.logOpen; renderAuxCards(); return; }
+      const util = e.target.closest("[data-util]");
+      if (util) {
+        const act = util.dataset.util;
+        if (act === "edit") {
+          if (!ui.editMode) enterEditMode();
+          return;
+        }
+        if (act === "sign") { toastNav(ui.hasSign ? "签名预览" : "签名预览/补签"); return; }
+        if (act === "repay") { toastNav("还款"); return; }
+        if (act === "repayLog") { toastNav("还款记录"); return; }
+        if (act === "refundLog") { toastNav("退款记录"); return; }
+        return;
+      }
     });
 
-    const openMore = () => $("#moreSheet").classList.add("show");
+    const openMore = () => {
+      if (!canOpenMore()) return;
+      $("#moreActs").innerHTML = moreActions()
+        .map((a) => `<button class="item" type="button" data-act="${a.act}">${a.lab}</button>`)
+        .join("");
+      $("#moreSheet").classList.add("show");
+    };
     const closeMore = () => $("#moreSheet").classList.remove("show");
     $("#btnMore").onclick = openMore;
     $("#btnTopMore").onclick = openMore;
@@ -1202,6 +1872,30 @@
     };
 
     $("#pickCancel").onclick = () => $("#pickSheet").classList.remove("show");
+    $("#staffPickCancel").onclick = closeStaffPick;
+    $("#staffPickOk").onclick = confirmStaffPick;
+    $("#staffPickSheet").onclick = (e) => {
+      if (e.target.id === "staffPickSheet") { closeStaffPick(); return; }
+      const dk = e.target.closest("[data-staff-dk]");
+      if (dk) {
+        e.stopPropagation();
+        const name = dk.dataset.staffDk;
+        const d = ui.staffDraft[name] || { on: false, dianke: false };
+        d.dianke = !d.dianke;
+        ui.staffDraft[name] = d;
+        renderStaffPickBody();
+        return;
+      }
+      const chk = e.target.closest("[data-staff-check]");
+      const row = e.target.closest("[data-staff-row]");
+      if (chk || row) {
+        const name = (chk || row).dataset.staffCheck || (chk || row).dataset.staffRow;
+        const d = ui.staffDraft[name] || { on: false, dianke: false };
+        d.on = !d.on;
+        ui.staffDraft[name] = d;
+        renderStaffPickBody();
+      }
+    };
     $("#pickSheet").onclick = (e) => {
       if (e.target.id === "pickSheet") $("#pickSheet").classList.remove("show");
       const row = e.target.closest(".pick-row");
@@ -1228,9 +1922,10 @@
       const sumBefore = items.reduce((s, it) => s + it.paid, 0) || orderPaidKeep;
       items = next;
       if (!items.length) {
-        if (!isPaidLike()) orderPaidKeep = sumBefore;
+        if (!isPaidLike() || ui.editMode) orderPaidKeep = sumBefore;
         orderStaff = { id: "quick", name: "快捷开单", paid: totalPaid(), assigned: [], people: [], stations: null };
       }
+      markDirty();
       $("#pickSheet").classList.remove("show");
       applyState();
     };
@@ -1247,10 +1942,16 @@
       }
       if (comm != null && isFinite(comm)) hit.p.commissionFixed = Math.round(comm * 100) / 100;
       else hit.p.commissionFixed = null;
+      markDirty();
       closeDual();
       renderPerf();
     };
 
+    $("#btnAbort").onclick = () => {
+      if (!ui.editMode) return;
+      if (ui.dirty) askLeaveEdit(() => {});
+      else exitEditMode(false);
+    };
     $("#btnPrimary").onclick = () => {
       if (isPending()) {
         if (!ui.canConfirm) return;
@@ -1259,7 +1960,30 @@
         else toast(ui.mode === "unpaid" ? "确认并收款 → 对应流水" : "已确认 → 离开待确认，进入对应流水");
         return;
       }
+      if (ui.editMode) { commitEdit(); return; }
       if (ui.permPrint) toast("打印小票");
+    };
+
+    $("#saveDialogNo").onclick = () => {
+      $("#saveDialog").classList.remove("show");
+      const next = pendingLeave;
+      pendingLeave = null;
+      exitEditMode(false);
+      if (typeof next === "function") next();
+    };
+    $("#saveDialogYes").onclick = () => {
+      $("#saveDialog").classList.remove("show");
+      const next = pendingLeave;
+      pendingLeave = null;
+      commitEdit();
+      if (typeof next === "function") next();
+    };
+    $("#saveDialog").onclick = (e) => {
+      if (e.target.id === "saveDialog") return; // 点遮罩不关，避免误触丢改动
+    };
+
+    $(".toolbar .back").onclick = () => {
+      askLeaveEdit(() => toast("返回上一页"));
     };
 
     applyDoc("pending_paid");
