@@ -183,7 +183,9 @@
     }
     .mem .bal-lab { font-size: 12px; color: var(--muted); font-weight: 400; }
     .mem .bal-num { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
-    .mem-more {
+    .mem.is-member-tap { cursor: pointer; border-radius: 8px; }
+    .mem.is-member-tap:active { opacity: .88; }
+    .mem-change {
       display: block; width: 100%; margin-top: 10px; border: 0; background: transparent;
       color: var(--ok); font-size: 13px; padding: 0; cursor: pointer; text-align: right;
     }
@@ -216,8 +218,7 @@
       display: grid; place-items: center; font-size: 10px; color: var(--muted); text-align: center; padding: 4px;
     }
     .thumbs-meta { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; padding-left: 4px; }
-    .item-block { padding: 8px 0; border-bottom: .5px solid rgba(60,60,67,.08); }
-    .item-block:last-of-type { border-bottom: 0; }
+    .item-block { padding: 8px 0; border-bottom: 0; }
     .item-vert {
       display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center;
       cursor: pointer;
@@ -324,10 +325,15 @@
     .ibar.is-on .ibar__nm { /* placed after dk via flex in content row */ }
     .ibar__content {
       position: absolute; inset: 0; z-index: 2; display: flex; align-items: center;
-      padding: 0 28px 0 6px; pointer-events: none; gap: 2px; min-width: 0;
+      padding: 0 28px 0 6px; pointer-events: none; gap: 4px; min-width: 0;
+    }
+    /* 点客固定槽宽，保证点客/非点客员工名左缘对齐 */
+    .ibar__dk-slot {
+      flex: none; width: 40px; height: 22px;
+      display: grid; place-items: center; pointer-events: none;
     }
     .ibar__dk {
-      pointer-events: auto; flex: none; width: 13px; height: 13px; padding: 0;
+      pointer-events: auto; width: 13px; height: 13px; padding: 0;
       border: .5px solid rgba(0,0,0,.35); border-radius: 13px; background: rgba(255,255,255,.7);
       color: transparent; font-size: 10px; font-weight: 700; overflow: hidden; cursor: pointer;
       display: grid; place-items: center;
@@ -339,8 +345,8 @@
     }
     .ibar__dk.is-on .ibar__dk-lab { opacity: 1; }
     .ibar__name {
+      flex: 1; min-width: 0;
       font-size: 13px; font-weight: 500; color: #1A1A1A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-      margin-left: 2px; /* 点客右间距 2 */
     }
     .ibar__handle {
       position: absolute; right: 3px; top: 50%; transform: translateY(-50%);
@@ -557,7 +563,7 @@
       <header class="toolbar">
         <button class="back" type="button" aria-label="返回">‹</button>
         <h1><span class="hand-no" id="titleHand">#112</span><span class="title-txt" id="titleTxt">订单详情</span></h1>
-        <button class="ghost" type="button" id="btnTopMore">···</button>
+        <span class="ghost" aria-hidden="true"></span>
       </header>
 
       <div class="hero">
@@ -988,21 +994,19 @@
 
     function renderMember() {
       const mount = $("#memberMount");
+      const changeBtn = isPending()
+        ? `<button type="button" class="mem-change" id="btnChangeCustomer">更换顾客</button>`
+        : "";
       if (ui.guest) {
-        mount.innerHTML = `<div class="mem">
+        mount.innerHTML = `<div class="mem" id="memberInfo">
           <div class="avatar guest">${ui.guestGender}</div>
           <div>
             <div class="nm">散客${ui.guestGender}</div>
-            <div class="seg" id="guestGenderSeg" style="margin-top:8px">
-              <button type="button" data-gender="女" class="${ui.guestGender === "女" ? "on" : ""}">散客女</button>
-              <button type="button" data-gender="男" class="${ui.guestGender === "男" ? "on" : ""}">散客男</button>
-            </div>
           </div>
           <div></div>
-        </div>
-        <button type="button" class="mem-more" id="btnPickGuest">选择顾客</button>`;
+        </div>${changeBtn}`;
       } else {
-        mount.innerHTML = `<div class="mem">
+        mount.innerHTML = `<div class="mem is-member-tap" id="memberInfo" role="link" tabindex="0" aria-label="会员详情">
           <div class="avatar">林</div>
           <div>
             <div class="nm">林晓晓</div>
@@ -1012,8 +1016,7 @@
             <div class="bal-row"><span class="bal-lab">充值余额</span><span class="bal-num">¥1,280</span></div>
             <div class="bal-row"><span class="bal-lab">赠金</span><span class="bal-num">¥210</span></div>
           </div>
-        </div>
-        <button type="button" class="mem-more" id="btnMemberMore">更多</button>`;
+        </div>${changeBtn}`;
       }
     }
 
@@ -1170,7 +1173,9 @@
             ${editable ? `<span class="ibar__handle" data-handle="${esc(ctx)}"></span>` : ""}
           </div>
           <div class="ibar__content">
-            <button type="button" class="ibar__dk${p.dianke ? " is-on" : ""}" data-dk="${esc(ctx)}" ${editable ? "" : gateTap ? "" : "disabled"} aria-label="点客"><span class="ibar__dk-lab">点客</span></button>
+            <span class="ibar__dk-slot">
+              <button type="button" class="ibar__dk${p.dianke ? " is-on" : ""}" data-dk="${esc(ctx)}" ${editable ? "" : gateTap ? "" : "disabled"} aria-label="点客"><span class="ibar__dk-lab">点客</span></button>
+            </span>
             <span class="ibar__name">${esc(p.name)}</span>
           </div>
           <span class="ibar__pct" style="left:${pctLabelLeft(barWidthPct(pct))}%">${pctText(pct)}</span>
@@ -1684,11 +1689,9 @@
       }
 
       const moreBtn = $("#btnMore");
-      const topMore = $("#btnTopMore");
       // 改单中隐藏更多，避免误操作
       const showMore = canOpenMore() && !ui.editMode;
       moreBtn.classList.toggle("hidden", !showMore);
-      topMore.classList.toggle("hidden", !showMore);
       $("#moreActs").innerHTML = moreActions()
         .map((a) => `<button class="item" type="button" data-act="${a.act}">${a.lab}</button>`)
         .join("");
@@ -1825,10 +1828,14 @@
     };
 
     $("#app").addEventListener("click", (e) => {
-      if (e.target.closest("#btnMemberMore")) { toastNav("会员详情"); return; }
-      if (e.target.closest("#btnPickGuest")) { toastNav("顾客列表"); return; }
-      const g = e.target.closest("#guestGenderSeg [data-gender]");
-      if (g) { ui.guestGender = g.dataset.gender; applyState(); return; }
+      if (e.target.closest("#btnChangeCustomer")) {
+        toastNav("开单顾客列表");
+        return;
+      }
+      if (e.target.closest("#memberInfo.is-member-tap")) {
+        toastNav("会员详情");
+        return;
+      }
       if (e.target.closest("#btnPrice")) {
         ui.priceOpen = !ui.priceOpen; renderConsume(); return;
       }
@@ -1861,7 +1868,6 @@
     };
     const closeMore = () => $("#moreSheet").classList.remove("show");
     $("#btnMore").onclick = openMore;
-    $("#btnTopMore").onclick = openMore;
     $("#moreCancel").onclick = closeMore;
     $("#moreSheet").onclick = (e) => {
       if (e.target.id === "moreSheet") closeMore();

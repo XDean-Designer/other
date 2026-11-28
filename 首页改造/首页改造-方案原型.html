@@ -315,28 +315,46 @@ body {
   font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--order-sub);
 }
 
-/* Folder */
-.folder { background: var(--card); border-radius: 16px; overflow: hidden; }
+/* Folder — C 顶部分段控件 */
+.folder {
+  background: var(--card); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,.04);
+}
 .folder-tabs {
-  display: flex; align-items: flex-end; gap: 0; padding: 10px 10px 0;
-  background: linear-gradient(180deg, #f3f3f5, #fff 70%);
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 12px 0;
+  background: #fff;
+}
+.folder-seg {
+  display: flex; align-items: stretch;
+  flex: 0 0 auto;
+  padding: 3px;
+  background: #EFEFF2;
+  border-radius: 10px;
+  gap: 0;
 }
 .ftab {
-  border: 0; background: #ebebef; color: #666; font-size: 14px; font-weight: 600;
-  padding: 9px 18px 10px; border-radius: 12px 12px 0 0; cursor: pointer; margin-right: 4px; position: relative;
+  border: 0; cursor: pointer; position: relative;
+  font-size: 13px; font-weight: 600; color: #6b6b70;
+  height: 30px; min-width: 64px; padding: 0 16px;
+  border-radius: 8px; background: transparent;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
 }
-.ftab.on { background: #fff; color: var(--ink); }
-.ftab.on::after {
-  content: ""; position: absolute; left: 16px; right: 16px; bottom: 6px; height: 3px;
-  background: var(--brand); border-radius: 2px;
+.ftab.on {
+  color: var(--ink); font-weight: 700;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
 }
+.ftab.on::after { display: none; }
 .folder-work {
-  margin-left: auto; align-self: center; border: 0; background: transparent;
+  margin-left: auto; border: 0; background: transparent;
   display: flex; flex-direction: row; align-items: center; gap: 4px;
-  font-size: 12px; color: var(--ink); cursor: pointer; padding: 0 6px 8px; font-weight: 500;
+  font-size: 12px; color: var(--ink); cursor: pointer; padding: 0; font-weight: 500;
 }
 .folder-work img { width: 22px; height: 22px; }
-.folder-body { padding: 8px 12px 12px; background: #fff; }
+.folder-body {
+  padding: 10px 12px 12px; background: #fff;
+}
 .day-lab { font-size: 13px; font-weight: 600; color: #444; margin: 4px 0 8px; }
 .row-item {
   display: flex; align-items: center; gap: 10px; padding: 10px 0;
@@ -482,7 +500,7 @@ body {
 <div class="shell">
   <aside class="side">
     <h1>首页改造 · 原型</h1>
-    <div class="ver">v1.7 · 顶区品牌红 #F32F41</div>
+    <div class="ver">v1.9 · 流水/预约 · 分段控件 C</div>
     <h2>角色视角</h2>
     <label class="on" data-g="role"><input type="radio" name="role" value="owner" checked /> 店主（门店业绩+客次）</label>
     <label data-g="role"><input type="radio" name="role" value="staff" /> 店员/店长（个人+提成掩码）</label>
@@ -581,8 +599,10 @@ body {
 
               <section class="folder">
                 <div class="folder-tabs">
-                  <button type="button" class="ftab on" data-tab="flow">流水</button>
-                  <button type="button" class="ftab" data-tab="appt">预约</button>
+                  <div class="folder-seg" role="tablist" aria-label="流水与预约">
+                    <button type="button" class="ftab on" data-tab="flow" role="tab" aria-selected="true">流水</button>
+                    <button type="button" class="ftab" data-tab="appt" role="tab" aria-selected="false">预约</button>
+                  </div>
                   <button type="button" class="folder-work" id="btnWorkbench">
                     <img src="./assets/live/icon_new_home_more.png" alt="" />
                     工作台
@@ -1000,8 +1020,12 @@ body {
     document.getElementById("btnWorkbench").onclick = () => toast("→ 工作台");
     document.querySelectorAll(".ftab").forEach((t) => {
       t.onclick = () => {
-        document.querySelectorAll(".ftab").forEach((x) => x.classList.remove("on"));
+        document.querySelectorAll(".ftab").forEach((x) => {
+          x.classList.remove("on");
+          x.setAttribute("aria-selected", "false");
+        });
         t.classList.add("on");
+        t.setAttribute("aria-selected", "true");
         state.folderTab = t.getAttribute("data-tab");
         renderFolder();
       };
