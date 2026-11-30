@@ -274,6 +274,14 @@
     }
     .gray-box .grow:last-child { margin-bottom: 0; }
     .gray-box .red { color: var(--brand); font-variant-numeric: tabular-nums; }
+    .pin-meta {
+      margin-top: 12px; display: grid; gap: 8px;
+    }
+    .pin-meta .row {
+      display: flex; justify-content: space-between; gap: 12px; font-size: 13px;
+    }
+    .pin-meta .k { color: var(--muted); flex: none; }
+    .pin-meta .v { text-align: right; word-break: break-all; color: var(--ink); }
     .meta-fold {
       margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
     }
@@ -463,7 +471,7 @@
     }
     .btn { height: 44px; border-radius: 10px; border: 0; font-size: 15px; font-weight: 600; }
     .btn.more {
-      flex: none; height: 44px; padding: 0 6px; background: transparent; color: #333;
+      flex: none; height: 44px; padding: 0 6px; background: transparent; color: #333333;
       font-weight: 500; font-size: 15px; border-radius: 0;
     }
     .btn.abort { flex: 1; background: #f5f5f5; color: #333; }
@@ -1238,8 +1246,9 @@
         ${isRefundDoc() ? "" : DISCOUNTS.map((d) => `<div class="grow"><span>${esc(d.k)}</span><span class="red">−${money(d.v)}</span></div>`).join("")}
       </div>`;
 
+      const remark = orderRemark();
+      const ono = orderNo();
       const metaRows = [
-        ["单号", isRefundDoc() ? "TK202611270088" : "AC202611270012"],
         [isRefundDoc() ? "原单号" : "下单时间", isRefundDoc() ? "AC202611270012" : "今天 11:20"],
       ];
       if (!isRefundDoc() && !isVoidDoc()) {
@@ -1252,12 +1261,15 @@
         metaRows.push(["作废时间", "今天 15:08"]);
       }
       if (!isRefundDoc() && isPaidLike() && ui.mode !== "unpaid") metaRows.push(["支付时间", "今天 11:22"]);
-      if (!isPending()) metaRows.push(["备注", isRefundDoc() ? "顾客要求退剪发" : "无"]);
       payMethodRows().forEach((row) => metaRows.push(row));
 
       const discHtml = isRefundDoc()
         ? ""
         : `<span class="disc">总优惠 <b>${money(disc)}</b></span>`;
+      const pinMeta = `<div class="pin-meta">
+        ${remark ? `<div class="row"><span class="k">备注</span><span class="v">${esc(remark)}</span></div>` : ""}
+        <div class="row"><span class="k">订单号</span><span class="v">${esc(ono)}</span></div>
+      </div>`;
 
       mount.innerHTML = `
         ${goods}
@@ -1269,6 +1281,7 @@
           </div>
         </div>
         ${gray}
+        ${pinMeta}
         <div class="meta-fold">
           <button type="button" class="meta-toggle ${ui.metaOpen ? "is-open" : ""}" id="btnMeta">订单信息${CHEV}</button>
           <div class="meta-body ${ui.metaOpen ? "open" : ""}" id="metaBody">
@@ -1277,6 +1290,14 @@
         </div>`;
     }
 
+    function orderNo() {
+      return isRefundDoc() ? "TK202611270088" : "AC202611270012";
+    }
+    function orderRemark() {
+      if (isRefundDoc()) return "顾客要求退剪发";
+      if (isPending() || isVoidDoc()) return "";
+      return "到店已核对项目";
+    }
     function renderCardBiz() {
       const card = $("#cardBizCard");
       if (!isCardDoc()) { card.classList.add("hidden"); return; }
@@ -1285,6 +1306,8 @@
       const title = "储值尊享卡";
       const sub = isOpen ? "开卡 · 赠金 ¥20" : "充值";
       const amt = money(198);
+      const remark = orderRemark();
+      const ono = orderNo();
       card.innerHTML = `
         <div class="item-block">
           <div class="item-vert" style="cursor:default">
@@ -1303,11 +1326,14 @@
           <div class="grow"><span>${isOpen ? "开卡金额" : "充值金额"}</span><span class="money">${amt}</span></div>
           ${isOpen ? `<div class="grow"><span>赠金</span><span class="money">${money(20)}</span></div>` : ""}
         </div>
+        <div class="pin-meta">
+          ${remark ? `<div class="row"><span class="k">备注</span><span class="v">${esc(remark)}</span></div>` : ""}
+          <div class="row"><span class="k">订单号</span><span class="v">${esc(ono)}</span></div>
+        </div>
         <div class="meta-fold">
           <button type="button" class="meta-toggle ${ui.metaOpen ? "is-open" : ""}" id="btnCardMeta">订单信息${CHEV}</button>
           <div class="meta-body ${ui.metaOpen ? "open" : ""}">
             <div class="row"><span class="k">卡名称</span><span class="v">${title}</span></div>
-            <div class="row"><span class="k">单号</span><span class="v">AC202611270088</span></div>
             <div class="row"><span class="k">开单人员</span><span class="v">${OPERATOR}</span></div>
             <div class="row"><span class="k">归属门店</span><span class="v">朝阳店</span></div>
           </div>
