@@ -22,13 +22,7 @@
   --page: #F5F6FA;
   --card: #fff;
   --inner: #F7F8FC;
-  --commission: #4A7BF4;
-  --order-bg: #FAE2CE;
-  --order-title: #803512;
-  --order-sub: #AC4F28;
-  --card-bg: #FBE7EB;
-  --card-title: #AE2340;
-  --card-sub: #D74C73;
+  --kpi-num: #333333;
 }
 * { box-sizing: border-box; }
 body {
@@ -73,16 +67,16 @@ body {
 .screens { position: absolute; inset: 0; }
 .screen {
   position: absolute; inset: 0; background: var(--page);
-  display: none; will-change: transform, opacity;
+  display: none; flex-direction: column; will-change: transform, opacity;
 }
-.screen.active { display: block; }
+.screen.active { display: flex; }
 .status {
   height: 44px; padding: 12px 22px 0; display: flex; justify-content: space-between;
   font-size: 12px; font-weight: 600; color: #fff; position: absolute;
   left: 0; right: 0; top: 0; z-index: 5; pointer-events: none;
 }
 .home-scroll {
-  height: 100%; overflow-y: auto; overflow-x: hidden; padding-bottom: 72px;
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 140px;
   -webkit-overflow-scrolling: touch;
 }
 .hero {
@@ -101,12 +95,17 @@ body {
 .top-mid { flex: 1; min-width: 0; }
 .shop-row { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; }
 .shop-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
-.shop-row svg { flex-shrink: 0; }
-.meta-row {
-  margin-top: 3px; font-size: 11px; color: rgba(255,255,255,.9);
-  display: flex; align-items: center; gap: 4px;
+.shop-row .shop-chev { flex-shrink: 0; display: none; }
+.shop-row.is-multi .shop-chev { display: block; }
+.shop-row.is-multi { cursor: pointer; }
+.role-line {
+  margin-top: 4px; font-size: 12px; color: rgba(255,255,255,.85);
+  display: flex; align-items: baseline; gap: 16px; min-width: 0;
 }
-.role-line { font-size: 12px; color: rgba(255,255,255,.85); margin-top: 1px; }
+.role-line .role-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.role-line .wx {
+  flex: none; font-size: 11px; color: rgba(255,255,255,.9); white-space: nowrap;
+}
 .top-right { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
 .top-right img { width: 20px; height: 20px; display: block; }
 .top-right .msg-wrap { position: relative; width: 28px; height: 28px; margin-left: -4px; display: grid; place-items: center; }
@@ -141,8 +140,8 @@ body {
 .kpi-col + .kpi-col { border-left: 1px dashed #ddd; padding-left: 20px; }
 .kpi-lab { font-size: 14px; font-weight: 500; color: var(--ink); }
 .kpi-val-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
-.kpi-val { font-size: 22px; font-weight: 600; color: var(--brand); line-height: 1.2; }
-.kpi-val.comm { color: var(--commission); }
+.kpi-val { font-size: 22px; font-weight: 600; color: var(--kpi-num); line-height: 1.2; }
+.kpi-val.comm { color: var(--kpi-num); }
 .btn-eye {
   border: 0; background: transparent; width: 28px; height: 28px; padding: 4px;
   cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
@@ -155,7 +154,7 @@ body {
 .kpi.is-open .kpi-detail { display: grid; }
 .kpi-detail .d { text-align: center; }
 .kpi-detail .d span { display: block; font-size: 12px; color: var(--sub); }
-.kpi-detail .d b { display: block; margin-top: 6px; font-size: 18px; font-weight: 600; color: var(--text); }
+.kpi-detail .d b { display: block; margin-top: 6px; font-size: 18px; font-weight: 600; color: var(--kpi-num); }
 
 /* Pending — kaidan2 ticket + 2-row + floor */
 .pending-head {
@@ -176,7 +175,7 @@ body {
 .vh-sp-strip {
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(2, 132px);
+  grid-template-rows: 132px;
   grid-auto-columns: 108px;
   gap: 10px;
   padding: 2px 4px 4px 12px;
@@ -233,15 +232,16 @@ body {
 .sp-tag.is-guest { background: #4A7BF4; }
 
 .vh-sp-tail {
-  grid-row: span 2; height: 274px; width: 44px; flex: none;
+  grid-row: 1; height: 132px; width: 44px; flex: none;
   display: flex; align-items: center; justify-content: flex-start;
-  pointer-events: none; box-sizing: border-box;
+  pointer-events: auto; box-sizing: border-box; cursor: pointer;
   transition: width .2s ease;
 }
 .vh-sp-tail.is-armed { width: 76px; }
 .sp-floor-hint {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 8px; width: 44px; opacity: 0; transition: opacity .2s ease; color: #929292;
+  pointer-events: auto;
 }
 .sp-floor-hint.is-on { opacity: 1; }
 .sp-floor-hint__lab {
@@ -256,64 +256,95 @@ body {
 .sp-floor-hint.is-armed .sp-floor-hint__chev { background: rgba(255,87,26,.14); color: #FF571A; transform: translateX(2px); }
 
 .watermark {
-  width: 226px; height: 132px; border-radius: 12px;
-  background: #F6F6F8; padding: 10px 12px; position: relative; overflow: hidden;
+  width: 100%; height: 148px; border-radius: 12px;
+  background: #F6F6F8; padding: 12px 12px 8px; position: relative; overflow: hidden;
   border: 0;
 }
-.wm-tl { font-size: 12px; font-weight: 600; color: #B4B4B8; }
-.wm-tr { position: absolute; right: 12px; top: 10px; text-align: right; }
+.wm-tr { position: absolute; right: 12px; top: 12px; text-align: right; z-index: 2; }
 .wm-tr .hi { font-size: 12px; font-weight: 700; color: #B4B4B8; }
 .wm-tr .fc { font-size: 11px; color: #C4C4C8; margin-top: 2px; }
-.wm-chart {
-  position: absolute; left: 10px; right: 10px; bottom: 8px; height: 72px;
-  display: flex; align-items: flex-end; gap: 3px;
+.wm-chart-wrap {
+  position: absolute; left: 10px; right: 10px; bottom: 6px; top: 36px;
+  display: flex; flex-direction: column;
 }
-.wm-chart i {
-  flex: 1; border-radius: 2px 2px 0 0; background: #E6E6EA; display: block;
+.wm-svg { flex: 1; width: 100%; height: 100%; display: block; }
+.wm-axis {
+  display: flex; justify-content: space-between; margin-top: 2px;
+  font-size: 9px; color: #C4C4C8; padding: 0 2px;
 }
-.wm-chart i.on { background: #DADADD; }
 
-/* CTA — live colors; 开卡左窄 / 开单右宽 */
-.cta-row { display: flex; gap: 12px; height: 74px; }
-.btn-card, .btn-order {
-  border: 0; border-radius: 12px; cursor: pointer;
-  text-align: left;
+/* FAB +开单 */
+.fab-order {
+  position: absolute; z-index: 12; border: 0; cursor: pointer;
+  left: 24px; right: 24px; bottom: 78px; height: 52px;
+  border-radius: 26px; background: #333; color: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 17px; font-weight: 700; letter-spacing: .02em;
+  box-shadow: 0 8px 24px rgba(0,0,0,.28);
+  /* 无 is-ball：变回大按钮（更快收尾） */
+  transition: left .28s cubic-bezier(.2,.8,.2,1), right .28s cubic-bezier(.2,.8,.2,1),
+    width .28s cubic-bezier(.2,.8,.2,1), height .28s cubic-bezier(.2,.8,.2,1),
+    border-radius .28s cubic-bezier(.2,.8,.2,1), bottom .28s cubic-bezier(.2,.8,.2,1),
+    box-shadow .22s ease, transform .2s ease;
 }
-.btn-card {
-  flex: 1; background: var(--card-bg);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 0 10px;
+.fab-order svg { width: 18px; height: 18px; flex-shrink: 0; }
+.fab-order .fab-lab { white-space: nowrap; }
+.fab-order.is-ball {
+  left: auto; right: 16px; bottom: 86px; width: 56px; height: 56px;
+  border-radius: 50%; gap: 0; padding: 0;
+  box-shadow: 0 10px 28px rgba(0,0,0,.32);
+  /* 收成球：保持原节奏 */
+  transition: left .45s cubic-bezier(.32,.72,0,1), right .45s cubic-bezier(.32,.72,0,1),
+    width .45s cubic-bezier(.32,.72,0,1), height .45s cubic-bezier(.32,.72,0,1),
+    border-radius .45s cubic-bezier(.32,.72,0,1), bottom .45s cubic-bezier(.32,.72,0,1),
+    box-shadow .3s ease, transform .2s ease;
 }
-.btn-order {
-  flex: 2.05; background: var(--order-bg);
-  display: flex; flex-direction: row; align-items: center;
-  gap: 14px; padding: 0 18px 0 22px;
-  box-shadow: 0 6px 16px rgba(128,53,18,.12); position: relative;
+.fab-order.is-ball .fab-lab { display: none; }
+.fab-order:active { transform: scale(.97); }
+#s0:not(.active) .fab-order { display: none; }
+
+.tool-ico svg { width: 32px; height: 32px; display: block; }
+
+.sub-status {
+  height: 44px; padding: 12px 22px 0; display: flex; justify-content: space-between;
+  font-size: 12px; font-weight: 600; color: #1a1a1a; flex-shrink: 0;
 }
-.btn-order.breathe { animation: breathe 1.4s ease-in-out 2; }
-@keyframes breathe {
-  0%,100% { transform: scale(1); box-shadow: 0 6px 16px rgba(128,53,18,.12); }
-  50% { transform: scale(1.03); box-shadow: 0 10px 24px rgba(128,53,18,.22); }
+.nav-bar {
+  height: 44px; position: relative; display: flex; align-items: center; justify-content: center;
+  background: #fff; border-bottom: .5px solid rgba(60,60,67,.12); flex-shrink: 0;
 }
-.btn-order .cta-ico { width: 38px; height: 38px; object-fit: contain; flex-shrink: 0; }
-.btn-card .cta-copy {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
+.nav-bar .btn-back {
+  position: absolute; left: 10px; top: 10px; width: 24px; height: 24px;
+  border: 0; background: transparent; padding: 0; cursor: pointer;
 }
-.btn-order .cta-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.btn-card .cta-t {
-  font-size: 18px; font-weight: 700; line-height: 1.15; color: var(--card-title);
-  letter-spacing: 0.04em;
+.nav-bar .title { font-size: 17px; font-weight: 600; color: #1a1a1a; }
+.list-body { flex: 1; overflow: auto; background: #F5F6FA; padding: 12px; }
+.sp-search {
+  display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 12px; border: .5px solid rgba(60,60,67,.1);
 }
-.btn-card .cta-s {
-  font-size: 12px; font-weight: 500; line-height: 1.2; color: var(--card-sub);
-  letter-spacing: 0.02em;
+.sp-search input {
+  flex: 1; border: 0; outline: 0; font-size: 14px; background: transparent; color: #1a1a1a;
 }
-.btn-order .cta-t {
-  font-size: 19px; font-weight: 700; line-height: 1.15; color: var(--order-title);
+.sp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sp-grid .sp-ticket { width: 100%; }
+.detail-frame {
+  flex: 1; min-height: 0; width: 100%; border: 0; background: #f2f3f5; display: block;
 }
-.btn-order .cta-s {
-  font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--order-sub);
+.sp-filter-btn {
+  margin-left: auto; border: 0; background: transparent; color: #F32F41;
+  font-size: 14px; font-weight: 600; cursor: pointer; padding: 0 4px;
 }
+.list-toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.list-toolbar .sp-search { flex: 1; margin-bottom: 0; }
+
+/* kaidan2 二楼：屏幕跟手/吸满 */
+.screens { overflow: hidden; }
+.screen.is-floor-peek {
+  display: flex !important;
+  pointer-events: none;
+}
+.device.is-floor-dragging { cursor: grabbing; }
 
 /* Folder — C 顶部分段控件 */
 .folder {
@@ -471,12 +502,20 @@ body {
 .ops-rank-row .c { text-align: center; justify-self: center; }
 .ops-rank-row .r { text-align: right; justify-self: end; font-weight: 500; }
 
-/* Tabbar — live icons */
+/* Tabbar — live icons；滚动下移淡出，停后回位 */
 .tabbar {
   position: absolute; left: 10px; right: 10px; bottom: 6px; height: 60px;
   border-radius: 18px; background: rgba(255,255,255,.92); backdrop-filter: blur(16px);
   border: .5px solid rgba(0,0,0,.06); display: grid; grid-template-columns: repeat(5, 1fr);
   align-items: center; z-index: 8; box-shadow: 0 4px 20px rgba(0,0,0,.08);
+  transform: translateY(0); opacity: 1;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s ease;
+  will-change: transform, opacity;
+}
+.tabbar.is-away {
+  transform: translateY(calc(100% + 16px));
+  opacity: 0;
+  pointer-events: none;
 }
 .tab {
   text-align: center; font-size: 11px; color: #333; font-weight: 500;
@@ -500,26 +539,33 @@ body {
 <div class="shell">
   <aside class="side">
     <h1>首页改造 · 原型</h1>
-    <div class="ver">v1.9 · 流水/预约 · 分段控件 C</div>
+    <div class="ver">v2.4 · 底栏滚动隐 · 开单深灰</div>
     <h2>角色视角</h2>
     <label class="on" data-g="role"><input type="radio" name="role" value="owner" checked /> 店主（门店业绩+客次）</label>
     <label data-g="role"><input type="radio" name="role" value="staff" /> 店员/店长（个人+提成掩码）</label>
+    <h2>门店数</h2>
+    <label class="on" data-g="shops"><input type="radio" name="shops" value="1" checked /> 1 家 · 无切店</label>
+    <label data-g="shops"><input type="radio" name="shops" value="n" /> 多家 · 可切店</label>
     <h2>待确认数量</h2>
-    <label class="on" data-g="pend"><input type="radio" name="pend" value="0" checked /> 0 · 空态浅灰水印</label>
-    <label data-g="pend"><input type="radio" name="pend" value="6" /> 6 · 有卡+数据</label>
-    <label data-g="pend"><input type="radio" name="pend" value="11" /> 11 · 10卡+尽头右滑 toast</label>
+    <label data-g="pend"><input type="radio" name="pend" value="0" /> 0 · 空态曲线</label>
+    <label class="on" data-g="pend"><input type="radio" name="pend" value="6" checked /> 6 · 单行+数据</label>
+    <label data-g="pend"><input type="radio" name="pend" value="11" /> 11 · 尽头进列表</label>
     <h2>收款开通</h2>
-    <label class="on" data-g="pay"><input type="radio" name="pay" value="0" checked /> 未开通 → 开通收款</label>
-    <label data-g="pay"><input type="radio" name="pay" value="1" /> 已开通 → 优惠券</label>
+    <label class="on" data-g="pay"><input type="radio" name="pay" value="0" checked /> 未开通 → 第5=开通收款</label>
+    <label data-g="pay"><input type="radio" name="pay" value="1" /> 已开通 → 第5=挂单</label>
+    <h2>今日进首页</h2>
+    <label class="on" data-g="first"><input type="radio" name="first" value="1" checked /> 今日首次 · 进首页</label>
+    <label data-g="first"><input type="radio" name="first" value="0" /> 非首次 · 有单直达详情</label>
     <h2>其它</h2>
     <label><input type="checkbox" id="chkForecast" checked /> 空态显示「预计」行</label>
     <label><input type="checkbox" id="chkApptEmpty" /> 预约 Tab 空态</label>
-    <button type="button" class="act" id="btnBreathe">重播开单呼吸</button>
-    <p class="note">图标/底 Tab/开单开卡色值取自现网 drawable。票卡与右滑尽头跟手对齐 kaidan2。PRD：<a href="./首页改造-产品口径PRD.md">首页改造-产品口径PRD.md</a></p>
+    <button type="button" class="act" id="btnReplayFab">重播 FAB 球态</button>
+    <button type="button" class="act" id="btnCold" style="background:#444;margin-top:8px">模拟冷启动</button>
+    <p class="note">第3固定开卡（黑线 SVG）。详情引用订单详情原型。禁止推 GitLab。PRD：<a href="./首页改造-产品口径PRD.md">首页改造-产品口径PRD.md</a></p>
   </aside>
 
   <div>
-    <p class="cap">主演示帧 · 待确认区滑到尽头再右拉 → toast 示意跳转列表</p>
+    <p class="cap" id="capHint">主演示 · 右滑尽头进列表 · 点卡进详情</p>
     <div class="device" id="device">
       <div class="screens" id="screens">
         <!-- HOME -->
@@ -530,14 +576,14 @@ body {
               <div class="topbar">
                 <img class="avatar" src="./assets/avatar-placeholder-home.jpg" alt="" />
                 <div class="top-mid">
-                  <div class="shop-row">
+                  <div class="shop-row" id="shopRow">
                     <span>悦己美发沙龙</span>
-                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 6L8 11L3 6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="shop-chev" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 6L8 11L3 6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </div>
-                  <div class="meta-row">
-                    <span>11/28 · 晴 · 18℃</span>
+                  <div class="role-line" id="roleLine">
+                    <span class="role-name">店主：林晓</span>
+                    <span class="wx" id="weatherTxt">晴 · 18℃</span>
                   </div>
-                  <div class="role-line" id="roleLine">店主：林晓</div>
                 </div>
                 <div class="top-right">
                   <img src="./assets/live/icon_new_home_qrcode.png" alt="收款码" />
@@ -581,21 +627,13 @@ body {
 
               <section>
                 <div class="pending-head">
-                  <h3>待确认订单</h3>
+                  <h3 id="pendingTitle">待确认订单</h3>
                   <button type="button" class="pill-data" id="btnData" hidden>数据</button>
                 </div>
                 <div class="vh-sp-strip-host" id="pendingHost"></div>
               </section>
 
-              <div class="cta-row">
-                <button type="button" class="btn-card" id="btnCard">
-                  <div class="cta-copy"><div class="cta-t">开卡</div><div class="cta-s">办卡/充值</div></div>
-                </button>
-                <button type="button" class="btn-order breathe" id="btnOrder">
-                  <img class="cta-ico" src="./assets/live/icon_new_home_order_art.png" alt="" />
-                  <div class="cta-copy"><div class="cta-t">开单</div><div class="cta-s">开单/记账</div></div>
-                </button>
-              </div>
+              <div class="tools5" id="tools5"></div>
 
               <section class="folder">
                 <div class="folder-tabs">
@@ -610,8 +648,6 @@ body {
                 </div>
                 <div class="folder-body" id="folderBody"></div>
               </section>
-
-              <div class="tools5" id="tools5"></div>
 
               <section class="ops" id="opsCard">
                 <h3>经营数据</h3>
@@ -636,6 +672,11 @@ body {
             </div>
           </div>
 
+          <button type="button" class="fab-order" id="fabOrder" aria-label="开单">
+            <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 3.5v11M3.5 9h11" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+            <span class="fab-lab">开单</span>
+          </button>
+
           <nav class="tabbar" aria-label="底部导航">
             <button type="button" class="tab on"><img src="./assets/live/icon_new_home_tab_jianlang_selected.png" alt="" />首页</button>
             <button type="button" class="tab"><img src="./assets/live/icon_new_home_tab_kehu.png" alt="" />客户</button>
@@ -643,6 +684,30 @@ body {
             <button type="button" class="tab"><img src="./assets/live/icon_new_home_tab_xiaodian.png" alt="" />小店</button>
             <button type="button" class="tab"><img src="./assets/live/icon_new_home_tab_huoke.png" alt="" />获客</button>
           </nav>
+        </div>
+
+        <div class="screen" id="sList">
+          <div class="sub-status"><span>9:41</span><span>LTE 🔋</span></div>
+          <div class="nav-bar">
+            <button type="button" class="btn-back" id="listBack" aria-label="返回">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="title">待确认订单</div>
+          </div>
+          <div class="list-body">
+            <div class="list-toolbar">
+              <div class="sp-search">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="#929292" stroke-width="1.4"/><path d="M11 11l3 3" stroke="#929292" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <input type="search" id="spSearchInput" placeholder="手机号 / 姓名 / 单号" autocomplete="off" />
+              </div>
+              <button type="button" class="sp-filter-btn" id="btnListFilter">筛选</button>
+            </div>
+            <div class="sp-grid" id="spGrid"></div>
+          </div>
+        </div>
+
+        <div class="screen" id="sDetail">
+          <iframe class="detail-frame" id="detailFrame" title="订单详情（硬拷内嵌）" src="about:blank"></iframe>
         </div>
 
       </div>
@@ -655,14 +720,18 @@ body {
 (function () {
   const LIVE = "./assets/live/";
   const FLOOR_THRESHOLD = 80;
+  const FLOOR_FRAME_W = 390;
+  const FLOOR_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+  const FLOOR_MS = 340;
+  const ICON_CARD = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="9" width="22" height="15" rx="2.5" stroke="#1A1A1A" stroke-width="1.6"/><path d="M5 13.5h22" stroke="#1A1A1A" stroke-width="1.6"/><path d="M9 18.5h6" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
   const EYE_OPEN = '<path d="M10 15C14.6024 15 18.3333 10 18.3333 10C18.3333 10 14.6024 5 10 5C5.3976 5 1.6667 10 1.6667 10C1.6667 10 5.3976 15 10 15Z" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 12.0833C11.1506 12.0833 12.0833 11.1506 12.0833 10C12.0833 8.8494 11.1506 7.9167 10 7.9167C8.8494 7.9167 7.9167 8.8494 7.9167 10C7.9167 11.1506 8.8494 12.0833 10 12.0833Z" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/>';
   const EYE_CLOSE = '<path d="M2.421 7C2.689 7.496 3.093 7.956 3.61 8.365C5.057 9.512 7.38 10.255 9.998 10.255C12.617 10.255 14.94 9.512 16.387 8.365C16.903 7.956 17.308 7.496 17.575 7" stroke="#333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.093 10.255L12.964 13.4" stroke="#333" stroke-width="1.5" stroke-linecap="round"/><path d="M15.619 9.179L18 11.48" stroke="#333" stroke-width="1.5" stroke-linecap="round"/><path d="M2 11.48L4.381 9.178" stroke="#333" stroke-width="1.5" stroke-linecap="round"/><path d="M7.021 13.4L7.892 10.255" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>';
 
   const state = {
-    role: "owner", pend: 0, pay: 0, forecast: true,
+    role: "owner", shops: 1, pend: 6, pay: 0, firstToday: true, forecast: true,
     kpiOpen: false, eyeOn: false, folderTab: "flow",
-    flowExpand: 3, apptExpand: 3
+    flowExpand: 3, apptExpand: 3, detailFrom: "home", detailSeq: null
   };
 
   const FLOW = [
@@ -684,18 +753,110 @@ body {
   let APPT = APPT_SEED.slice();
 
   const PENDING = [
-    { seq: 112, when: "刚刚", name: "散客", items: [], mem: false, amt: "128" },
-    { seq: 111, when: "10:32", name: "王小姐", items: ["锁色烫染"], mem: true, amt: "680" },
-    { seq: 110, when: "10:18", name: "陈先生", items: ["经典剪发", "洗发"], mem: false, amt: "98" },
-    { seq: 109, when: "09:55", name: "刘女士", items: ["头皮护理"], mem: true, amt: "268" },
-    { seq: 108, when: "09:40", name: "散客", items: ["快捷开单"], mem: false, amt: "50", quick: true },
-    { seq: 107, when: "09:12", name: "赵姐", items: ["补染"], mem: true, amt: "320" },
-    { seq: 106, when: "08:58", name: "周先生", items: ["洗发造型"], mem: false, amt: "88" },
-    { seq: 105, when: "08:40", name: "何女士", items: ["烫发套餐", "护理"], mem: true, amt: "880" },
-    { seq: 104, when: "昨天", name: "林先生", items: ["护理套餐"], mem: true, amt: "460" },
-    { seq: 103, when: "昨天", name: "散客", items: ["剪发"], mem: false, amt: "78" },
-    { seq: 102, when: "昨天", name: "吴姐", items: ["染发"], mem: true, amt: "520" },
+    { seq: 112, when: "刚刚", name: "散客", items: [], mem: false, amt: "128", phone: "" },
+    { seq: 111, when: "10:32", name: "王小姐", items: ["锁色烫染"], mem: true, amt: "680", phone: "138****2618" },
+    { seq: 110, when: "10:18", name: "陈先生", items: ["经典剪发", "洗发"], mem: false, amt: "98", phone: "" },
+    { seq: 109, when: "09:55", name: "刘女士", items: ["头皮护理"], mem: true, amt: "268", phone: "139****8821" },
+    { seq: 108, when: "09:40", name: "散客", items: ["快捷开单"], mem: false, amt: "50", quick: true, phone: "" },
+    { seq: 107, when: "09:12", name: "赵姐", items: ["补染"], mem: true, amt: "320", phone: "137****1102" },
+    { seq: 106, when: "08:58", name: "周先生", items: ["洗发造型"], mem: false, amt: "88", phone: "" },
+    { seq: 105, when: "08:40", name: "何女士", items: ["烫发套餐", "护理"], mem: true, amt: "880", phone: "136****4455" },
+    { seq: 104, when: "昨天", name: "林先生", items: ["护理套餐"], mem: true, amt: "460", phone: "135****7788" },
+    { seq: 103, when: "昨天", name: "散客", items: ["剪发"], mem: false, amt: "78", phone: "" },
+    { seq: 102, when: "昨天", name: "吴姐", items: ["染发"], mem: true, amt: "520", phone: "133****9900" },
   ];
+
+  function pendingSlice() { return PENDING.slice(0, Math.min(10, Math.max(0, state.pend))); }
+  function clearFloorInline(el) {
+    if (!el) return;
+    el.style.transition = "";
+    el.style.transform = "";
+    el.style.opacity = "";
+    el.style.zIndex = "";
+    el.classList.remove("is-floor-peek");
+  }
+  function clearFloorStyles() {
+    document.getElementById("device").classList.remove("is-floor-dragging");
+    clearFloorInline(document.getElementById("s0"));
+    clearFloorInline(document.getElementById("sList"));
+  }
+  function goScreen(name) {
+    clearFloorStyles();
+    document.querySelectorAll(".screen").forEach((s) => {
+      s.classList.remove("active", "is-floor-peek");
+      s.style.display = "";
+      s.style.transform = "";
+      s.style.opacity = "";
+      s.style.transition = "";
+      s.style.zIndex = "";
+    });
+    const id = name === "home" ? "s0" : name === "list" ? "sList" : "sDetail";
+    document.getElementById(id).classList.add("active");
+    const cap = document.getElementById("capHint");
+    if (cap) {
+      cap.textContent = name === "home"
+        ? "主演示 · 右滑尽头同款二楼进列表 · 点卡进内嵌详情"
+        : name === "list"
+          ? "待确认订单列表（拷自自助订单页）"
+          : "待确认详情 · 整页硬拷自订单详情原型";
+    }
+  }
+  function openDetail(seq, from) {
+    state.detailSeq = seq; state.detailFrom = from;
+    const frame = document.getElementById("detailFrame");
+    frame.src = "./订单详情-内嵌.html?embed=1&seq=" + encodeURIComponent(seq) + "&t=" + Date.now();
+    goScreen("detail");
+  }
+  function handleDetailBack() {
+    if (state.detailFrom === "home") goScreen("home");
+    else { openList(true); goScreen("list"); }
+  }
+  window.addEventListener("message", (e) => {
+    if (e && e.data && e.data.type === "home-od-back") handleDetailBack();
+  });
+  function openList(animated) {
+    renderListGrid(document.getElementById("spSearchInput").value || "");
+    if (!animated) goScreen("list");
+  }
+  function renderShop() {
+    document.getElementById("shopRow").classList.toggle("is-multi", state.shops !== 1);
+  }
+  /** 按天颗粒度：一天一个点，折线连接（不用贝塞尔，避免看起来过细） */
+  function curvePath(vals, w, h, pad) {
+    const n = vals.length, max = Math.max.apply(null, vals) || 1;
+    const pts = vals.map((v, i) => [
+      pad + (i / Math.max(1, n - 1)) * (w - pad * 2),
+      h - pad - (v / max) * (h - pad * 2 - 8),
+    ]);
+    let d = "M " + pts[0][0].toFixed(1) + " " + pts[0][1].toFixed(1);
+    for (let i = 1; i < pts.length; i++) {
+      d += " L " + pts[i][0].toFixed(1) + " " + pts[i][1].toFixed(1);
+    }
+    const last = pts[pts.length - 1], first = pts[0];
+    const dots = pts.map((p) =>
+      '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.2" fill="#C8C8CE"/>'
+    ).join("");
+    return {
+      line: d,
+      area: d + " L " + last[0].toFixed(1) + " " + (h - 2) + " L " + first[0].toFixed(1) + " " + (h - 2) + " Z",
+      dots: dots,
+    };
+  }
+  function renderListGrid(filter) {
+    const q = String(filter || "").trim().toLowerCase();
+    let list = PENDING.slice(0, Math.max(state.pend || 0, state.pend === 0 ? 0 : 11));
+    if (q) list = list.filter((p) => String(p.seq).includes(q) || (p.name || "").toLowerCase().includes(q) || (p.phone || "").includes(q));
+    const root = document.getElementById("spGrid");
+    root.innerHTML = "";
+    if (!list.length) { root.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#929292;padding:40px 0">无匹配订单</div>'; return; }
+    list.forEach((p) => {
+      const el = document.createElement("div");
+      el.className = "sp-ticket";
+      el.innerHTML = ticketHtml(p);
+      el.addEventListener("click", () => openDetail(p.seq, "list"));
+      root.appendChild(el);
+    });
+  }
 
   const toastEl = document.getElementById("toast");
   let toastTimer;
@@ -736,7 +897,9 @@ body {
 
   function renderKpi() {
     const owner = state.role === "owner";
-    document.getElementById("roleLine").textContent = owner ? "店主：林晓" : "店员：阿Ken";
+    const roleNm = document.querySelector("#roleLine .role-name");
+    if (roleNm) roleNm.textContent = owner ? "店主：林晓" : "店员：阿Ken";
+    else document.getElementById("roleLine").textContent = owner ? "店主：林晓" : "店员：阿Ken";
     document.getElementById("kpiTitle").innerHTML = (owner ? "门店业绩" : "个人业绩") + "<em>今日</em>";
     document.getElementById("kpiLabL").textContent = "业绩(¥)";
     document.getElementById("kpiLabR").textContent = owner ? "客次" : "提成(¥)";
@@ -758,40 +921,111 @@ body {
   }
 
   let floorPull = 0;
+  let floorLocking = false;
+  function setFloorHintLab(hint, text) {
+    const lab = hint && hint.querySelector(".sp-floor-hint__lab");
+    if (lab) lab.textContent = text;
+  }
+  function applyHintStripPull(px) {
+    const el = document.getElementById("spHomeStrip");
+    if (!el) return;
+    const vx = Math.min(Math.max(0, px), 56) * 0.42;
+    el.style.transition = "none";
+    el.style.transform = vx > 0.5 ? "translateX(" + (-vx) + "px)" : "";
+  }
+  function animateHintStripBounce(onDone) {
+    const el = document.getElementById("spHomeStrip") || document.getElementById("pendingHost");
+    if (!el) { if (onDone) onDone(); return; }
+    const ms = 300;
+    el.style.willChange = "transform";
+    void el.offsetWidth;
+    el.style.transition = "transform " + (ms / 1000) + "s cubic-bezier(0.2, 0.8, 0.2, 1)";
+    el.style.transform = "translateX(0)";
+    setTimeout(() => {
+      el.style.transition = "";
+      el.style.transform = "";
+      el.style.willChange = "";
+      if (onDone) onDone();
+    }, ms + 20);
+  }
+  function animateFloorSettle(onDone) {
+    const s0 = document.getElementById("s0");
+    const s16 = document.getElementById("sList");
+    const ms = Math.round(FLOOR_MS / 2);
+    openList(true);
+    function prep(el, tx, op) {
+      if (!el) return;
+      el.classList.add("is-floor-peek");
+      el.classList.remove("active");
+      el.style.display = "flex";
+      el.style.transition = "none";
+      el.style.transform = "translateX(" + tx + "px)";
+      el.style.opacity = String(op);
+      void el.offsetWidth;
+      el.style.transition = "transform " + (ms / 1000) + "s " + FLOOR_EASE + ", opacity " + (ms / 1000) + "s " + FLOOR_EASE;
+    }
+    prep(s0, 0, 1);
+    prep(s16, FLOOR_FRAME_W, 0.2);
+    requestAnimationFrame(() => {
+      if (s0) { s0.style.transform = "translateX(" + (-FLOOR_FRAME_W) + "px)"; s0.style.opacity = "0.35"; }
+      if (s16) { s16.style.transform = "translateX(0)"; s16.style.opacity = "1"; }
+    });
+    setTimeout(() => {
+      clearFloorStyles();
+      goScreen("list");
+      if (onDone) onDone();
+    }, ms + 20);
+  }
   function renderPending() {
     const host = document.getElementById("pendingHost");
     const btnData = document.getElementById("btnData");
     host.innerHTML = "";
     host.classList.remove("is-pulling", "is-armed", "is-at-end");
     floorPull = 0;
+    floorLocking = false;
 
+    const titleEl = document.getElementById("pendingTitle");
     if (state.pend === 0) {
+      if (titleEl) titleEl.textContent = "暂无待确认订单";
       btnData.hidden = true;
+      // 最近 14 天，一天一个点
+      const vals = [40,55,35,70,48,62,30,80,52,66,44,58,72,90];
+      const path = curvePath(vals, 340, 90, 8);
       const wrap = document.createElement("div");
-      wrap.style.padding = "0 12px";
-      const bars = [40,55,35,70,48,62,30,80,52,66,44,58,72,90];
       wrap.innerHTML =
-        '<div class="watermark"><div class="wm-tl">暂无待确认的订单</div>' +
+        '<div class="watermark">' +
         '<div class="wm-tr"><div class="hi">加油！</div>' +
-        (state.forecast ? '<div class="fc">预计 8 单 145 元</div>' : "") +
-        '</div><div class="wm-chart">' +
-        bars.map((h, i) => '<i style="height:' + h + '%"' + (i === 13 ? ' class="on"' : "") + "></i>").join("") +
+        // 对齐首页量级：今日门店业绩约 8,420 / 客次 36 → 客单≈234；上周同日待确认约三成客次
+        (state.forecast ? '<div class="fc">预计 12 单 2,860 元</div>' : "") +
+        '</div><div class="wm-chart-wrap">' +
+        '<svg class="wm-svg" viewBox="0 0 340 90" preserveAspectRatio="none">' +
+        '<defs><linearGradient id="wmGrad" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="#D8D8DE" stop-opacity=".55"/>' +
+        '<stop offset="100%" stop-color="#D8D8DE" stop-opacity="0"/>' +
+        '</linearGradient></defs>' +
+        '<path d="' + path.area + '" fill="url(#wmGrad)"/>' +
+        '<path d="' + path.line + '" fill="none" stroke="#C8C8CE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        path.dots +
+        '</svg>' +
+        '<div class="wm-axis"><span>14天前</span><span>7天前</span><span>今天</span></div>' +
         "</div></div>";
       host.appendChild(wrap);
       return;
     }
 
+    if (titleEl) titleEl.textContent = "待确认订单";
     btnData.hidden = false;
     const strip = document.createElement("div");
     strip.className = "vh-sp-strip";
     strip.id = "spHomeStrip";
-    const list = PENDING.slice(0, Math.min(10, state.pend));
+    const list = pendingSlice();
     list.forEach((p) => {
       const el = document.createElement("div");
       el.className = "sp-ticket";
       el.setAttribute("role", "button");
+      el.setAttribute("data-sp-id", String(p.seq));
       el.innerHTML = ticketHtml(p);
-      el.addEventListener("click", () => toast("→ 新版待确认订单详情 #" + p.seq));
+      el.addEventListener("click", () => openDetail(p.seq, "home"));
       strip.appendChild(el);
     });
     const tail = document.createElement("div");
@@ -806,90 +1040,193 @@ body {
     bindFloor(host);
   }
 
-  function atScrollEnd(host) {
-    return host.scrollLeft + host.clientWidth >= host.scrollWidth - 2;
+  function maxScroll(host) {
+    return Math.max(0, host.scrollWidth - host.clientWidth);
   }
-  function setFloorVisual(pull) {
+  function atScrollEnd(host, pad) {
+    return host.scrollLeft >= maxScroll(host) - (pad == null ? 18 : pad);
+  }
+  function canStartFloor(host) {
+    if (atScrollEnd(host, 24)) return true;
+    const cards = host.querySelectorAll(".sp-ticket[data-sp-id]");
+    if (!cards.length) return false;
+    const last = cards[cards.length - 1];
+    const hr = host.getBoundingClientRect();
+    const cr = last.getBoundingClientRect();
+    return cr.right <= hr.right + 28;
+  }
+  function setHintPullVisual(pull) {
     const hint = document.getElementById("spFloorHint");
     const tail = document.getElementById("spFloorTail");
     const host = document.getElementById("pendingHost");
-    if (!hint || !tail || !host) return;
+    if (!host) return;
     const armed = pull >= FLOOR_THRESHOLD;
-    hint.classList.toggle("is-on", pull > 0 || host.classList.contains("is-at-end"));
-    hint.classList.toggle("is-armed", armed);
-    tail.classList.toggle("is-armed", armed);
-    host.classList.toggle("is-armed", armed);
     host.classList.toggle("is-pulling", pull > 0);
-    if (host.classList.contains("is-at-end") && pull <= 0) hint.classList.add("is-on");
+    host.classList.toggle("is-armed", armed);
+    host.classList.toggle("is-at-end", true);
+    applyHintStripPull(pull);
+    if (hint) {
+      hint.classList.add("is-on");
+      hint.classList.toggle("is-armed", armed);
+      setFloorHintLab(hint, armed ? "释放查看全部" : "继续滑动查看更多");
+    }
+    if (tail) tail.classList.toggle("is-armed", armed);
+  }
+  function enterListFromFloor() {
+    floorLocking = true;
+    const host = document.getElementById("pendingHost");
+    if (host) host.classList.remove("is-pulling", "is-armed");
+    animateHintStripBounce(() => {
+      animateFloorSettle(() => {
+        floorPull = 0;
+        floorLocking = false;
+      });
+    });
   }
   function bindFloor(host) {
-    let startX = 0, startY = 0, tracking = false, axis = null;
-    const onEndCheck = () => {
-      host.classList.toggle("is-at-end", atScrollEnd(host));
-      if (atScrollEnd(host)) {
-        const hint = document.getElementById("spFloorHint");
-        if (hint) hint.classList.add("is-on");
+    if (host._floorBound) return;
+    host._floorBound = true;
+    let startX = 0, tracking = false, engaged = false, pointerId = null;
+
+    const syncEnd = () => {
+      if (floorPull > 0 || floorLocking || engaged) return;
+      const at = atScrollEnd(host);
+      host.classList.toggle("is-at-end", at);
+      const hint = document.getElementById("spFloorHint");
+      const tail = document.getElementById("spFloorTail");
+      if (!hint) return;
+      if (at) {
+        hint.classList.add("is-on");
+        hint.classList.remove("is-armed");
+        setFloorHintLab(hint, "继续滑动查看更多");
+        if (tail) tail.classList.remove("is-armed");
       } else {
-        const hint = document.getElementById("spFloorHint");
-        if (hint && floorPull <= 0) hint.classList.remove("is-on");
+        hint.classList.remove("is-on", "is-armed");
+        if (tail) tail.classList.remove("is-armed");
       }
     };
-    host.addEventListener("scroll", onEndCheck, { passive: true });
-    onEndCheck();
+    host.addEventListener("scroll", syncEnd, { passive: true });
+    requestAnimationFrame(syncEnd);
 
-    host.addEventListener("touchstart", (e) => {
-      if (!e.touches[0]) return;
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-      tracking = true; axis = null; floorPull = 0;
-    }, { passive: true });
-
-    host.addEventListener("touchmove", (e) => {
-      if (!tracking || !e.touches[0]) return;
-      const dx = startX - e.touches[0].clientX; // >0 向左滑内容=手指右滑尽头继续
-      const dy = Math.abs(e.touches[0].clientY - startY);
-      const adx = Math.abs(dx);
-      if (!axis) {
-        if (adx < 6 && dy < 6) return;
-        axis = adx > dy ? "x" : "y";
-      }
-      if (axis !== "x") return;
-      if (!atScrollEnd(host)) { floorPull = 0; setFloorVisual(0); return; }
-      // 在尽头继续向左拖内容（手指右→左）= 看更多；手指继续往左拉
-      const pull = Math.max(0, dx);
-      if (pull > 0) e.preventDefault();
-      floorPull = Math.min(160, pull);
-      setFloorVisual(floorPull);
-    }, { passive: false });
-
-    const end = () => {
-      if (!tracking) return;
-      tracking = false;
-      const go = floorPull >= FLOOR_THRESHOLD;
-      floorPull = 0;
-      setFloorVisual(0);
-      host.classList.remove("is-pulling", "is-armed");
-      if (go) toast("→ 新版待确认订单列表");
-    };
-    host.addEventListener("touchend", end);
-    host.addEventListener("touchcancel", end);
-
-    // 桌面：滚轮在尽头继续触发
-    host.addEventListener("wheel", (e) => {
-      if (Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
-      if (!atScrollEnd(host)) return;
-      if (e.deltaX > 0) {
-        e.preventDefault();
-        floorPull = Math.min(160, floorPull + e.deltaX);
-        setFloorVisual(floorPull);
-        host.classList.add("is-at-end");
-        if (floorPull >= FLOOR_THRESHOLD) {
-          floorPull = 0;
-          setFloorVisual(0);
-          toast("→ 新版待确认订单列表");
+    function onMoveClient(clientX, e) {
+      if (!tracking || floorLocking) return;
+      const dx = clientX - startX; // 手指右→左 = 负
+      if (!engaged) {
+        if (canStartFloor(host) && dx < -10) {
+          engaged = true;
+          startX = clientX;
+          if (e && e.pointerId != null && e.pointerType === "mouse") {
+            try { host.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        } else {
+          return;
         }
       }
+      if (e && e.cancelable) e.preventDefault();
+      floorPull = Math.min(160, Math.max(0, -(clientX - startX)));
+      setHintPullVisual(floorPull);
+      host.scrollLeft = maxScroll(host);
+    }
+
+    function finishGesture() {
+      if (!tracking && !engaged) return;
+      tracking = false;
+      pointerId = null;
+      if (floorLocking) return;
+      if (!engaged) {
+        floorPull = 0;
+        return;
+      }
+      engaged = false;
+      const last = floorPull;
+      if (last >= FLOOR_THRESHOLD) {
+        enterListFromFloor();
+      } else if (last > 0) {
+        floorLocking = true;
+        animateHintStripBounce(() => {
+          floorPull = 0;
+          floorLocking = false;
+          setHintPullVisual(0);
+          host.classList.remove("is-pulling", "is-armed");
+          syncEnd();
+        });
+      } else {
+        floorPull = 0;
+        setHintPullVisual(0);
+        host.classList.remove("is-pulling", "is-armed");
+        syncEnd();
+      }
+    }
+
+    /* 桌面鼠标（kaidan2 同款） */
+    host.addEventListener("pointerdown", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      if (floorLocking || e.button !== 0) return;
+      if (!host.querySelector(".sp-ticket[data-sp-id]")) return;
+      tracking = true;
+      engaged = false;
+      floorPull = 0;
+      startX = e.clientX;
+      pointerId = e.pointerId;
+    });
+    host.addEventListener("pointermove", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      if (pointerId != null && e.pointerId !== pointerId) return;
+      onMoveClient(e.clientX, e);
     }, { passive: false });
+    host.addEventListener("pointerup", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      if (pointerId != null && e.pointerId !== pointerId) return;
+      finishGesture();
+    });
+    host.addEventListener("pointercancel", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      finishGesture();
+    });
+
+    host.addEventListener("touchstart", (e) => {
+      if (floorLocking || !e.touches[0]) return;
+      tracking = true;
+      engaged = false;
+      floorPull = 0;
+      startX = e.touches[0].clientX;
+      pointerId = null;
+    }, { passive: true });
+    host.addEventListener("touchmove", (e) => {
+      if (!tracking || floorLocking || !e.touches[0]) return;
+      onMoveClient(e.touches[0].clientX, e);
+    }, { passive: false });
+    host.addEventListener("touchend", finishGesture);
+    host.addEventListener("touchcancel", finishGesture);
+
+    /* 滚轮/触控板：横向或纵向均可累加拉力（对齐 selfpay） */
+    host.addEventListener("wheel", (e) => {
+      if (floorLocking) return;
+      if (!host.querySelector(".sp-ticket[data-sp-id]")) return;
+      const dx = e.deltaX || 0;
+      const dy = e.deltaY || 0;
+      const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (!canStartFloor(host) && floorPull <= 0) return;
+      if (e.cancelable) e.preventDefault();
+      floorPull = Math.min(160, Math.max(0, floorPull + delta));
+      setHintPullVisual(floorPull);
+      host.scrollLeft = maxScroll(host);
+      engaged = floorPull > 0;
+      clearTimeout(host._spWheelTimer);
+      host._spWheelTimer = setTimeout(() => {
+        if (!engaged && floorPull <= 0) return;
+        tracking = true;
+        finishGesture();
+      }, 140);
+    }, { passive: false });
+
+    /* 点击尽头文案也可进列表（桌面兜底） */
+    host.addEventListener("click", (e) => {
+      const hint = e.target.closest && e.target.closest("#spFloorHint, .vh-sp-tail");
+      if (!hint || floorLocking) return;
+      if (!canStartFloor(host)) return;
+      enterListFromFloor();
+    });
   }
 
   function stClass(st) { return ({ wait: "st-wait", here: "st-here", svc: "st-svc", off: "st-off" })[st]; }
@@ -941,22 +1278,22 @@ body {
   }
 
   function renderTools() {
-    const appointBadge = 3; // 示意：有预约数量才显示；0 不显示
+    const appointBadge = 3;
+    const fifth = state.pay
+      ? { kind: "img", icon: "icon_new_home_guadan.png", name: "挂单", go: "挂单" }
+      : { kind: "img", icon: "icon_new_home_open_payment.png", name: "开通收款", go: "开通收款" };
     const items = [
-      { icon: "icon_new_home_liushui.png", name: "订单流水", go: "订单流水" },
-      { icon: "icon_new_home_appoint.png", name: "预约", go: "预约", badge: appointBadge },
-      { icon: "icon_new_home_guadan.png", name: "挂单", go: "挂单" },
-      { icon: "icon_new_home_verify.png", name: "验券", go: "验券" },
-      state.pay
-        ? { icon: "icon_new_home_voucher.png", name: "优惠券", go: "优惠券" }
-        : { icon: "icon_new_home_open_payment.png", name: "开通收款", go: "开通收款" },
+      { kind: "img", icon: "icon_new_home_liushui.png", name: "订单流水", go: "订单流水" },
+      { kind: "img", icon: "icon_new_home_appoint.png", name: "预约", go: "预约", badge: appointBadge },
+      { kind: "svg", svg: ICON_CARD, name: "开卡", go: "开卡" },
+      { kind: "img", icon: "icon_new_home_verify.png", name: "验券", go: "验券" },
+      fifth,
     ];
     const root = document.getElementById("tools5");
     root.innerHTML = items.map((it) => {
-      const badge = it.badge > 0
-        ? '<span class="tool-badge">' + (it.badge > 999 ? "999+" : it.badge) + "</span>"
-        : "";
-      return '<button type="button" class="tool" data-go="' + it.go + '"><span class="tool-ico"><img src="' + LIVE + it.icon + '" alt=""/>' + badge + '</span><span>' + it.name + "</span></button>";
+      const badge = it.badge > 0 ? '<span class="tool-badge">' + (it.badge > 999 ? "999+" : it.badge) + "</span>" : "";
+      const ico = it.kind === "svg" ? it.svg : '<img src="' + LIVE + it.icon + '" alt=""/>';
+      return '<button type="button" class="tool" data-go="' + it.go + '"><span class="tool-ico">' + ico + badge + '</span><span>' + it.name + "</span></button>";
     }).join("");
     root.querySelectorAll(".tool").forEach((btn) => {
       btn.onclick = () => toast("→ " + btn.getAttribute("data-go"));
@@ -967,11 +1304,39 @@ body {
     document.getElementById("opsCard").style.display = state.role === "owner" ? "" : "none";
   }
 
-  function playBreathe() {
-    const btn = document.getElementById("btnOrder");
-    btn.classList.remove("breathe");
-    void btn.offsetWidth;
-    btn.classList.add("breathe");
+  const fab = document.getElementById("fabOrder");
+  const tabbar = document.querySelector("#s0 .tabbar");
+  let scrollTimer = null, pressTimer = null, tabAwayTimer = null;
+  function setFabBall(on) { fab.classList.toggle("is-ball", !!on); }
+  function setTabAway(on) { if (tabbar) tabbar.classList.toggle("is-away", !!on); }
+  function armFabBallTemp() {
+    setFabBall(true);
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => setFabBall(false), 400);
+  }
+  function armTabAway() {
+    setTabAway(true);
+    clearTimeout(tabAwayTimer);
+    tabAwayTimer = setTimeout(() => setTabAway(false), 180);
+  }
+  function bindFab() {
+    const sc = document.getElementById("homeScroll");
+    sc.addEventListener("scroll", () => { armFabBallTemp(); armTabAway(); }, { passive: true });
+    const pressStart = () => { clearTimeout(pressTimer); pressTimer = setTimeout(() => setFabBall(true), 280); };
+    const pressEnd = () => { clearTimeout(pressTimer); clearTimeout(scrollTimer); scrollTimer = setTimeout(() => setFabBall(false), 220); };
+    sc.addEventListener("touchstart", pressStart, { passive: true });
+    sc.addEventListener("touchend", pressEnd, { passive: true });
+    sc.addEventListener("mousedown", pressStart);
+    sc.addEventListener("mouseup", pressEnd);
+    fab.onclick = () => toast("→ 开单");
+  }
+
+  function coldStart() {
+    if (!state.firstToday && state.pend > 0) {
+      const latest = pendingSlice()[0];
+      if (latest) { openDetail(latest.seq, "cold"); return; }
+    }
+    goScreen("home");
   }
 
   function bindSide() {
@@ -984,20 +1349,31 @@ body {
     document.querySelectorAll('input[name="role"]').forEach((el) => {
       el.addEventListener("change", () => { state.role = el.value; state.eyeOn = false; renderKpi(); renderOps(); });
     });
+    document.querySelectorAll('input[name="shops"]').forEach((el) => {
+      el.addEventListener("change", () => { state.shops = el.value === "1" ? 1 : 2; renderShop(); });
+    });
     document.querySelectorAll('input[name="pend"]').forEach((el) => {
       el.addEventListener("change", () => { state.pend = +el.value; renderPending(); });
     });
     document.querySelectorAll('input[name="pay"]').forEach((el) => {
       el.addEventListener("change", () => { state.pay = +el.value; renderTools(); });
     });
+    document.querySelectorAll('input[name="first"]').forEach((el) => {
+      el.addEventListener("change", () => { state.firstToday = el.value === "1"; });
+    });
     document.getElementById("chkForecast").onchange = (e) => { state.forecast = e.target.checked; renderPending(); };
     document.getElementById("chkApptEmpty").onchange = (e) => {
       APPT = e.target.checked ? [] : APPT_SEED.slice();
       state.folderTab = "appt"; state.apptExpand = 3;
-      document.querySelectorAll(".ftab").forEach((x) => x.classList.toggle("on", x.getAttribute("data-tab") === "appt"));
+      document.querySelectorAll(".ftab").forEach((x) => {
+        const on = x.getAttribute("data-tab") === "appt";
+        x.classList.toggle("on", on);
+        x.setAttribute("aria-selected", on ? "true" : "false");
+      });
       renderFolder();
     };
-    document.getElementById("btnBreathe").onclick = playBreathe;
+    document.getElementById("btnReplayFab").onclick = () => { setFabBall(true); setTimeout(() => setFabBall(false), 700); };
+    document.getElementById("btnCold").onclick = coldStart;
   }
 
   function bindUi() {
@@ -1015,9 +1391,8 @@ body {
       toast(state.role === "owner" ? "→ 经营分析 · 门店经营报表" : "→ 员工业绩提成明细");
     };
     document.getElementById("btnData").onclick = () => toast("→ 现网数据总览");
-    document.getElementById("btnCard").onclick = () => toast("→ 开卡");
-    document.getElementById("btnOrder").onclick = () => toast("→ 开单");
     document.getElementById("btnWorkbench").onclick = () => toast("→ 工作台");
+    document.getElementById("shopRow").onclick = () => { if (state.shops !== 1) toast("→ 切店"); };
     document.querySelectorAll(".ftab").forEach((t) => {
       t.onclick = () => {
         document.querySelectorAll(".ftab").forEach((x) => {
@@ -1030,10 +1405,15 @@ body {
         renderFolder();
       };
     });
+    document.getElementById("listBack").onclick = () => goScreen("home");
+    document.getElementById("spSearchInput").addEventListener("input", (e) => renderListGrid(e.target.value));
+    document.getElementById("btnListFilter").onclick = () => toast("筛选（示意，对齐自助订单筛选 sheet）");
   }
 
   bindSide();
   bindUi();
+  bindFab();
+  renderShop();
   renderKpi();
   renderPending();
   renderFolder();

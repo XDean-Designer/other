@@ -183,12 +183,22 @@
     }
     .mem .bal-lab { font-size: 12px; color: var(--muted); font-weight: 400; }
     .mem .bal-num { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
-    .mem.is-member-tap { cursor: pointer; border-radius: 8px; }
-    .mem.is-member-tap:active { opacity: .88; }
-    .mem-change {
-      display: block; width: 100%; margin-top: 10px; border: 0; background: transparent;
-      color: var(--ok); font-size: 13px; padding: 0; cursor: pointer; text-align: right;
+    .mem.is-tap { cursor: pointer; border-radius: 8px; }
+    .mem.is-tap:active { opacity: .88; }
+    .item-bene__card.is-tap { cursor: pointer; }
+    .item-bene__card.is-tap:active { opacity: .88; }
+    .perf-card-tap { cursor: pointer; }
+    .perf-card-tap:active { opacity: .97; }
+    .ibar.is-compact .ibar__content { padding-left: 12px; }
+    .ibar__bubble {
+      width: auto; min-width: 88px; max-width: 220px; padding: 0 10px; gap: 4px; white-space: nowrap;
     }
+    .ibar__bubble-dk { flex: none; font-weight: 700; margin-right: 2px; }
+    .ibar__bubble-sep { flex: none; opacity: .55; margin: 0 1px; }
+    .ibar__bubble-comm-lab { flex: none; margin-left: 2px; }
+    .ibar__bubble-cint { flex: none; min-width: 20px; text-align: right; }
+    .ibar__bubble-cdot { flex: none; width: 5px; text-align: center; }
+    .ibar__bubble-cdec { flex: none; width: 8px; text-align: left; }
     .seg { display: flex; flex-wrap: wrap; gap: 6px; }
     .seg button {
       border: 1px solid var(--line); background: #fff; border-radius: 999px;
@@ -365,13 +375,13 @@
     }
     .ibar__bubble {
       position: absolute; bottom: calc(100% + 8px); transform: translateX(-50%); z-index: 8;
-      width: 88px; height: 26px; display: flex; align-items: center; justify-content: center;
-      padding: 0 9px; border-radius: 8px; background: rgba(28,28,30,.92); color: #fff;
-      font-size: 14px; font-weight: 600; pointer-events: none;
+      height: 26px; display: flex; align-items: center; justify-content: center;
+      border-radius: 8px; background: rgba(28,28,30,.92); color: #fff;
+      font-size: 12px; font-weight: 600; pointer-events: none;
     }
     .ibar__bubble[hidden] { display: none !important; }
     .ibar__bubble-lab { flex: none; }
-    .ibar__bubble-int { flex: none; min-width: 25px; margin-left: 2px; text-align: right; }
+    .ibar__bubble-int { flex: none; min-width: 22px; margin-left: 2px; text-align: right; }
     .ibar__bubble-dot { flex: none; width: 5px; text-align: center; }
     .ibar__bubble-dec { flex: none; width: 8px; text-align: left; }
     .ibar__bubble::after {
@@ -449,12 +459,94 @@
     .foot {
       position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line);
       padding: 10px 12px calc(10px + var(--safe-b)); display: flex; gap: 10px; z-index: 30;
+      align-items: center;
     }
     .btn { height: 44px; border-radius: 10px; border: 0; font-size: 15px; font-weight: 600; }
-    .btn.more { flex: 0 0 88px; background: #f5f5f5; color: #333; }
+    .btn.more {
+      flex: none; height: 44px; padding: 0 6px; background: transparent; color: #333;
+      font-weight: 500; font-size: 15px; border-radius: 0;
+    }
     .btn.abort { flex: 1; background: #f5f5f5; color: #333; }
-    .btn.primary { flex: 1; background: var(--brand); color: #fff; }
+    .btn.primary { flex: none; width: calc(50% - 5px); margin-left: auto; background: var(--brand); color: #fff; }
+    .foot.is-edit .btn.primary { flex: 1; width: auto; margin-left: 0; }
     .btn.primary:disabled { opacity: .4; }
+    .panel { display: none; min-height: 100%; }
+    .panel.on { display: block; }
+    .panel-scroll { overflow: auto; max-height: calc(100vh - 32px - 48px - 68px); padding-bottom: 12px; }
+    .cust-search {
+      margin: 10px 12px; height: 36px; border-radius: 8px; background: #fff; border: 1px solid var(--line);
+      display: flex; align-items: center; padding: 0 12px; font-size: 14px; color: var(--muted);
+    }
+    .cust-sec {
+      margin: 0 0 8px; padding: 6px 12px; background: #f9f9f9; font-size: 13px; font-weight: 700; color: #111;
+    }
+    .cust-row {
+      display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #fff;
+      border-bottom: .5px solid var(--line); cursor: pointer;
+    }
+    .cust-row.is-anchor { background: #fff7f7; }
+    .cust-row .av {
+      width: 44px; height: 44px; border-radius: 50%; background: #eee; display: grid; place-items: center;
+      font-weight: 700; color: #fff; flex: none;
+    }
+    .cust-row .av.m { background: #7aa2ff; }
+    .cust-row .av.f { background: #ff9aa2; }
+    .cust-row .av.g { background: #cfcfcf; }
+    .cust-row .nm { font-size: 16px; font-weight: 700; }
+    .cust-row .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .cust-row .tag { margin-left: auto; font-size: 13px; color: #888; }
+    .md-hero {
+      background: linear-gradient(180deg, #ffe9d6 0%, #fff 48%);
+      padding: 12px 16px 16px;
+    }
+    .md-head { display: flex; gap: 12px; align-items: flex-start; }
+    .md-av {
+      width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #ffd6d6, #ff9aa2);
+      display: grid; place-items: center; color: #fff; font-size: 28px; font-weight: 700; flex: none;
+    }
+    .md-name { font-size: 20px; font-weight: 700; }
+    .md-phone { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .md-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .md-tags span {
+      font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #f5f5f5; color: #595959;
+    }
+    .md-stats {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px;
+    }
+    .md-stat {
+      background: #fff; border-radius: 10px; padding: 10px 12px; border: 1px solid var(--line);
+    }
+    .md-stat .k { font-size: 12px; color: var(--muted); }
+    .md-stat .v { font-size: 16px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .md-card {
+      margin: 10px 12px; background: #fff; border-radius: 12px; padding: 14px; border: 1px solid var(--line);
+    }
+    .md-card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+    .md-card .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 8px 0; border-bottom: .5px solid var(--line); }
+    .md-card .row:last-child { border-bottom: 0; }
+    .md-card .k { color: var(--muted); }
+    .md-tabs {
+      display: flex; gap: 0; margin: 0 12px; background: #fff; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .md-tabs button {
+      flex: 1; height: 40px; border: 0; background: #fff; font-size: 13px; color: #595959; cursor: default;
+    }
+    .md-tabs button.on { color: var(--brand); font-weight: 600; box-shadow: inset 0 -2px 0 var(--brand); }
+    .sheet .sheet-foot {
+      display: flex; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+    }
+    .sheet .sheet-foot button {
+      flex: 1; height: 44px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .sheet .sheet-foot .sec { background: #f5f5f5; color: #333; }
+    .sheet .sheet-foot .main { background: var(--brand); color: #fff; }
+    .cust-pick-list { max-height: 42vh; overflow: auto; }
+    .thumb-card {
+      width: 56px; height: 56px; border-radius: 8px; background: #ececec; flex: none;
+      display: grid; place-items: center; font-size: 10px; color: var(--muted); text-align: center; padding: 4px;
+      border: 1px solid #e5e5ea;
+    }
 
     .sheet-mask {
       position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 40;
@@ -560,8 +652,9 @@
     </aside>
 
     <div class="stage" id="app">
+      <div class="panel on" id="panelOrder">
       <header class="toolbar">
-        <button class="back" type="button" aria-label="返回">‹</button>
+        <button class="back" type="button" id="btnBackOrder" aria-label="返回">‹</button>
         <h1><span class="hand-no" id="titleHand">#112</span><span class="title-txt" id="titleTxt">订单详情</span></h1>
         <span class="ghost" aria-hidden="true"></span>
       </header>
@@ -602,17 +695,51 @@
         <div class="card util-card hidden" id="debtCard"><div id="debtMount"></div></div>
       </section>
 
-      <footer class="foot">
+      <footer class="foot" id="orderFoot">
         <button class="btn more" type="button" id="btnMore">更多</button>
         <button class="btn abort hidden" type="button" id="btnAbort">放弃修改</button>
         <button class="btn primary" type="button" id="btnPrimary">确认</button>
       </footer>
+      </div>
+
+      <div class="panel" id="panelCustList">
+        <header class="toolbar">
+          <button class="back" type="button" id="btnBackCustList" aria-label="返回">‹</button>
+          <h1><span class="title-txt">顾客列表</span></h1>
+          <span class="ghost" aria-hidden="true"></span>
+        </header>
+        <div class="cust-search">搜索姓名 / 手机号</div>
+        <div class="panel-scroll" id="custListMount"></div>
+      </div>
+
+      <div class="panel" id="panelMemDetail">
+        <header class="toolbar">
+          <button class="back" type="button" id="btnBackMemDetail" aria-label="返回">‹</button>
+          <h1><span class="title-txt">会员详情</span></h1>
+          <span class="ghost" aria-hidden="true"></span>
+        </header>
+        <div class="panel-scroll" id="memDetailMount"></div>
+        <footer class="foot">
+          <button class="btn primary" type="button" id="btnSwitchCust" style="width:100%;margin:0">切换为其他顾客</button>
+        </footer>
+      </div>
 
       <div class="sheet-mask" id="moreSheet">
         <div class="sheet">
           <h3>更多</h3>
           <div id="moreActs"></div>
           <button class="cancel" type="button" id="moreCancel">取消</button>
+        </div>
+      </div>
+
+      <div class="sheet-mask" id="custSwitchSheet">
+        <div class="sheet">
+          <h3>选择顾客</h3>
+          <div class="cust-pick-list" id="custSwitchMount"></div>
+          <div class="sheet-foot">
+            <button type="button" class="sec" id="custSwitchCancel">取消</button>
+            <button type="button" class="main" id="custSwitchOk">确认</button>
+          </div>
         </div>
       </div>
 
@@ -676,8 +803,8 @@
     const COOP = ["赵衡", "李敏", "王倩", "周然", "陈默", "林屿"];
     const STATIONS = [
       { id: "senior", lab: "大工", defPct: 100 },
-      { id: "mid", lab: "中工", defPct: 85 },
-      { id: "junior", lab: "小工", defPct: 75 },
+      { id: "mid", lab: "中工", defPct: 90 },
+      { id: "junior", lab: "小工", defPct: 80 },
     ];
     const BAR_TINTS = [
       { fill: "#FFB3B8", pct: "#B83A44" },
@@ -688,13 +815,14 @@
     const LAST_PICK = {
       "设计师剪发": {
         staff: ["王倩", "赵衡", "李敏"],
-        pct: { "王倩": 60, "赵衡": 40, "李敏": 100, "林屿": 75 },
+        // 现网常见：不互挤，单人多在 80–100
+        pct: { "王倩": 100, "赵衡": 90, "李敏": 100, "林屿": 80 },
         dianke: { "王倩": true },
         stations: { senior: ["赵衡", "李敏"], mid: ["王倩"], junior: ["林屿"] },
       },
       "头皮护理": {
         staff: ["周然", "陈默"],
-        pct: { "周然": 60, "陈默": 40, "王倩": 85, "林屿": 75 },
+        pct: { "周然": 100, "陈默": 90, "王倩": 90, "林屿": 80 },
         dianke: { "陈默": true },
         stations: { senior: ["周然"], mid: ["陈默", "王倩"], junior: ["林屿"] },
       },
@@ -749,10 +877,26 @@
       handNo: "112", shopMode: "average",
       priceOpen: false, metaOpen: false, logOpen: false, noLog: false,
       partialRefund: false, hasDebt: false, hasSign: true,
-      editMode: false, dirty: false,
+      editMode: false, editScope: "full", dirty: false,
       foldOpen: {}, drag: null, tap: null, dual: null,
       staffPick: null, staffDraft: {},
+      nav: "order", custFocusId: "c_lin", viewCustId: "c_lin",
+      switchPickId: null,
     };
+
+    const CUSTOMERS = [
+      { id: "g_m", kind: "guest", gender: "男", name: "男散客", phone: "", tag: "散客" },
+      { id: "g_f", kind: "guest", gender: "女", name: "女散客", phone: "", tag: "散客" },
+      { id: "c_lin", kind: "member", gender: "女", name: "林晓晓", phone: "138****2618", tag: "会员", bal: 1280, gift: 210 },
+      { id: "c_wang", kind: "member", gender: "女", name: "王小美", phone: "139****8821", tag: "会员", bal: 560, gift: 80 },
+      { id: "c_chen", kind: "member", gender: "男", name: "陈浩", phone: "137****0933", tag: "会员", bal: 2200, gift: 300 },
+      { id: "c_zhao", kind: "member", gender: "女", name: "赵敏", phone: "136****4410", tag: "会员", bal: 90, gift: 0 },
+    ];
+    function custById(id) { return CUSTOMERS.find((c) => c.id === id); }
+    function currentOrderCust() {
+      if (ui.guest) return custById(ui.guestGender === "男" ? "g_m" : "g_f");
+      return custById(ui.custFocusId) || CUSTOMERS.find((c) => c.kind === "member");
+    }
 
     let items = [];
     let orderStaff = { id: "quick", name: "快捷开单", paid: PAID_LOCKED, assigned: [], people: [], stations: null };
@@ -772,8 +916,12 @@
     function canEditItems() {
       if (isVoidDoc()) return false;
       if (isPending()) return ui.canConfirm && ui.permEditReceipt;
-      return ui.editMode && ui.permEditReceipt;
+      return ui.editMode && ui.editScope === "full" && ui.permEditReceipt;
     }
+    function canEnterPerfEdit() {
+      return !isVoidDoc() && !isPending() && !ui.editMode && ui.permPerfView && ui.permUpdateAmt;
+    }
+    function isPerfCompact() { return !canEditAmt(); }
     function totalPaid() {
       if (isRefundDoc()) return items.reduce((s, it) => s + it.paid, 0);
       return isPaidLike() ? PAID_LOCKED : (!items.length ? orderPaidKeep : items.reduce((s, it) => s + it.paid, 0));
@@ -789,7 +937,7 @@
     }
     function editBlockedToast() {
       if (isVoidDoc()) toast("作废订单不可修改");
-      else toast("请先点击「去改单」");
+      else toast("请先从「更多」选择修改订单");
     }
     function toastNav(page) { toast("→ " + page); }
     function cloneState() {
@@ -808,24 +956,29 @@
     function markDirty() {
       if (ui.editMode) ui.dirty = true;
     }
-    function enterEditMode() {
+    function enterEditMode(scope) {
       if (isVoidDoc()) { toast("作废订单不可修改"); return; }
-      if (!ui.permEditReceipt) { toast("无改单权限"); return; }
+      const sc = scope === "perf" ? "perf" : "full";
+      if (sc === "full" && !ui.permEditReceipt) { toast("无改单权限"); return; }
+      if (sc === "perf" && !(ui.permPerfView && ui.permUpdateAmt)) { toast("无改业绩权限"); return; }
       editSnapshot = cloneState();
       ui.editMode = true;
+      ui.editScope = sc;
       ui.dirty = false;
       applyState();
-      toast("已进入改单");
+      toast(sc === "perf" ? "已解锁业绩修改" : "已进入修改订单");
     }
     function exitEditMode(save) {
       if (!save && editSnapshot) restoreState(editSnapshot);
       ui.editMode = false;
+      ui.editScope = "full";
       ui.dirty = false;
       editSnapshot = null;
       applyState();
     }
     function commitEdit() {
       ui.editMode = false;
+      ui.editScope = "full";
       ui.dirty = false;
       editSnapshot = null;
       toast("确认修改已保存");
@@ -845,9 +998,10 @@
       $("#saveDialog").classList.add("show");
     }
     function moreActions() {
-      // 退单/作废态：作废、退款按现网关闭；其余态跟 Yn
-      if (isRefundDoc() || isVoidDoc()) return [];
+      // 退单/作废态：作废、退款按现网关闭；退单仍可「修改订单」
       const acts = [];
+      if (!isPending() && !isVoidDoc() && ui.permEditReceipt) acts.push({ act: "editOrder", lab: "修改订单" });
+      if (isRefundDoc() || isVoidDoc()) return acts;
       if (ui.permCancel) acts.push({ act: "void", lab: "作废" });
       if (ui.permRefund) acts.push({ act: "refund", lab: "退款" });
       return acts;
@@ -901,13 +1055,10 @@
       const active = [...activeSet];
       if (active.length === 1) pctMap[active[0]] = 100;
       else if (active.length > 1) {
-        const ok = last?.pct && active.every((n) => last.pct[n] != null) && active.length === Object.keys(last.pct).length;
-        if (ok) active.forEach((n) => (pctMap[n] = last.pct[n]));
-        else {
-          const base = Math.floor(100 / active.length);
-          let rest = 100 - base * active.length;
-          active.forEach((n, i) => (pctMap[n] = base + (i === active.length - 1 ? rest : 0)));
-        }
+        // 优先用上次占比；不互挤，禁止再均分成 50/33 等偏低造数
+        const fromLast = last?.pct && active.every((n) => last.pct[n] != null);
+        if (fromLast) active.forEach((n) => (pctMap[n] = last.pct[n]));
+        else active.forEach((n, i) => (pctMap[n] = Math.max(80, 100 - i * 10)));
       }
       let seq = 0;
       it.people = display.map((name) => {
@@ -994,29 +1145,30 @@
 
     function renderMember() {
       const mount = $("#memberMount");
-      const changeBtn = isPending()
-        ? `<button type="button" class="mem-change" id="btnChangeCustomer">更换顾客</button>`
-        : "";
-      if (ui.guest) {
-        mount.innerHTML = `<div class="mem" id="memberInfo">
-          <div class="avatar guest">${ui.guestGender}</div>
+      const c = currentOrderCust();
+      if (ui.guest || c?.kind === "guest") {
+        const g = ui.guestGender || c?.gender || "女";
+        mount.innerHTML = `<div class="mem is-tap" id="memberInfo" role="link" tabindex="0" aria-label="顾客列表">
+          <div class="avatar guest">${g}</div>
           <div>
-            <div class="nm">散客${ui.guestGender}</div>
+            <div class="nm">散客${g}</div>
           </div>
           <div></div>
-        </div>${changeBtn}`;
+        </div>`;
       } else {
-        mount.innerHTML = `<div class="mem is-member-tap" id="memberInfo" role="link" tabindex="0" aria-label="会员详情">
-          <div class="avatar">林</div>
+        const m = c || { name: "林晓晓", phone: "138****2618", bal: 1280, gift: 210 };
+        const av = (m.name || "会").slice(0, 1);
+        mount.innerHTML = `<div class="mem is-tap" id="memberInfo" role="link" tabindex="0" aria-label="顾客列表">
+          <div class="avatar">${esc(av)}</div>
           <div>
-            <div class="nm">林晓晓</div>
-            <div class="phone">138****2618</div>
+            <div class="nm">${esc(m.name)}</div>
+            <div class="phone">${esc(m.phone || "")}</div>
           </div>
           <div class="bals">
-            <div class="bal-row"><span class="bal-lab">充值余额</span><span class="bal-num">¥1,280</span></div>
-            <div class="bal-row"><span class="bal-lab">赠金</span><span class="bal-num">¥210</span></div>
+            <div class="bal-row"><span class="bal-lab">充值余额</span><span class="bal-num">${money(m.bal || 0)}</span></div>
+            <div class="bal-row"><span class="bal-lab">赠金</span><span class="bal-num">${money(m.gift || 0)}</span></div>
           </div>
-        </div>${changeBtn}`;
+        </div>`;
       }
     }
 
@@ -1028,13 +1180,13 @@
       if (!b) return "";
       const cards = [];
       if (b.rights) {
-        cards.push(`<div class="item-bene__card"><span class="nm">${esc(b.rights.name)}</span><span class="amt">−${money(b.rights.amount)}</span></div>`);
+        cards.push(`<div class="item-bene__card is-tap" data-bene="rights"><span class="nm">${esc(b.rights.name)}</span><span class="amt">−${money(b.rights.amount)}</span></div>`);
       }
       if (b.coupon) {
-        cards.push(`<div class="item-bene__card"><span class="nm">${esc(b.coupon.name)}</span><span class="amt">−${money(b.coupon.amount)}</span></div>`);
+        cards.push(`<div class="item-bene__card is-tap" data-bene="coupon"><span class="nm">${esc(b.coupon.name)}</span><span class="amt">−${money(b.coupon.amount)}</span></div>`);
       }
       if (b.projectReduce) {
-        cards.push(`<div class="item-bene__card"><span class="nm">${esc(b.projectReduce.name || "项目立减券")}</span><span class="amt">−${money(b.projectReduce.amount)}</span></div>`);
+        cards.push(`<div class="item-bene__card is-tap" data-bene="coupon"><span class="nm">${esc(b.projectReduce.name || "项目立减券")}</span><span class="amt">−${money(b.projectReduce.amount)}</span></div>`);
       }
       if (!cards.length) return "";
       return `<div class="item-bene">${cards.join("")}</div>`;
@@ -1129,31 +1281,73 @@
       const card = $("#cardBizCard");
       if (!isCardDoc()) { card.classList.add("hidden"); return; }
       card.classList.remove("hidden");
-      if (ui.doc === "card_open") {
-        card.innerHTML = `<div class="meta-body open" style="display:grid;gap:8px">
-          <div class="row"><span class="k">卡名称</span><span class="v">储值尊享卡</span></div>
-          <div class="row"><span class="k">开卡金额</span><span class="v money">¥198</span></div>
-          <div class="row"><span class="k">赠金</span><span class="v money">¥20</span></div>
+      const isOpen = ui.doc === "card_open";
+      const title = "储值尊享卡";
+      const sub = isOpen ? "开卡 · 赠金 ¥20" : "充值";
+      const amt = money(198);
+      card.innerHTML = `
+        <div class="item-block">
+          <div class="item-vert" style="cursor:default">
+            <div class="thumb-card">会员卡</div>
+            <div><div class="t">${title}</div><div class="s">${sub}</div></div>
+            <div class="p money">${amt}</div>
+          </div>
+        </div>
+        <div class="price-row">
+          <button type="button" class="price-left ${ui.priceOpen ? "is-open" : ""}" id="btnCardPrice">${ui.priceOpen ? "收起" : "价格明细"}${CHEV}</button>
+          <div class="price-right">
+            <span class="paid-wrap"><span class="paid-lab">实付</span><span class="paid money">${money(totalPaid())}</span></span>
+          </div>
+        </div>
+        <div class="gray-box ${ui.priceOpen ? "open" : ""}">
+          <div class="grow"><span>${isOpen ? "开卡金额" : "充值金额"}</span><span class="money">${amt}</span></div>
+          ${isOpen ? `<div class="grow"><span>赠金</span><span class="money">${money(20)}</span></div>` : ""}
+        </div>
+        <div class="meta-fold">
+          <button type="button" class="meta-toggle ${ui.metaOpen ? "is-open" : ""}" id="btnCardMeta">订单信息${CHEV}</button>
+          <div class="meta-body ${ui.metaOpen ? "open" : ""}">
+            <div class="row"><span class="k">卡名称</span><span class="v">${title}</span></div>
+            <div class="row"><span class="k">单号</span><span class="v">AC202611270088</span></div>
+            <div class="row"><span class="k">开单人员</span><span class="v">${OPERATOR}</span></div>
+            <div class="row"><span class="k">归属门店</span><span class="v">朝阳店</span></div>
+          </div>
         </div>`;
-      } else {
-        card.innerHTML = `<div class="meta-body open" style="display:grid;gap:8px">
-          <div class="row"><span class="k">卡名称</span><span class="v">储值尊享卡</span></div>
-          <div class="row"><span class="k">充值金额</span><span class="v money">¥198</span></div>
-        </div>`;
-      }
+      const bp = card.querySelector("#btnCardPrice");
+      const bm = card.querySelector("#btnCardMeta");
+      if (bp) bp.onclick = () => { ui.priceOpen = !ui.priceOpen; renderCardBiz(); };
+      if (bm) bm.onclick = () => { ui.metaOpen = !ui.metaOpen; renderCardBiz(); };
     }
 
-    function bubbleHtml() {
-      return '<span class="ibar__bubble-lab">业绩</span><span class="ibar__bubble-int">0</span><span class="ibar__bubble-dot">.</span><span class="ibar__bubble-dec">0</span>';
-    }
-    function setBubbleAmount(bubble, amount) {
-      if (!bubble) return;
+    function fmtBubblePart(amount) {
       let v = Number(amount);
       if (isRefundDoc() && v > 0) v = -v;
       const txt = (isFinite(v) ? Math.abs(v) : 0).toFixed(1);
       const dot = txt.indexOf(".");
-      bubble.querySelector(".ibar__bubble-int").textContent = (v < 0 ? "-" : "") + (dot < 0 ? txt : txt.slice(0, dot));
-      bubble.querySelector(".ibar__bubble-dec").textContent = dot < 0 ? "0" : txt.slice(dot + 1);
+      return {
+        sign: v < 0 ? "-" : "",
+        int: dot < 0 ? txt : txt.slice(0, dot),
+        dec: dot < 0 ? "0" : txt.slice(dot + 1),
+      };
+    }
+    function bubbleHtml(dianke) {
+      const dk = dianke ? '<span class="ibar__bubble-dk">点客</span>' : "";
+      return `${dk}<span class="ibar__bubble-lab">业绩</span><span class="ibar__bubble-int">0</span><span class="ibar__bubble-dot">.</span><span class="ibar__bubble-dec">0</span>`
+        + `<span class="ibar__bubble-sep">·</span><span class="ibar__bubble-comm-lab">提成</span>`
+        + `<span class="ibar__bubble-cint">0</span><span class="ibar__bubble-cdot">.</span><span class="ibar__bubble-cdec">0</span>`;
+    }
+    function setBubbleContent(bubble, it, p) {
+      if (!bubble) return;
+      const perf = fmtBubblePart(perfOf(it, p));
+      const commRaw = displayComm(it, p).text === "—" ? 0 : commOf(it, p);
+      const comm = fmtBubblePart(commRaw == null ? 0 : commRaw);
+      const dkEl = bubble.querySelector(".ibar__bubble-dk");
+      if (p.dianke) {
+        if (!dkEl) bubble.insertAdjacentHTML("afterbegin", '<span class="ibar__bubble-dk">点客</span>');
+      } else if (dkEl) dkEl.remove();
+      bubble.querySelector(".ibar__bubble-int").textContent = perf.sign + perf.int;
+      bubble.querySelector(".ibar__bubble-dec").textContent = perf.dec;
+      bubble.querySelector(".ibar__bubble-cint").textContent = comm.sign + comm.int;
+      bubble.querySelector(".ibar__bubble-cdec").textContent = comm.dec;
     }
 
     function barHtml(it, p, ctx) {
@@ -1161,7 +1355,17 @@
       const tint = tintOf(p);
       const pct = on ? (Number(p.pct) || 0) : 0;
       const editable = canEditAmt();
+      const compact = isPerfCompact();
       const gateTap = isVoidDoc() || (needsEditGate() && !ui.editMode);
+      if (compact && on) {
+        return `<div class="ibar is-on is-compact" data-ctx="${esc(ctx)}" style="--ibar-color:${tint.fill};--ibar-pct-color:${tint.pct}">
+          <div class="ibar__track" style="cursor:default;touch-action:auto">
+            <div class="ibar__fill" style="width:${barWidthPct(pct)}%"></div>
+            <div class="ibar__content"><span class="ibar__name">${esc(p.name)}</span></div>
+            <span class="ibar__pct" style="left:${pctLabelLeft(barWidthPct(pct))}%">${pctText(pct)}</span>
+          </div>
+        </div>`;
+      }
       if (!on) {
         return `<div class="ibar is-nameonly" data-ctx="${esc(ctx)}">
           <div class="ibar__track"${(editable || gateTap) ? ` data-track="${esc(ctx)}"` : ""} style="${editable ? "" : "cursor:default"}"><div class="ibar__nm">${esc(p.name)}</div></div>
@@ -1180,14 +1384,21 @@
           </div>
           <span class="ibar__pct" style="left:${pctLabelLeft(barWidthPct(pct))}%">${pctText(pct)}</span>
           ${(editable || gateTap) ? `<button type="button" class="ibar__x" data-clear="${esc(ctx)}" aria-label="取消">×</button>` : ""}
-          <div class="ibar__bubble" hidden>${bubbleHtml()}</div>
+          <div class="ibar__bubble" hidden>${bubbleHtml(!!p.dianke)}</div>
         </div>
       </div>`;
     }
 
+    function valuedPeople(list) {
+      return (list || []).filter((p) => p.active && ((Number(p.pct) || 0) > 0 || (Number(p.commissionFixed) || 0) !== 0));
+    }
     function foldPeople(list, foldKey) {
+      if (isPerfCompact()) {
+        const show = valuedPeople(list);
+        return { show, open: true, hiddenN: 0, compact: true };
+      }
       const open = !!ui.foldOpen[foldKey];
-      if (list.length <= 4 || open) return { show: list, open, hiddenN: 0 };
+      if (list.length <= 4 || open) return { show: list, open, hiddenN: 0, compact: false };
       const active = list.filter((p) => p.active);
       const slots = Math.max(0, 3 - active.length);
       const show = [];
@@ -1196,7 +1407,7 @@
         if (p.active) show.push(p);
         else if (inactive < slots) { show.push(p); inactive++; }
       });
-      return { show, open: false, hiddenN: list.length - show.length };
+      return { show, open: false, hiddenN: list.length - show.length, compact: false };
     }
 
     function displayComm(it, p) {
@@ -1212,7 +1423,11 @@
 
     function renderAvgBlock(it, showCommHeader) {
       const foldKey = it.id + "|avg";
-      const { show, open, hiddenN } = foldPeople(it.people, foldKey);
+      const { show, open, hiddenN, compact } = foldPeople(it.people, foldKey);
+      if (compact && !show.length) {
+        return `<div class="perf-block"><div class="perf-hd"><div class="nm">${esc(it.name)}</div><div class="col"></div></div>
+          <div style="font-size:13px;color:#929292;padding:4px 0">暂无业绩员工</div></div>`;
+      }
       const stack = `<div class="ibar-stack">${show.map((p) => barHtml(it, p, `${it.id}|avg|${it.people.indexOf(p)}`)).join("")}</div>`;
       const vals = `<div>${show.map((p) => {
         const ctx = `${it.id}|avg|${it.people.indexOf(p)}`;
@@ -1221,7 +1436,7 @@
           <button type="button" class="val${d.text === "—" ? " muted" : ""}${d.neg ? " is-neg" : ""}" data-edit="comm" data-ctx="${esc(ctx)}" ${d.editable ? "" : "disabled"}>${d.text}</button>
         </div>`;
       }).join("")}</div>`;
-      const more = it.people.length > 4
+      const more = (!compact && it.people.length > 4)
         ? `<button type="button" class="ibar-more${open ? " is-open" : ""}" data-fold="${esc(foldKey)}">${CHEV}${open ? "收起" : `展开 剩余${hiddenN || it.people.length - show.length}人`}</button>`
         : "";
       const hd = showCommHeader
@@ -1244,7 +1459,7 @@
       STATIONS.forEach((st) => {
         const list = it.stations?.[st.id] || [];
         const foldKey = `${it.id}|st|${st.id}`;
-        const { show, open, hiddenN } = foldPeople(list, foldKey);
+        const { show, open, hiddenN, compact } = foldPeople(list, foldKey);
         body += `<div class="st-lab">${st.lab}</div><div class="st-main">`;
         if (show.length) {
           const stack = `<div class="ibar-stack">${show.map((p) => {
@@ -1260,13 +1475,13 @@
             </div>`;
           }).join("")}</div>`;
           body += `<div class="perf-line">${stack}${vals}</div>`;
-          if (list.length > 4) {
+          if (!compact && list.length > 4) {
             body += `<button type="button" class="ibar-more${open ? " is-open" : ""}" data-fold="${esc(foldKey)}">${CHEV}${open ? "收起" : `展开 剩余${hiddenN || list.length - show.length}人`}</button>`;
           }
         }
-        if (canShowStationAdd() && stationCanAddMore(list)) {
+        if (!compact && canShowStationAdd() && stationCanAddMore(list)) {
           body += `<div class="st-slots"><button type="button" class="st-slot" data-st-add="${esc(it.id)}|${esc(st.id)}" aria-label="添加${st.lab}">+</button></div>`;
-        } else if (!list.length) {
+        } else if (!show.length) {
           body += `<div style="font-size:13px;color:#929292;padding:4px 0">暂无员工</div>`;
         }
         body += `</div>`;
@@ -1305,6 +1520,7 @@
         blocks = items.map((it, i) => ui.shopMode === "station" ? renderStationBlock(it, i === 0) : renderAvgBlock(it, i === 0));
       }
       mount.innerHTML = blocks.join("");
+      card.classList.toggle("perf-card-tap", canEnterPerfEdit());
       bindPerf(mount);
     }
 
@@ -1345,23 +1561,17 @@
         refundLogCard.classList.add("hidden");
       }
 
-      // 2 修改订单 + 修改记录（作废无改单；待确认仅记录；退单/已确认可去改单）
-      const showEditRow = !isPending() && !isVoidDoc() && ui.permEditReceipt;
+      // 2 修改记录（「修改订单」已移入「更多」；改单中灰字提示）
+      const showEditHint = ui.editMode && !isPending() && !isVoidDoc();
       const showLog = !ui.noLog && LOGS.length > 0;
-      if (showEditRow || showLog) {
+      if (showEditHint || showLog) {
         editCard.classList.remove("hidden");
-        if (showEditRow) {
-          if (ui.editMode) {
-            $("#editMount").innerHTML = `<div class="util-row"><span class="util-k is-muted">正在修改</span></div>`;
-          } else {
-            $("#editMount").innerHTML = `<div class="util-row"><span class="util-k">修改订单</span><button type="button" class="btn-pill" data-util="edit">去改单</button></div>`;
-          }
-        } else {
-          $("#editMount").innerHTML = "";
-        }
+        $("#editMount").innerHTML = showEditHint
+          ? `<div class="util-row"><span class="util-k is-muted">${ui.editScope === "perf" ? "正在修改业绩" : "正在修改"}</span></div>`
+          : "";
         if (showLog) {
           logBlock.classList.remove("hidden");
-          logBlock.classList.toggle("is-empty-top", !showEditRow);
+          logBlock.classList.toggle("is-empty-top", !showEditHint);
           editCard.classList.toggle("is-open", ui.logOpen);
           const list = ui.logOpen ? LOGS : LOGS.slice(0, 1);
           $("#logMount").innerHTML = list.map((l) => `<div class="log-row"><div class="when">${esc(l.when)}</div><div class="txt">${esc(l.txt)}</div></div>`).join("");
@@ -1391,7 +1601,7 @@
       const bubble = track.querySelector(".ibar__bubble");
       if (!bubble || !p.active) return;
       const pct = Number(p.pct) || 0;
-      setBubbleAmount(bubble, perfOf(it, p));
+      setBubbleContent(bubble, it, p);
       bubble.style.left = barWidthPct(pct) + "%";
       bubble.hidden = false;
     }
@@ -1399,7 +1609,7 @@
       const hit = personFromCtx(ctx);
       if (!hit?.p) return;
       const { it, p } = hit;
-      const root = document.querySelector(`.ibar[data-ctx="${ctx}"]`);
+      const root = document.querySelector(`.ibar[data-ctx="${CSS.escape(ctx)}"]`);
       if (!root || !p.active) { renderPerf(); return; }
       const pct = Number(p.pct) || 0;
       const fill = root.querySelector(".ibar__fill");
@@ -1407,7 +1617,7 @@
       const bubble = root.querySelector(".ibar__bubble");
       if (fill) fill.style.width = barWidthPct(pct) + "%";
       if (pctEl) { pctEl.style.left = pctLabelLeft(barWidthPct(pct)) + "%"; pctEl.textContent = pctText(pct); }
-      if (bubble && !bubble.hidden) { setBubbleAmount(bubble, perfOf(it, p)); bubble.style.left = barWidthPct(pct) + "%"; }
+      if (bubble && !bubble.hidden) { setBubbleContent(bubble, it, p); bubble.style.left = barWidthPct(pct) + "%"; }
       $$(`[data-edit][data-ctx="${ctx}"]`).forEach((btn) => {
         const d = displayComm(it, p);
         btn.textContent = d.text;
@@ -1448,6 +1658,7 @@
         }
         const wantsEdit = e.target.closest("[data-dk], [data-clear], [data-edit]");
         if (wantsEdit && (isVoidDoc() || (needsEditGate() && !ui.editMode))) {
+          if (canEnterPerfEdit()) { enterEditMode("perf"); return; }
           editBlockedToast();
           return;
         }
@@ -1484,7 +1695,10 @@
 
       mount.onpointerdown = (e) => {
         if (isVoidDoc() || (needsEditGate() && !ui.editMode)) {
-          if (e.target.closest("[data-track], [data-handle]")) editBlockedToast();
+          if (e.target.closest("[data-track], [data-handle]")) {
+            if (canEnterPerfEdit()) enterEditMode("perf");
+            else editBlockedToast();
+          }
           return;
         }
         if (!canEditAmt()) return;
@@ -1689,9 +1903,11 @@
       }
 
       const moreBtn = $("#btnMore");
+      const foot = $("#orderFoot");
       // 改单中隐藏更多，避免误操作
       const showMore = canOpenMore() && !ui.editMode;
       moreBtn.classList.toggle("hidden", !showMore);
+      foot.classList.toggle("is-edit", !!ui.editMode);
       $("#moreActs").innerHTML = moreActions()
         .map((a) => `<button class="item" type="button" data-act="${a.act}">${a.lab}</button>`)
         .join("");
@@ -1701,6 +1917,114 @@
       renderRefundMeta();
       renderPerf();
       renderAuxCards();
+    }
+
+    function showPanel(name) {
+      ui.nav = name;
+      const map = { order: "panelOrder", custList: "panelCustList", memDetail: "panelMemDetail" };
+      Object.keys(map).forEach((k) => {
+        const el = $("#" + map[k]);
+        if (el) el.classList.toggle("on", k === name);
+      });
+    }
+    function renderCustList(mountId, opts) {
+      const mount = $(mountId);
+      if (!mount) return;
+      const anchor = opts?.anchorId || "";
+      const selectable = !!opts?.selectable;
+      const guests = CUSTOMERS.filter((c) => c.kind === "guest");
+      const members = CUSTOMERS.filter((c) => c.kind === "member");
+      const row = (c) => {
+        const avCls = c.kind === "guest" ? "g" : (c.gender === "男" ? "m" : "f");
+        const avTxt = c.kind === "guest" ? c.gender : (c.name || "?").slice(0, 1);
+        const on = selectable && ui.switchPickId === c.id ? " is-anchor" : (!selectable && anchor === c.id ? " is-anchor" : "");
+        return `<div class="cust-row${on}" data-cust="${esc(c.id)}" id="cust-${esc(c.id)}">
+          <div class="av ${avCls}">${esc(avTxt)}</div>
+          <div><div class="nm">${esc(c.name)}</div><div class="sub">${esc(c.phone || (c.kind === "guest" ? "无手机号 · 开单散客" : ""))}</div></div>
+          <div class="tag">${esc(c.tag || "")}</div>
+        </div>`;
+      };
+      mount.innerHTML = `<div class="cust-sec">散客</div>${guests.map(row).join("")}
+        <div class="cust-sec">会员</div>${members.map(row).join("")}`;
+      if (!selectable && anchor) {
+        const el = mount.querySelector("#cust-" + CSS.escape(anchor));
+        if (el) setTimeout(() => el.scrollIntoView({ block: "center" }), 40);
+      }
+    }
+    function renderMemDetail() {
+      const c = custById(ui.viewCustId) || currentOrderCust();
+      const mount = $("#memDetailMount");
+      if (!mount || !c) return;
+      if (c.kind === "guest") {
+        mount.innerHTML = `<div class="md-hero">
+          <div class="md-head">
+            <div class="md-av" style="background:#cfcfcf">${esc(c.gender)}</div>
+            <div><div class="md-name">${esc(c.name)}</div><div class="md-phone">散客 · 无会员档案</div></div>
+          </div>
+        </div>
+        <div class="md-card"><h3>说明</h3><div class="row"><span class="k">类型</span><span class="v">开单散客</span></div></div>`;
+        return;
+      }
+      mount.innerHTML = `
+        <div class="md-hero">
+          <div class="md-head">
+            <div class="md-av">${esc((c.name || "会").slice(0, 1))}</div>
+            <div style="flex:1;min-width:0">
+              <div class="md-name">${esc(c.name)}</div>
+              <div class="md-phone">${esc(c.phone || "")} · 本店顾客</div>
+              <div class="md-tags"><span>高消费</span><span>护理偏好</span><span>手动标签</span></div>
+            </div>
+          </div>
+          <div class="md-stats">
+            <div class="md-stat"><div class="k">充值余额</div><div class="v">${money(c.bal || 0)}</div></div>
+            <div class="md-stat"><div class="k">赠金</div><div class="v">${money(c.gift || 0)}</div></div>
+            <div class="md-stat"><div class="k">累计消费</div><div class="v">${money(12860)}</div></div>
+            <div class="md-stat"><div class="k">到店次数</div><div class="v">36</div></div>
+          </div>
+        </div>
+        <div class="md-tabs">
+          <button type="button" class="on">持卡信息</button>
+          <button type="button">服务日志</button>
+          <button type="button">预约</button>
+        </div>
+        <div class="md-card">
+          <h3>储值尊享卡</h3>
+          <div class="row"><span class="k">卡金余额</span><span class="v money">${money(c.bal || 0)}</span></div>
+          <div class="row"><span class="k">赠金余额</span><span class="v money">${money(c.gift || 0)}</span></div>
+          <div class="row"><span class="k">有效期</span><span class="v">永久</span></div>
+        </div>
+        <div class="md-card">
+          <h3>基础资料</h3>
+          <div class="row"><span class="k">性别</span><span class="v">${esc(c.gender || "—")}</span></div>
+          <div class="row"><span class="k">生日</span><span class="v">1994-06-18</span></div>
+          <div class="row"><span class="k">来源</span><span class="v">门店创建</span></div>
+          <div class="row"><span class="k">归属门店</span><span class="v">朝阳店</span></div>
+        </div>`;
+    }
+    function openCustListFromOrder() {
+      const cur = currentOrderCust();
+      ui.custFocusId = cur?.kind === "member" ? cur.id : (ui.custFocusId || "c_lin");
+      const anchor = cur?.id || "";
+      showPanel("custList");
+      renderCustList("#custListMount", { anchorId: cur?.kind === "member" ? cur.id : "" });
+    }
+    function openMemDetail(id) {
+      ui.viewCustId = id;
+      showPanel("memDetail");
+      renderMemDetail();
+    }
+    function applyCustomer(c) {
+      if (!c) return;
+      if (c.kind === "guest") {
+        ui.guest = true;
+        ui.guestGender = c.gender;
+      } else {
+        ui.guest = false;
+        ui.custFocusId = c.id;
+      }
+      showPanel("order");
+      applyState();
+      toast("已切换顾客");
     }
 
     function seedItems() {
@@ -1734,7 +2058,8 @@
         ui.doc = doc;
         ui.guest = false; ui.noLog = false; ui.priceOpen = false; ui.metaOpen = false; ui.logOpen = false;
         ui.partialRefund = false; ui.hasDebt = false; ui.hasSign = true;
-        ui.editMode = false; ui.dirty = false; editSnapshot = null;
+        ui.editMode = false; ui.editScope = "full"; ui.dirty = false; editSnapshot = null;
+        showPanel("order");
         $$("#stateSeg button").forEach((b) => b.classList.remove("on"));
         // hasSign 默认 true；「无签名」辅助态可关
         if (doc === "pending_paid") { ui.mode = "paid"; ui.handNo = "112"; ui.canConfirm = true; seedItems(); }
@@ -1764,7 +2089,7 @@
 
     function openPick() {
       if (isVoidDoc()) { toast("作废订单不可修改"); return; }
-      if (needsEditGate() && !ui.editMode) { toast("请先点击「去改单」"); return; }
+      if (needsEditGate() && !(ui.editMode && ui.editScope === "full")) { editBlockedToast(); return; }
       if (!canEditItems()) { toast("当前不可改项目"); return; }
       pickDraft = {};
       items.forEach((it) => { pickDraft[it.name] = (pickDraft[it.name] || 0) + 1; });
@@ -1828,12 +2153,20 @@
     };
 
     $("#app").addEventListener("click", (e) => {
-      if (e.target.closest("#btnChangeCustomer")) {
-        toastNav("开单顾客列表");
+      if (e.target.closest("#memberInfo.is-tap")) {
+        openCustListFromOrder();
         return;
       }
-      if (e.target.closest("#memberInfo.is-member-tap")) {
-        toastNav("会员详情");
+      const bene = e.target.closest("[data-bene]");
+      if (bene) {
+        e.stopPropagation();
+        if (isVoidDoc()) { toast("作废订单不可修改"); return; }
+        toastNav(bene.dataset.bene === "rights" ? "选择权益（记账，不改实付）" : "选择优惠券（记账，不改实付）");
+        return;
+      }
+      if (e.target.closest("#perfCard.perf-card-tap") && canEnterPerfEdit()) {
+        if (e.target.closest("[data-edit],[data-dk],[data-clear],[data-handle],[data-fold],[data-st-add]")) return;
+        enterEditMode("perf");
         return;
       }
       if (e.target.closest("#btnPrice")) {
@@ -1847,14 +2180,21 @@
       const util = e.target.closest("[data-util]");
       if (util) {
         const act = util.dataset.util;
-        if (act === "edit") {
-          if (!ui.editMode) enterEditMode();
-          return;
-        }
         if (act === "sign") { toastNav(ui.hasSign ? "签名预览" : "签名预览/补签"); return; }
         if (act === "repay") { toastNav("还款"); return; }
         if (act === "repayLog") { toastNav("还款记录"); return; }
         if (act === "refundLog") { toastNav("退款记录"); return; }
+        return;
+      }
+      const crow = e.target.closest("#custListMount [data-cust]");
+      if (crow) {
+        openMemDetail(crow.dataset.cust);
+        return;
+      }
+      const srow = e.target.closest("#custSwitchMount [data-cust]");
+      if (srow) {
+        ui.switchPickId = srow.dataset.cust;
+        renderCustList("#custSwitchMount", { selectable: true });
         return;
       }
     });
@@ -1874,7 +2214,30 @@
       const act = e.target.closest("[data-act]");
       if (!act) return;
       closeMore();
+      if (act.dataset.act === "editOrder") { enterEditMode("full"); return; }
       toast(act.dataset.act === "void" ? "作废" : "退款");
+    };
+
+    $("#btnBackCustList").onclick = () => showPanel("order");
+    $("#btnBackMemDetail").onclick = () => {
+      showPanel("custList");
+      const cur = currentOrderCust();
+      renderCustList("#custListMount", { anchorId: cur?.kind === "member" ? cur.id : "" });
+    };
+    $("#btnSwitchCust").onclick = () => {
+      ui.switchPickId = ui.viewCustId || currentOrderCust()?.id || null;
+      renderCustList("#custSwitchMount", { selectable: true });
+      $("#custSwitchSheet").classList.add("show");
+    };
+    $("#custSwitchCancel").onclick = () => $("#custSwitchSheet").classList.remove("show");
+    $("#custSwitchOk").onclick = () => {
+      const c = custById(ui.switchPickId);
+      $("#custSwitchSheet").classList.remove("show");
+      if (!c) { toast("请选择顾客"); return; }
+      applyCustomer(c);
+    };
+    $("#custSwitchSheet").onclick = (e) => {
+      if (e.target.id === "custSwitchSheet") $("#custSwitchSheet").classList.remove("show");
     };
 
     $("#pickCancel").onclick = () => $("#pickSheet").classList.remove("show");
@@ -1988,7 +2351,7 @@
       if (e.target.id === "saveDialog") return; // 点遮罩不关，避免误触丢改动
     };
 
-    $(".toolbar .back").onclick = () => {
+    $("#btnBackOrder").onclick = () => {
       askLeaveEdit(() => toast("返回上一页"));
     };
 
