@@ -864,7 +864,7 @@
       const slot = {
         id: "slot_" + Math.random().toString(36).slice(2, 8),
         staffId,
-        /* assign: 0 散客 / 1 点客 — 对齐 frAppointmentAdapter；默认 OFF=散客 */
+        /* assign: 0 未指定 / 1 指定 — 对齐 frAppointmentAdapter；默认 OFF=散客 */
         assign: seed && seed.assign != null ? seed.assign : 0,
         projectIds: seed && seed.projectIds ? seed.projectIds.slice() : defaultProjectIds(),
         start,
@@ -1202,7 +1202,7 @@
     }
 
     function assignLabel(assign) {
-      return assign === 1 ? "点客" : "散客";
+      return assign === 1 ? "指定" : "未指定";
     }
 
     function renderSlots() {
@@ -1295,7 +1295,7 @@
     function toggleAssign(slotId) {
       const slot = state.slots.find(s => s.id === slotId);
       if (!slot) return;
-      /* OFF=散客(0) / ON=点客(1)，对齐 frAppointmentAdapter，不反转 */
+      /* OFF=未指定(0) / ON=指定(1)，对齐 frAppointmentAdapter，不反转 */
       slot.assign = slot.assign === 1 ? 0 : 1;
       renderSlots();
     }

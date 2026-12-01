@@ -12,16 +12,26 @@
   </script>
   <style>
     :root {
-      --bg: #f2f3f5; --card: #fff; --ink: #1a1a1a; --muted: #8c8c8c; --line: #ebebeb;
-      --brand: #f32f41; --ok: #1677ff; --radius: 12px; --safe-b: env(safe-area-inset-bottom, 0px);
-      --font: "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
-      --hair: rgba(60,60,67,.12); --col-w: 56px;
+      /* 剑琅联盟 ★全局强制 UI Token */
+      --bg-page: #F7F7F7; --bg-container: #FFFFFF;
+      --bg: #F7F7F7; --card: #FFFFFF;
+      --ink: #333333; --muted: #929292; --title: #333333;
+      --border: #D7D7D5; --line: #EDEDED; --gray-2: #EDEDED; --disabled: #EDEDED;
+      --brand: #F32F41; --brand-soft: #FFF2F2; --brand-assist: #FFD5D9;
+      --radius: 12px; --radius-sm: 8px; --radius-xs: 4px;
+      --space-page-x: 16px; --space-card: 16px; --space-module: 16px;
+      --divider-inset: 16px; --space-divider-y: 12px;
+      --status-bar-h: 53px; --nav-h: 44px; --bottom-bar-h: 56px; --safe-bottom: 34px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --bottom-surface-shadow: 0 -0.5px 4px 0 rgba(0,0,0,0.08);
+      --font: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans SC", "PingFang SC", sans-serif;
+      --hair: #EDEDED; --col-w: 56px;
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: var(--font); background: #dfe3e8; color: var(--ink); }
     /* 首页机内硬拷嵌入：仅舞台，无侧栏（与内嵌页一致） */
     html.is-embed, html.is-embed body {
-      background: #f2f3f5; height: 100%; width: 100%; overflow: hidden; margin: 0;
+      background: var(--bg-page); height: 100%; width: 100%; overflow: hidden; margin: 0;
     }
     html.is-embed .shell {
       display: block !important; min-height: 100%; height: 100%; padding: 0 !important; gap: 0;
@@ -47,77 +57,76 @@
     }
     .side-nav .seg button.on { background: #333; color: #fff; border-color: #333; }
     .stage {
-      width: min(390px, 100%); flex: none; min-height: calc(100vh - 32px); background: var(--bg);
-      position: relative; padding-bottom: calc(88px + var(--safe-b)); border-radius: 12px; overflow: hidden;
-      box-shadow: 0 8px 24px rgba(0,0,0,.08);
+      width: min(390px, 100%); flex: none; min-height: calc(100vh - 32px); background: var(--bg-page);
+      position: relative; padding-bottom: calc(var(--bottom-bar-h) + var(--safe-bottom)); border-radius: 0; overflow: hidden;
     }
     @media (max-width: 640px) {
       .shell { flex-direction: column; align-items: stretch; padding: 8px; }
       .side-nav { width: 100%; position: static; max-height: none; }
       .stage { width: 100%; }
     }
+    /* PageTitleBar：状态栏白块 53 + 标题栏 44、无描边 */
+    .status-bar-slot {
+      height: var(--status-bar-h); width: 100%; background: #FFFFFF; flex: none;
+    }
     .toolbar {
       position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
-      height: 48px; padding: 0 12px; background: #fff; border-bottom: 1px solid var(--line);
+      height: var(--nav-h); padding: 0 4px 0 0; background: #FFFFFF; border-bottom: 0;
     }
     .toolbar .back {
-      position: relative; z-index: 1; width: 32px; height: 32px; border: 0; background: transparent; font-size: 20px;
+      position: relative; z-index: 1; width: 44px; height: 44px; border: 0; background: transparent;
+      padding: 0; display: grid; place-items: center; color: #333333; cursor: pointer;
     }
+    .toolbar .back svg { width: 24px; height: 24px; display: block; }
     .toolbar h1 {
-      margin: 0; font-size: 17px; font-weight: 400; display: flex; gap: 6px; align-items: baseline;
+      margin: 0; font-size: 18px; font-weight: 500; color: #333333;
+      display: flex; gap: 6px; align-items: flex-end;
       position: absolute; left: 50%; transform: translateX(-50%);
-      max-width: calc(100% - 96px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: calc(100% - 144px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .toolbar .hand-no { font-weight: 700; }
-    .toolbar .title-txt { font-weight: 600; }
+    .toolbar .title-txt { font-weight: 500; font-size: 18px; line-height: 1; }
     .toolbar .ghost {
-      position: relative; z-index: 1; min-width: 32px; height: 32px; border: 0; background: transparent;
-      color: var(--muted); font-size: 13px; display: inline-flex; align-items: center; justify-content: center;
+      position: relative; z-index: 1; min-width: 72px; height: 44px; border: 0; background: transparent;
+      color: var(--muted); font-size: 16px; display: inline-flex; align-items: flex-end; justify-content: center;
+      padding: 0 12px 10px; box-sizing: border-box;
     }
 
     /* 状态+会员通栏 */
     .hero {
-      background: #fff; padding: 14px 16px 16px;
+      background: var(--bg-container); padding: var(--space-card); margin: 0 0 var(--space-module);
+      border-radius: 0; overflow: hidden;
     }
     .hero .main-row {
       position: relative; display: flex; align-items: center; gap: 8px; margin: 0 0 10px; flex-wrap: wrap;
       padding-right: 84px; min-height: 36px;
     }
-    .hero .main { font-size: 22px; font-weight: 700; margin: 0; }
+    .hero .main { font-size: 22px; font-weight: 700; margin: 0; color: var(--title); }
     .pay-tag {
-      display: inline-flex; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500;
-      background: #fff2f2; color: var(--brand);
+      display: inline-flex; padding: 4px 8px; border-radius: var(--radius-xs); font-size: 12px; font-weight: 500;
+      background: var(--brand-soft); color: var(--brand);
     }
-    .pay-tag.is-unpaid { background: #f5f5f5; color: #595959; }
-    .pay-tag.is-muted { background: #f5f5f5; color: #8c8c8c; }
+    .pay-tag.is-unpaid { background: var(--disabled); color: #333333; }
+    .pay-tag.is-muted { background: var(--disabled); color: var(--muted); }
     .hero .sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
     .status-stamp {
       position: absolute; right: 4px; top: -2px; z-index: 2;
       min-width: 72px; height: 72px; padding: 0 6px; box-sizing: border-box;
-      border: 2.5px solid rgba(140,140,140,.5); border-radius: 50%;
-      color: rgba(120,120,120,.72); font-size: 13px; font-weight: 700;
+      border: 2px solid #929292; border-radius: 50%;
+      color: #929292; font-size: 13px; font-weight: 700;
       display: none; align-items: center; justify-content: center; text-align: center;
       transform: rotate(-22deg); pointer-events: none; letter-spacing: 1px; line-height: 1.15;
-      background:
-        radial-gradient(circle at 50% 50%, transparent 58%, rgba(140,140,140,.08) 59%, transparent 62%),
-        repeating-radial-gradient(circle at 50% 50%, transparent 0 9px, rgba(140,140,140,.06) 9px 10px);
-      text-shadow: 0 0 0 currentColor;
+      background: transparent;
     }
     .status-stamp.show { display: flex; }
     .status-stamp.is-partial {
-      border-color: rgba(212,136,6,.55); color: rgba(196,120,10,.78);
-      background:
-        radial-gradient(circle at 50% 50%, transparent 58%, rgba(212,136,6,.1) 59%, transparent 62%),
-        repeating-radial-gradient(circle at 50% 50%, transparent 0 9px, rgba(212,136,6,.07) 9px 10px);
+      border-color: #C4780A; color: #C4780A; background: transparent;
     }
     .status-stamp.is-void {
-      border-color: rgba(243,47,65,.45); color: rgba(200,40,55,.72);
-      background:
-        radial-gradient(circle at 50% 50%, transparent 58%, rgba(243,47,65,.1) 59%, transparent 62%),
-        repeating-radial-gradient(circle at 50% 50%, transparent 0 9px, rgba(243,47,65,.07) 9px 10px);
+      border-color: var(--brand); color: var(--brand); background: transparent;
     }
     .refund-meta {
-      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+      margin-top: 12px; padding-top: 12px; border-top: 0.5px solid var(--gray-2);
       display: grid; gap: 8px;
     }
     .refund-meta .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
@@ -134,7 +143,7 @@
     }
     .util-card .util-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px;
+      padding: 12px 0; border-bottom: 0.5px solid var(--gray-2); font-size: 14px;
     }
     .util-card .util-row:last-child { border-bottom: 0; padding-bottom: 0; }
     .util-card .util-row:first-child { padding-top: 0; }
@@ -148,18 +157,18 @@
       font-size: 14px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums;
     }
     .util-card .util-go {
-      border: 0; background: transparent; color: var(--ok); font-size: 13px; padding: 0; cursor: pointer; flex: none;
+      border: 0; background: transparent; color: var(--brand); font-size: 13px; padding: 0; cursor: pointer; flex: none;
     }
     .util-card .btn-pill {
-      flex: none; height: 28px; padding: 0 12px; border-radius: 999px;
+      flex: none; height: 28px; padding: 0 12px; border-radius: var(--radius-sm);
       border: 1px solid var(--brand); background: #fff; color: var(--brand);
       font-size: 13px; font-weight: 500; cursor: pointer; line-height: 26px;
     }
     .util-card .sign-thumb {
-      flex: none; width: 40px; height: 40px; border-radius: 6px; object-fit: cover;
-      border: 1px solid var(--line); background: #fafafa; display: block; cursor: pointer; padding: 0;
+      flex: none; width: 40px; height: 40px; border-radius: var(--radius-sm); object-fit: cover;
+      border: 0; background: var(--disabled); display: block; cursor: pointer; padding: 0;
     }
-    .util-card .log-block { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .util-card .log-block { margin-top: 4px; padding-top: 12px; border-top: 0.5px solid var(--gray-2); }
     .util-card .log-block.is-empty-top { border-top: 0; padding-top: 0; margin-top: 0; }
     .remark-card .remark-hd {
       display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px;
@@ -170,43 +179,44 @@
     .remark-card .remark-txt.is-empty { color: var(--muted); }
     .remark-card .remark-input {
       display: block; width: 100%; min-height: 72px; box-sizing: border-box;
-      border: 1px solid var(--line); border-radius: 8px; background: #fff;
+      border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff;
       padding: 10px 12px; font-size: 14px; line-height: 1.45; color: var(--ink);
       resize: vertical; font-family: inherit;
     }
-    .remark-card .remark-input:focus { outline: none; border-color: #c7c7cc; }
+    .remark-card .remark-input:focus { outline: none; border-color: var(--brand); }
     .val.is-neg { color: var(--brand); }
     .bolt {
-      width: 18px; height: 18px; border-radius: 4px; background: #FF571A; color: #fff;
+      width: 18px; height: 18px; border-radius: var(--radius-xs); background: var(--brand); color: #fff;
       display: inline-grid; place-items: center; flex: none;
     }
     .bolt svg { width: 11px; height: 11px; display: block; }
     .dialog-mask {
       position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none;
-      align-items: center; justify-content: center; z-index: 55; padding: 24px;
+      align-items: center; justify-content: center; z-index: 55; padding: 0 32px;
     }
     .dialog-mask.show { display: flex; }
     .dialog {
-      width: 100%; max-width: 300px; background: #fff; border-radius: 14px; padding: 20px 16px 14px;
-      text-align: center;
+      width: 100%; max-width: 326px; background: #fff; border-radius: var(--radius); padding: 20px 16px 16px;
+      text-align: center; box-shadow: none;
     }
-    .dialog-title { margin: 0 0 6px; font-size: 16px; font-weight: 600; }
-    .dialog-body { margin: 0 0 16px; font-size: 14px; color: #595959; line-height: 1.4; }
+    .dialog-title { margin: 0 0 6px; font-size: 16px; font-weight: 600; color: var(--title); }
+    .dialog-body { margin: 0 0 16px; font-size: 14px; color: var(--muted); line-height: 1.4; }
     .dialog-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .dialog-acts button {
-      height: 40px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+      height: 48px; border: 0; border-radius: var(--radius-sm); font-size: 16px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-    .dialog-acts .no { background: #f5f5f5; color: #333; }
+    .dialog-acts .no { background: var(--disabled); color: #333; }
     .dialog-acts .yes { background: var(--brand); color: #fff; }
     .mem {
       display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 10px 12px; align-items: center;
     }
     .avatar {
       width: 48px; height: 48px; border-radius: 50%;
-      background: linear-gradient(135deg, #ffd6d6, #ff9aa2);
-      display: grid; place-items: center; color: #fff; font-weight: 700;
+      background: var(--brand-assist);
+      display: grid; place-items: center; color: var(--brand); font-weight: 700;
     }
-    .avatar.guest { background: #cfcfcf; }
+    .avatar.guest { background: var(--disabled); color: var(--muted); }
     .mem .nm { font-size: 16px; font-weight: 600; }
     .mem .phone { font-size: 13px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
     .mem .bals {
@@ -219,8 +229,15 @@
     .mem .bal-lab { font-size: 12px; color: var(--muted); font-weight: 400; }
     .mem .bal-num { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
     .mem .bal-only {
+      display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+      gap: 2px; text-align: right; white-space: nowrap; min-width: 0;
+    }
+    .mem .bal-only .bal-amt {
       font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink);
-      text-align: right; white-space: nowrap;
+      line-height: 1.25;
+    }
+    .mem .bal-only .bal-lab {
+      font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.25;
     }
     .mem .card-hold {
       display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end;
@@ -262,13 +279,15 @@
     }
     .seg button.on { background: #333; color: #fff; border-color: #333; }
 
-    .section { padding: 12px 12px 0; }
+    .section { padding: 0 var(--space-page-x) 0; }
     .card {
-      background: var(--card); border-radius: var(--radius); padding: 14px;
-      box-shadow: 0 1px 2px rgba(0,0,0,.03); overflow: visible;
+      background: var(--bg-container); border-radius: var(--radius); padding: var(--space-card);
+      box-shadow: none; border: 0; overflow: hidden;
     }
-    .card + .card { margin-top: 10px; }
-    .card-title { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+    /* 消费 / 业绩卡：仅保留 overflow 以兼容气泡，不改正文与内部交互样式 */
+    #consumeCard, #cardBizCard, #perfCard { overflow: visible; }
+    .card + .card { margin-top: var(--space-module); }
+    .card-title { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--title); }
 
     /* 消费卡 · 闪购 */
     .thumbs {
@@ -566,9 +585,10 @@
     .staff-pick-switch.is-on .staff-pick-switch__knob { transform: translateX(16px); }
     .staff-pick-foot { display: flex; gap: 10px; margin-top: 12px; }
     .staff-pick-foot button {
-      flex: 1; height: 48px; border: 0; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer;
+      flex: 1; height: 48px; border: 0; border-radius: var(--radius-sm); font-size: 16px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-    .staff-pick-foot .sec { background: #F2F2F7; color: var(--ink); }
+    .staff-pick-foot .sec { background: var(--disabled); color: var(--ink); }
     .staff-pick-foot .main { background: var(--brand); color: #fff; }
 
     /* 修改记录：首行 chevron 展开；展开后时间轴、无标题 */
@@ -599,30 +619,43 @@
     .log-row:not(.is-first) .log-chev { visibility: hidden; pointer-events: none; }
 
     .foot {
-      position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line);
-      padding: 10px 12px calc(10px + var(--safe-b)); display: flex; gap: 10px; z-index: 30;
-      align-items: center;
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: flex; flex-direction: column; background: transparent; border: 0; padding: 0;
     }
-    .btn { height: 44px; border-radius: 10px; border: 0; font-size: 15px; font-weight: 600; }
+    .foot-actions {
+      height: var(--bottom-bar-h); box-sizing: border-box;
+      padding: 4px 12px; display: flex; gap: 10px; align-items: center;
+      background: #FFFFFF; border: 0;
+      box-shadow: var(--bottom-surface-shadow);
+    }
+    .foot-safe {
+      height: var(--safe-bottom); width: 100%; background: #FFFFFF; flex: none;
+      box-shadow: none; border: 0;
+    }
+    .btn {
+      height: 48px; max-width: 370px; border-radius: var(--radius-sm); border: 0;
+      font-size: 16px; font-weight: 500;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
     .btn.more {
-      flex: none; height: 44px; padding: 0 6px; background: transparent; color: #333333;
-      font-weight: 500; font-size: 15px; border-radius: 0; position: relative; z-index: 31;
+      flex: none; height: 48px; padding: 0 8px; background: transparent; color: #333333;
+      font-weight: 500; font-size: 16px; border-radius: 0; position: relative; z-index: 31;
     }
-    /* 更多：左下白气泡（锚点在「更多」上方） */
+    /* 更多：左下白气泡（锚点在「更多」上方）；极轻阴影 */
     .more-pop-mask {
       position: absolute; inset: 0; z-index: 42; display: none; background: transparent;
     }
     .more-pop-mask.show { display: block; }
     .more-pop {
-      position: absolute; left: 12px; bottom: calc(72px + var(--safe-b));
-      min-width: 148px; background: #fff; border-radius: 10px;
-      box-shadow: 0 6px 24px rgba(0,0,0,.14), 0 0 1px rgba(0,0,0,.08);
-      padding: 4px 0; z-index: 1;
+      position: absolute; left: 12px; bottom: calc(var(--bottom-bar-h) + var(--safe-bottom) + 8px);
+      min-width: 148px; background: #fff; border-radius: var(--radius-sm);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      padding: 4px 0; z-index: 1; border: 0;
     }
     .more-pop::after {
       content: ""; position: absolute; left: 18px; bottom: -5px;
       width: 10px; height: 10px; background: #fff; transform: rotate(45deg);
-      box-shadow: 2px 2px 3px rgba(0,0,0,.06);
+      box-shadow: 1px 1px 2px rgba(0,0,0,0.04);
     }
     .more-pop .more-item {
       display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent;
@@ -635,15 +668,19 @@
       flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: currentColor;
     }
     .more-pop .more-ico svg { width: 18px; height: 18px; display: block; }
-    .btn.abort { flex: 1; background: #f5f5f5; color: #333; }
+    .btn.abort { flex: 1; background: var(--disabled); color: #333; }
     .btn.primary { flex: none; width: calc(50% - 5px); margin-left: auto; background: var(--brand); color: #fff; }
-    .foot.is-edit .btn.primary { flex: 1; width: auto; margin-left: 0; }
+    .foot.is-edit .foot-actions .btn.primary { flex: 1; width: auto; margin-left: 0; }
     .btn.primary:disabled { opacity: .4; }
     .panel { display: none; min-height: 100%; }
     .panel.on { display: block; }
-    .panel-scroll { overflow: auto; max-height: calc(100vh - 32px - 48px - 68px); padding-bottom: 12px; }
+    .panel-scroll {
+      overflow: auto;
+      max-height: calc(100vh - 32px - var(--status-bar-h) - var(--nav-h) - var(--bottom-bar-h) - var(--safe-bottom));
+      padding-bottom: 12px;
+    }
     .cust-search {
-      margin: 10px 12px; height: 36px; border-radius: 8px; background: #fff; border: 1px solid var(--line);
+      margin: 10px 16px; height: 36px; border-radius: var(--radius-sm); background: #fff; border: 1px solid var(--border);
       display: flex; align-items: center; padding: 0 12px; font-size: 14px; color: var(--muted);
     }
     .cust-sec {
@@ -667,8 +704,10 @@
     /* 80% 顾客切换 sheet */
     .sheet.is-cust80 {
       max-height: 80%; height: 80%; display: flex; flex-direction: column;
-      padding: 14px 0 calc(12px + var(--safe-b)); overflow: hidden;
+      padding: 14px 0 0; overflow: hidden;
     }
+    .cust80-radio { width: 22px; height: 22px; color: var(--muted); flex: none; }
+    .cust80-row.is-on .cust80-radio { color: var(--brand); }
     .sheet.is-cust80 h3 { padding: 0 16px; margin-bottom: 8px; flex: none; }
     .sheet.is-cust80 .cust80-search {
       flex: none; margin: 0 16px 10px; height: 36px; border-radius: 8px;
@@ -724,50 +763,54 @@
       font-size: 11px; color: #8c8c8c; line-height: 1.45;
     }
     .md-hero {
-      background: linear-gradient(180deg, #ffe9d6 0%, #fff 48%);
+      background: var(--bg-container);
       padding: 12px 16px 16px;
     }
     .md-head { display: flex; gap: 12px; align-items: flex-start; }
     .md-av {
-      width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #ffd6d6, #ff9aa2);
-      display: grid; place-items: center; color: #fff; font-size: 28px; font-weight: 700; flex: none;
+      width: 72px; height: 72px; border-radius: 50%; background: var(--brand-assist);
+      display: grid; place-items: center; color: var(--brand); font-size: 28px; font-weight: 700; flex: none;
     }
-    .md-name { font-size: 20px; font-weight: 700; }
+    .md-name { font-size: 20px; font-weight: 700; color: var(--title); }
     .md-phone { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .md-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .md-tags span {
-      font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #f5f5f5; color: #595959;
+      font-size: 11px; padding: 4px 8px; border-radius: var(--radius-xs); background: var(--disabled); color: #333;
     }
     .md-stats {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px;
     }
     .md-stat {
-      background: #fff; border-radius: 10px; padding: 10px 12px; border: 1px solid var(--line);
+      background: var(--bg-page); border-radius: var(--radius-sm); padding: 10px 12px; border: 0;
     }
     .md-stat .k { font-size: 12px; color: var(--muted); }
     .md-stat .v { font-size: 16px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .md-card {
-      margin: 10px 12px; background: #fff; border-radius: 12px; padding: 14px; border: 1px solid var(--line);
+      margin: 10px 16px; background: #fff; border-radius: var(--radius); padding: var(--space-card); border: 0;
+      overflow: hidden;
     }
-    .md-card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
-    .md-card .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 8px 0; border-bottom: .5px solid var(--line); }
+    .md-card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--title); }
+    .md-card .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 8px 0; border-bottom: .5px solid var(--gray-2); }
     .md-card .row:last-child { border-bottom: 0; }
     .md-card .k { color: var(--muted); }
     .md-tabs {
-      display: flex; gap: 0; margin: 0 12px; background: #fff; border-radius: 10px; overflow: hidden;
-      border: 1px solid var(--line);
+      display: flex; gap: 0; margin: 0 16px; background: #fff; border-radius: 0; overflow: hidden;
+      border: 0;
     }
     .md-tabs button {
-      flex: 1; height: 40px; border: 0; background: #fff; font-size: 13px; color: #595959; cursor: default;
+      flex: 1; height: 40px; border: 0; background: #fff; font-size: 13px; color: var(--muted); cursor: default;
     }
     .md-tabs button.on { color: var(--brand); font-weight: 600; box-shadow: inset 0 -2px 0 var(--brand); }
     .sheet .sheet-foot {
-      display: flex; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+      display: flex; gap: 10px; margin-top: 12px; padding: 12px 16px calc(12px + var(--safe-bottom));
+      border-top: 0.5px solid var(--gray-2);
     }
     .sheet .sheet-foot button {
-      flex: 1; height: 44px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+      flex: 1; height: 48px; max-width: 370px; border: 0; border-radius: var(--radius-sm);
+      font-size: 16px; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-    .sheet .sheet-foot .sec { background: #f5f5f5; color: #333; }
+    .sheet .sheet-foot .sec { background: var(--disabled); color: #333; }
     .sheet .sheet-foot .main { background: var(--brand); color: #fff; }
     .cust-pick-list { max-height: 42vh; overflow: auto; }
     .ibar.is-compact .ibar__content { padding-left: 12px; }
@@ -779,32 +822,36 @@
 
     .sheet-mask {
       position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none; z-index: 40;
-      align-items: flex-end; justify-content: center;
+      align-items: flex-end; justify-content: stretch; margin: 0; padding: 0;
     }
     .sheet-mask.show { display: flex; }
     .sheet {
-      width: 100%; background: #fff; border-radius: 16px 16px 0 0;
-      padding: 16px 16px calc(16px + var(--safe-b)); max-height: 78%; overflow: auto;
+      width: 100%; max-width: none; margin: 0; background: #fff;
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 16px 16px 0; max-height: 78%; overflow: auto;
+      box-shadow: none; border: 0;
     }
-    .sheet h3 { margin: 0 0 12px; font-size: 16px; text-align: center; }
+    .sheet h3 { margin: 0 0 12px; font-size: 16px; text-align: center; color: var(--title); font-weight: 500; }
     .sheet .pick-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px;
+      padding: 12px 0; border-bottom: 0.5px solid var(--gray-2); font-size: 15px;
     }
     .sheet .qty {
       display: inline-flex; align-items: center; gap: 8px;
     }
     .sheet .qty button {
-      width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 16px;
+      width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #fff; font-size: 16px;
     }
     .sheet .cancel, .sheet .ok-bar {
-      margin-top: 12px; width: 100%; height: 44px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 600;
+      margin-top: 12px; width: 100%; height: 48px; border: 0; border-radius: var(--radius-sm);
+      font-size: 16px; font-weight: 500;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-    .sheet .cancel { background: #f5f5f5; }
-    .sheet .ok-bar { background: var(--brand); color: #fff; }
+    .sheet .cancel { background: var(--disabled); }
+    .sheet .ok-bar { background: var(--brand); color: #fff; margin-bottom: var(--safe-bottom); }
     .sheet button.item {
       display: block; width: 100%; text-align: left; border: 0; background: #fff;
-      padding: 14px 4px; border-bottom: 1px solid var(--line); font-size: 15px;
+      padding: 14px 4px; border-bottom: 0.5px solid var(--gray-2); font-size: 15px;
     }
 
     /* 键盘上方双输入通栏 */
@@ -854,8 +901,13 @@
         <button type="button" data-doc="refund">退单</button>
         <button type="button" data-doc="refund_partial">退单·部分</button>
         <button type="button" data-doc="void">作废</button>
-        <button type="button" data-doc="card_open">开卡</button>
-        <button type="button" data-doc="card_recharge">充值</button>
+        <button type="button" data-doc="card_open_store">开卡·储值</button>
+        <button type="button" data-doc="card_open_times">开卡·计次</button>
+        <button type="button" data-doc="card_open_discount">开卡·折扣</button>
+        <button type="button" data-doc="card_open_pack">开卡·套餐</button>
+        <button type="button" data-doc="card_open_period">开卡·周期</button>
+        <button type="button" data-doc="card_recharge_store">充值·储值</button>
+        <button type="button" data-doc="card_renew_times">续次·计次</button>
       </div>
       <p class="lab">辅助态</p>
       <div class="seg" id="stateSeg">
@@ -883,9 +935,10 @@
     </aside>
 
     <div class="stage" id="app">
+      <div class="status-bar-slot" aria-hidden="true"></div>
       <div class="panel on" id="panelOrder">
       <header class="toolbar">
-        <button class="back" type="button" id="btnBackOrder" aria-label="返回">‹</button>
+        <button class="back" type="button" id="btnBackOrder" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <h1 class="toolbar-blank" aria-hidden="true"></h1>
         <span class="ghost" aria-hidden="true"></span>
       </header>
@@ -926,15 +979,18 @@
       </section>
 
       <footer class="foot" id="orderFoot">
-        <button class="btn more" type="button" id="btnMore">更多</button>
-        <button class="btn abort hidden" type="button" id="btnAbort">放弃修改</button>
-        <button class="btn primary" type="button" id="btnPrimary">确认</button>
+        <div class="foot-actions">
+          <button class="btn more" type="button" id="btnMore">更多</button>
+          <button class="btn abort hidden" type="button" id="btnAbort">放弃修改</button>
+          <button class="btn primary" type="button" id="btnPrimary">确认</button>
+        </div>
+        <div class="foot-safe" aria-hidden="true"></div>
       </footer>
       </div>
 
       <div class="panel" id="panelCustList">
         <header class="toolbar">
-          <button class="back" type="button" id="btnBackCustList" aria-label="返回">‹</button>
+          <button class="back" type="button" id="btnBackCustList" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <h1><span class="title-txt">顾客列表</span></h1>
           <span class="ghost" aria-hidden="true"></span>
         </header>
@@ -944,13 +1000,16 @@
 
       <div class="panel" id="panelMemDetail">
         <header class="toolbar">
-          <button class="back" type="button" id="btnBackMemDetail" aria-label="返回">‹</button>
+          <button class="back" type="button" id="btnBackMemDetail" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <h1><span class="title-txt">会员详情</span></h1>
           <span class="ghost" aria-hidden="true"></span>
         </header>
         <div class="panel-scroll" id="memDetailMount"></div>
         <footer class="foot">
-          <button class="btn primary" type="button" id="btnSwitchCust" style="width:100%;margin:0">切换为其他顾客</button>
+          <div class="foot-actions">
+            <button class="btn primary" type="button" id="btnSwitchCust" style="width:100%;margin:0">切换为其他顾客</button>
+          </div>
+          <div class="foot-safe" aria-hidden="true"></div>
         </footer>
       </div>
 
@@ -1031,7 +1090,7 @@
     const CHEV = '<svg class="chev" viewBox="0 0 16 16"><path fill="currentColor" d="M4.2 6.2a.75.75 0 0 1 1.06 0L8 8.94l2.74-2.74a.75.75 0 1 1 1.06 1.06l-3.27 3.27a.75.75 0 0 1-1.06 0L4.2 7.26a.75.75 0 0 1 0-1.06z"/></svg>';
     const CHEV_R = '<svg class="chev-r" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.2 3.2a.75.75 0 0 1 1.06 0l4.27 4.27a.75.75 0 0 1 0 1.06L7.26 12.8A.75.75 0 1 1 6.2 11.74L9.94 8 6.2 4.26a.75.75 0 0 1 0-1.06z"/></svg>';
     const RADIO_OFF = '<svg class="cust80-radio" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
-    const RADIO_ON = '<svg class="cust80-radio" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.2" fill="currentColor"/></svg>';
+    const RADIO_ON = '<svg class="cust80-radio" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="currentColor" stroke-width="1.8"/><path d="M8 12.2l2.4 2.4L16.2 9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const BOLT = '<span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13 2L4.5 13.5h5.2L9 22l10-13h-5.5L13 2z"/></svg></span>';
     const MORE_ICO = {
       editOrder: '<span class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.5 6.5l3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>',
@@ -1193,7 +1252,51 @@
     function isMixPending() { return ui.doc === "pending_paid_mix"; }
     function isUnpaidPending() { return isPending() && ui.mode === "unpaid"; }
     function isCancelledDoc() { return ui.doc === "pending_cancelled"; }
-    function isCardDoc() { return ui.doc === "card_open" || ui.doc === "card_recharge"; }
+    function isCardDoc() { return String(ui.doc || "").startsWith("card_"); }
+    /** 卡业务演示画像：跟现网 cardType 1储值 2计次 3折扣 4套餐 5周期 */
+    const CARD_BIZ = {
+      card_open_store: {
+        kind: "store", typeName: "储值卡", title: "储值尊享卡", sub: "开卡 · 赠金 ¥20",
+        paid: 198, gray: [["开卡金额", 198], ["赠金", 20]], perfName: "开卡业绩",
+        metaExtra: [["卡类别", "储值卡"]],
+      },
+      card_open_times: {
+        kind: "times", typeName: "计次卡", title: "洗剪吹计次卡", sub: "开卡 · 充 10 次 · 赠 2 次",
+        paid: 680, gray: [["开卡金额", 680], ["充次", "10 次"], ["赠次", "2 次"], ["适用项目", "设计师剪发 / 洗吹"]],
+        perfName: "开卡业绩", metaExtra: [["卡类别", "计次卡"], ["合计次数", "12 次"]],
+      },
+      card_open_discount: {
+        kind: "discount", typeName: "折扣卡", title: "会员 8.8 折卡", sub: "开卡 · 8.8 折",
+        paid: 99, gray: [["开卡金额", 99], ["享受折扣", "8.8 折"], ["赠送折扣", "—"]],
+        perfName: "开卡业绩", metaExtra: [["卡类别", "折扣卡"]],
+      },
+      card_open_pack: {
+        kind: "pack", typeName: "套餐卡", title: "护理套餐卡", sub: "开卡 · 套餐项目",
+        paid: 1280, gray: [["开卡金额", 1280], ["套餐项目", "头皮护理 ×4"], ["套餐项目", "精油护理 ×2"]],
+        perfName: "开卡业绩", metaExtra: [["卡类别", "套餐卡"]],
+      },
+      card_open_period: {
+        kind: "period", typeName: "周期卡", title: "30 天畅剪卡", sub: "开卡 · 有效期 30 天",
+        paid: 398, gray: [["开卡金额", 398], ["有效期", "30 天"], ["适用范围", "洗剪吹 · 不限次"]],
+        perfName: "开卡业绩", metaExtra: [["卡类别", "周期卡"], ["有效期", "30 天"]],
+      },
+      card_recharge_store: {
+        kind: "store", typeName: "储值卡", title: "储值尊享卡", sub: "充值",
+        paid: 500, gray: [["充值金额", 500], ["赠金", 50]], perfName: "充值业绩",
+        metaExtra: [["卡类别", "储值卡"]],
+      },
+      card_renew_times: {
+        kind: "times", typeName: "计次卡", title: "洗剪吹计次卡", sub: "续次 · 充 5 次 · 赠 1 次",
+        paid: 320, gray: [["续次金额", 320], ["充次", "5 次"], ["赠次", "1 次"]],
+        perfName: "续次业绩", metaExtra: [["卡类别", "计次卡"]],
+      },
+      /* 兼容旧 doc id */
+      card_open: null,
+      card_recharge: null,
+    };
+    CARD_BIZ.card_open = CARD_BIZ.card_open_store;
+    CARD_BIZ.card_recharge = CARD_BIZ.card_recharge_store;
+    function cardBizOf() { return CARD_BIZ[ui.doc] || CARD_BIZ.card_open_store; }
     function isRefundDoc() { return ui.doc === "refund" || ui.doc === "refund_partial"; }
     function isVoidDoc() { return ui.doc === "void"; }
     function isPaidLike() { return ui.mode === "paid" || ui.mode === "done"; }
@@ -1208,9 +1311,14 @@
     function canEnterPerfEdit() {
       return !isVoidDoc() && !isCancelledDoc() && !isPending() && !ui.editMode && ui.permPerfView && ui.permUpdateAmt;
     }
+    function perfAmtDeniedToast() {
+      if (!ui.permPerfView) toast("无业绩查看权限");
+      else toast("无改业绩权限");
+    }
     function isPerfCompact() { return !canEditAmt(); }
     function totalPaid() {
       if (isRefundDoc()) return items.reduce((s, it) => s + it.paid, 0);
+      if (isCardDoc()) return Number(cardBizOf().paid) || 0;
       if (isMixPending()) {
         const goods = items.reduce((s, it) => s + it.paid, 0);
         const card = cardPurchase ? cardPurchase.paid : 0;
@@ -1291,7 +1399,9 @@
       ui.editScope = sc;
       ui.dirty = false;
       applyState();
-      toast(sc === "perf" ? "已解锁业绩修改" : "已进入修改订单");
+      if (sc === "perf") toast("已解锁业绩修改");
+      else if (!ui.permUpdateAmt) toast("已进入修改订单（业绩金额只读）");
+      else toast("已进入修改订单");
     }
     function exitEditMode(save) {
       if (!save && editSnapshot) restoreState(editSnapshot);
@@ -1525,7 +1635,7 @@
         const otherN = ui.memOtherCards != null ? ui.memOtherCards : (Number(m.otherCards) || 0);
         let right = "";
         if (hasStore) {
-          right = `<div class="bal-only">${money(m.bal || 0)}</div>`;
+          right = `<div class="bal-only"><div class="bal-amt">${money(m.bal || 0)}</div><div class="bal-lab">储值余额</div></div>`;
         } else if (otherN > 0) {
           right = `<div class="card-hold">${CARD_HOLD_ICO}<span>${otherN}</span></div>`;
         }
@@ -1707,29 +1817,36 @@
       const card = $("#cardBizCard");
       if (!isCardDoc()) { card.classList.add("hidden"); return; }
       card.classList.remove("hidden");
-      const isOpen = ui.doc === "card_open";
-      const title = "储值尊享卡";
-      const sub = isOpen ? "开卡 · 赠金 ¥20" : "充值";
-      const amt = money(198);
+      const biz = cardBizOf();
+      const title = biz.title;
+      const sub = biz.sub;
+      const paid = Number(biz.paid) || 0;
       const ono = orderNo();
+      const grayRows = (biz.gray || []).map(([k, v]) => {
+        const val = typeof v === "number" ? money(v) : esc(String(v));
+        const cls = typeof v === "number" ? "grow-amt money" : "grow-amt";
+        return `<div class="grow"><span>${esc(k)}</span><span class="${cls}">${val}</span><span class="grow-chev-slot" aria-hidden="true"></span></div>`;
+      }).join("");
+      const metaExtra = (biz.metaExtra || []).map(([k, v]) =>
+        `<div class="row"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`
+      ).join("");
       card.innerHTML = `
         <h2 class="card-title">消费项目</h2>
         <div class="item-block">
           <div class="item-vert" style="cursor:default">
             <div class="thumb-card">会员卡</div>
-            <div><div class="t">${title}</div><div class="s">${sub}</div></div>
-            ${renderItemPrice({ paid: 198, origin: 198 })}
+            <div><div class="t">${esc(title)}</div><div class="s">${esc(sub)}</div></div>
+            ${renderItemPrice({ paid, origin: paid })}
           </div>
         </div>
         <div class="price-row">
           <button type="button" class="price-left ${ui.priceOpen ? "is-open" : ""}" id="btnCardPrice">${ui.priceOpen ? "收起" : "价格明细"}${CHEV}</button>
           <div class="price-right">
-            <span class="paid-wrap"><span class="paid-lab">实付</span><span class="paid money">${money(totalPaid())}</span></span>
+            <span class="paid-wrap"><span class="paid-lab">实付</span><span class="paid money">${money(paid)}</span></span>
           </div>
         </div>
         <div class="gray-box ${ui.priceOpen ? "open" : ""}">
-          <div class="grow"><span>${isOpen ? "开卡金额" : "充值金额"}</span><span class="grow-amt money">${amt}</span><span class="grow-chev-slot" aria-hidden="true"></span></div>
-          ${isOpen ? `<div class="grow"><span>赠金</span><span class="grow-amt money">${money(20)}</span><span class="grow-chev-slot" aria-hidden="true"></span></div>` : ""}
+          ${grayRows}
         </div>
         <div class="pin-meta">
           <div class="row"><span class="k">订单号</span><span class="v">${esc(ono)}</span></div>
@@ -1737,7 +1854,8 @@
         <div class="meta-fold">
           <button type="button" class="meta-toggle ${ui.metaOpen ? "is-open" : ""}" id="btnCardMeta">订单信息${CHEV}</button>
           <div class="meta-body ${ui.metaOpen ? "open" : ""}">
-            <div class="row"><span class="k">卡名称</span><span class="v">${title}</span></div>
+            <div class="row"><span class="k">卡名称</span><span class="v">${esc(title)}</span></div>
+            ${metaExtra}
             <div class="row"><span class="k">开单人员</span><span class="v">${OPERATOR}</span></div>
             <div class="row"><span class="k">归属门店</span><span class="v">朝阳店</span></div>
           </div>
@@ -1943,8 +2061,9 @@
       syncContentMode();
       let blocks = [];
       if (isCardDoc()) {
+        const biz = cardBizOf();
         orderStaff.paid = totalPaid();
-        orderStaff.name = ui.doc === "card_recharge" ? "充值业绩" : "开卡业绩";
+        orderStaff.name = biz.perfName || "开卡业绩";
         if (!orderStaff.people.length) {
           orderStaff.assigned = [OPERATOR];
           ui.shopMode === "station" ? fillStation(orderStaff) : fillAverage(orderStaff);
@@ -2142,10 +2261,14 @@
         const wantsEdit = e.target.closest("[data-dk], [data-clear], [data-edit]");
         if (wantsEdit && (isVoidDoc() || (needsEditGate() && !ui.editMode))) {
           if (canEnterPerfEdit()) { enterEditMode("perf"); return; }
+          if (!(ui.permPerfView && ui.permUpdateAmt)) { perfAmtDeniedToast(); return; }
           editBlockedToast();
           return;
         }
-        if (!canEditAmt()) return;
+        if (!canEditAmt()) {
+          if (wantsEdit && !(ui.permPerfView && ui.permUpdateAmt)) perfAmtDeniedToast();
+          return;
+        }
         const dk = e.target.closest("[data-dk]");
         if (dk) {
           e.stopPropagation();
@@ -2180,11 +2303,17 @@
         if (isVoidDoc() || (needsEditGate() && !ui.editMode)) {
           if (e.target.closest("[data-track], [data-handle]")) {
             if (canEnterPerfEdit()) enterEditMode("perf");
+            else if (!(ui.permPerfView && ui.permUpdateAmt)) perfAmtDeniedToast();
             else editBlockedToast();
           }
           return;
         }
-        if (!canEditAmt()) return;
+        if (!canEditAmt()) {
+          if (e.target.closest("[data-track], [data-handle]") && !(ui.permPerfView && ui.permUpdateAmt)) {
+            perfAmtDeniedToast();
+          }
+          return;
+        }
         if (e.target.closest("[data-clear]") || e.target.closest("[data-dk]") || e.target.closest("[data-edit]")) return;
         const track = e.target.closest("[data-track]");
         if (!track) return;
@@ -2757,10 +2886,12 @@
         }
         return;
       }
-      if (e.target.closest("#perfCard.perf-card-tap") && canEnterPerfEdit()) {
-        if (e.target.closest("[data-edit],[data-dk],[data-clear],[data-handle],[data-fold],[data-st-add]")) return;
-        enterEditMode("perf");
-        return;
+      if (e.target.closest("#perfCard") && !e.target.closest("[data-edit],[data-dk],[data-clear],[data-handle],[data-fold],[data-st-add],[data-track],[data-st-add]")) {
+        if (canEnterPerfEdit()) { enterEditMode("perf"); return; }
+        if (needsEditGate() && !ui.editMode && !(ui.permPerfView && ui.permUpdateAmt) && !isVoidDoc() && !isCancelledDoc()) {
+          perfAmtDeniedToast();
+          return;
+        }
       }
       if (e.target.closest("#btnPrice")) {
         ui.priceOpen = !ui.priceOpen; renderConsume(); return;
