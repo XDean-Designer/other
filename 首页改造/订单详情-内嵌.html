@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <title>订单详情 · 方案确认原型</title>
+  <script>
+    // 首页 iframe / srcdoc：首屏前进入 embed，避免窄屏先画出侧栏
+    if (/(?:^|[?&])embed=1(?:&|$)/.test(location.search) || window.__HOME_OD_EMBED === 1) {
+      document.documentElement.classList.add("is-embed");
+    }
+  </script>
   <style>
     :root {
       --bg: #f2f3f5; --card: #fff; --ink: #1a1a1a; --muted: #8c8c8c; --line: #ebebeb;
@@ -13,13 +19,21 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: var(--font); background: #dfe3e8; color: var(--ink); }
-    /* 首页机内硬拷嵌入：仅舞台，无侧栏 */
-    html.is-embed, html.is-embed body { background: #f2f3f5; height: 100%; overflow: hidden; }
-    html.is-embed .shell { display: block; min-height: 100%; padding: 0; gap: 0; }
-    html.is-embed .side-nav { display: none !important; }
-    html.is-embed .stage {
-      width: 100%; min-height: 100vh; height: 100vh; border-radius: 0; box-shadow: none;
+    /* 首页机内硬拷嵌入：仅舞台，无侧栏（与内嵌页一致） */
+    html.is-embed, html.is-embed body {
+      background: #f2f3f5; height: 100%; width: 100%; overflow: hidden; margin: 0;
     }
+    html.is-embed .shell {
+      display: block !important; min-height: 100%; height: 100%; padding: 0 !important; gap: 0;
+    }
+    html.is-embed .side-nav { display: none !important; height: 0 !important; overflow: hidden !important; }
+    html.is-embed .stage {
+      width: 100% !important; max-width: none !important;
+      min-height: 100% !important; height: 100% !important;
+      border-radius: 0 !important; box-shadow: none !important;
+      overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    html.is-embed .panel.on { min-height: 100%; }
     .shell { display: flex; align-items: flex-start; justify-content: center; gap: 16px; min-height: 100vh; padding: 16px; }
     .side-nav {
       width: 196px; flex: none; position: sticky; top: 16px; max-height: calc(100vh - 32px);
@@ -131,7 +145,7 @@
       display: inline-flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0;
     }
     .util-card .util-debt .util-amt {
-      font-size: 14px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums;
+      font-size: 14px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums;
     }
     .util-card .util-go {
       border: 0; background: transparent; color: var(--ok); font-size: 13px; padding: 0; cursor: pointer; flex: none;
@@ -147,6 +161,20 @@
     }
     .util-card .log-block { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
     .util-card .log-block.is-empty-top { border-top: 0; padding-top: 0; margin-top: 0; }
+    .remark-card .remark-hd {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+    }
+    .remark-card .remark-lab { font-size: 14px; font-weight: 500; color: var(--ink); }
+    .remark-card .remark-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .remark-card .remark-txt { font-size: 14px; color: var(--ink); line-height: 1.45; word-break: break-word; }
+    .remark-card .remark-txt.is-empty { color: var(--muted); }
+    .remark-card .remark-input {
+      display: block; width: 100%; min-height: 72px; box-sizing: border-box;
+      border: 1px solid var(--line); border-radius: 8px; background: #fff;
+      padding: 10px 12px; font-size: 14px; line-height: 1.45; color: var(--ink);
+      resize: vertical; font-family: inherit;
+    }
+    .remark-card .remark-input:focus { outline: none; border-color: #c7c7cc; }
     .val.is-neg { color: var(--brand); }
     .bolt {
       width: 18px; height: 18px; border-radius: 4px; background: #FF571A; color: #fff;
@@ -190,22 +218,43 @@
     }
     .mem .bal-lab { font-size: 12px; color: var(--muted); font-weight: 400; }
     .mem .bal-num { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+    .mem .bal-only {
+      font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink);
+      text-align: right; white-space: nowrap;
+    }
+    .mem .card-hold {
+      display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end;
+      font-size: 14px; font-weight: 600; color: var(--ink);
+    }
+    .mem .card-hold svg { width: 22px; height: 22px; display: block; flex: none; }
+    .toolbar-blank { margin: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+    .hero .sub.is-empty { display: none; }
     .mem.is-tap { cursor: pointer; border-radius: 8px; }
     .mem.is-tap:active { opacity: .88; }
-    .item-bene__card.is-tap { cursor: pointer; }
-    .item-bene__card.is-tap:active { opacity: .88; }
+    .cfg-row:active { opacity: .88; }
     .perf-card-tap { cursor: pointer; }
     .perf-card-tap:active { opacity: .97; }
-    .ibar.is-compact .ibar__content { padding-left: 12px; }
     .ibar__bubble {
-      width: auto; min-width: 88px; max-width: 220px; padding: 0 10px; gap: 4px; white-space: nowrap;
+      width: auto; min-width: 0; max-width: 220px; padding: 0 10px; gap: 3px; white-space: nowrap;
     }
-    .ibar__bubble-dk { flex: none; font-weight: 700; margin-right: 2px; }
+    .ibar__bubble-dk { flex: none; font-weight: 700; margin-right: 1px; }
     .ibar__bubble-sep { flex: none; opacity: .55; margin: 0 1px; }
-    .ibar__bubble-comm-lab { flex: none; margin-left: 2px; }
-    .ibar__bubble-cint { flex: none; min-width: 20px; text-align: right; }
-    .ibar__bubble-cdot { flex: none; width: 5px; text-align: center; }
-    .ibar__bubble-cdec { flex: none; width: 8px; text-align: left; }
+    .ibar__bubble-comm-lab { flex: none; margin-left: 1px; }
+    .ibar__bubble-cint,
+    .ibar__bubble-int {
+      flex: none; min-width: 0; margin-left: 0; text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .ibar__bubble-cdot,
+    .ibar__bubble-dot {
+      flex: none; width: auto; min-width: 0; margin: 0; padding: 0; text-align: center;
+      letter-spacing: 0;
+    }
+    .ibar__bubble-cdec,
+    .ibar__bubble-dec {
+      flex: none; width: auto; min-width: 0; text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
     .seg { display: flex; flex-wrap: wrap; gap: 6px; }
     .seg button {
       border: 1px solid var(--line); background: #fff; border-radius: 999px;
@@ -243,21 +292,45 @@
     .item-vert .t { font-size: 14px; font-weight: 600; }
     .item-vert .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .item-vert .p { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .item-bene { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-    .item-bene__card {
-      display: flex; align-items: center; gap: 10px;
-      background: #f5f5f5; border-radius: 8px; padding: 10px 12px;
-      font-size: 13px; color: var(--ink);
+    /* 闪购式：上行实付+金额，下行灰字原价 */
+    .item-price {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 2px; justify-self: end;
+      font-variant-numeric: tabular-nums; line-height: 1.2;
     }
-    .item-bene__card .nm { flex: 1; min-width: 0; }
-    .item-bene__card .amt { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .item-price__paid {
+      display: inline-flex; align-items: baseline; gap: 4px; color: var(--ink);
+    }
+    .item-price__lab { font-size: 13px; font-weight: 400; color: var(--ink); }
+    .item-price__amt {
+      font-size: 18px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums;
+    }
+    .item-price__origin {
+      font-size: 11px; font-weight: 400; color: #b0b0b0;
+    }
+    /* 项级权益：浅灰底、无「权益」文案；左缘与项目名对齐 */
+    .cfg-row {
+      display: flex; align-items: center; gap: 6px; min-height: 28px;
+      padding: 6px 8px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+      background: #f5f5f5; border-radius: 6px;
+    }
+    .item-block .cfg-row {
+      margin: 4px 0 0; margin-left: 66px; /* 56 图 + 10 间距，与项目名左缘齐 */
+      box-sizing: border-box;
+    }
+    .cfg-row__val {
+      flex: 1; min-width: 0; text-align: left; font-size: 12px; font-weight: 400; color: #b0b0b0;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .cfg-row__val.is-set { color: #8c8c8c; }
+    .cfg-row .chev-r { width: 12px; height: 12px; color: #d0d0d0; flex: none; }
+    .item-block.is-card-buy { padding-top: 10px; border-top: .5px solid var(--line); margin-top: 4px; }
     .quick-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; padding: 4px 0;
     }
     .quick-lab { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; }
     .price-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+      margin-top: 12px; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--line);
     }
     .price-left {
       display: inline-flex; align-items: center; gap: 2px; border: 0; background: transparent;
@@ -266,10 +339,15 @@
     .price-left .chev { width: 14px; height: 14px; color: #929292; transition: transform .18s ease; }
     .price-left.is-open .chev { transform: rotate(180deg); }
     .price-right { display: flex; align-items: baseline; gap: 10px; font-size: 13px; }
-    .price-right .disc { color: var(--brand); }
-    .price-right .disc b { color: var(--brand); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .price-right .disc {
+      display: inline-flex; align-items: baseline; gap: 4px;
+      font-size: 13px; font-weight: 500; color: var(--brand);
+    }
+    .price-right .disc b {
+      color: var(--brand); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
     .price-right .paid-wrap { display: inline-flex; align-items: baseline; gap: 4px; }
-    .price-right .paid-lab { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .price-right .paid-lab { font-size: 13px; color: var(--ink); font-weight: 400; }
     .price-right .paid { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .gray-box {
       margin-top: 10px; background: #f5f5f5; border-radius: 8px; padding: 12px;
@@ -277,10 +355,22 @@
     }
     .gray-box.open { display: block; }
     .gray-box .grow {
-      display: flex; justify-content: space-between; gap: 12px; font-size: 13px; margin: 0 0 8px;
+      display: grid; grid-template-columns: minmax(0,1fr) auto 14px; align-items: center; gap: 8px;
+      font-size: 13px; margin: 0 0 8px;
     }
     .gray-box .grow:last-child { margin-bottom: 0; }
-    .gray-box .red { color: var(--brand); font-variant-numeric: tabular-nums; }
+    .gray-box .grow.is-tap {
+      cursor: pointer; -webkit-tap-highlight-color: transparent; margin: 0 -4px 8px; padding: 4px;
+      border-radius: 6px;
+    }
+    .gray-box .grow.is-tap:active { background: rgba(0,0,0,.04); }
+    .gray-box .grow-amt {
+      justify-self: end; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .gray-box .grow-amt.red { color: var(--brand); }
+    .gray-box .grow-amt.hint { color: #929292; font-weight: 400; font-variant-numeric: normal; }
+    .gray-box .grow .chev-r { width: 14px; height: 14px; color: #c7c7cc; justify-self: end; }
+    .gray-box .grow-chev-slot { width: 14px; height: 14px; }
     .pin-meta {
       margin-top: 12px; display: grid; gap: 8px;
     }
@@ -290,7 +380,7 @@
     .pin-meta .k { color: var(--muted); flex: none; }
     .pin-meta .v { text-align: right; word-break: break-all; color: var(--ink); }
     .meta-fold {
-      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+      margin-top: 12px; padding-top: 0; border-top: 0;
     }
     .meta-toggle {
       display: inline-flex; align-items: center; gap: 2px; border: 0; background: transparent;
@@ -307,55 +397,79 @@
     /* 业绩 */
     .perf-hd {
       display: grid; grid-template-columns: 1fr var(--col-w); align-items: center; gap: 4px;
-      padding: 0 0 10px; border-bottom: .5px solid var(--hair); margin-bottom: 8px;
+      padding: 0 0 8px; border-bottom: 0; margin-bottom: 0;
     }
-    .perf-hd .nm { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .perf-hd .nm {
+      font-size: 15px; font-weight: 500; color: #595959; padding-left: 1em;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
     .perf-hd .col { font-size: 12px; font-weight: 500; color: #929292; text-align: right; }
-    .perf-block { margin-top: 14px; }
-    .perf-block:first-of-type { margin-top: 0; }
-    .ibar-stack {
-      background: #FAFAFA; border: 1px solid #E5E5EA; border-radius: 5px; overflow: visible;
+    .perf-block { margin-top: 0; padding-top: 0; border-top: 0; }
+    .perf-block + .perf-block {
+      margin-top: 14px; padding-top: 14px; border-top: .5px solid var(--hair);
     }
+    .ibar-stack {
+      display: flex; flex-direction: column; gap: 6px; overflow: visible; background: transparent; border: 0;
+    }
+    .ibar.is-on .ibar__track,
+    .ibar.is-nameonly .ibar__track {
+      border-radius: 5px;
+    }
+    .ibar.is-on .ibar__track { border: 1px solid #E5E5EA; }
     .perf-line {
       display: grid; grid-template-columns: minmax(0,1fr) var(--col-w); gap: 4px; align-items: stretch;
       margin-top: 0;
     }
+    .comm-col {
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .comm-slot {
+      height: 36px; display: flex; align-items: center; justify-content: flex-end;
+    }
     .val {
       font-size: 15px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums;
       border: 0; background: transparent; width: 100%; height: 36px; padding: 0; cursor: pointer; color: var(--ink);
+      display: flex; align-items: center; justify-content: flex-end;
     }
+    .val.is-empty { color: transparent; min-height: 36px; }
     .val.muted { color: var(--muted); font-weight: 500; cursor: default; }
-    .ibar { display: block; --ibar-color: #FFB3B8; --ibar-pct-color: #B83A44; }
     .ibar__track {
       position: relative; width: 100%; height: 36px; overflow: visible; touch-action: none; user-select: none;
+      min-width: 0; background: #F2F2F7; border-radius: 5px;
     }
-    .ibar-stack .ibar:first-child .ibar__track { border-radius: 5px 5px 0 0; }
-    .ibar-stack .ibar:last-child .ibar__track { border-radius: 0 0 5px 5px; }
-    .ibar-stack .ibar:only-child .ibar__track { border-radius: 5px; }
     .ibar.is-on .ibar__track { background: #F2F2F7; }
     .ibar.is-nameonly .ibar__track {
-      display: flex; align-items: center; justify-content: center; background: transparent;
+      display: flex; align-items: center; justify-content: flex-start; background: #F2F2F7;
+      border: 1px solid #E5E5EA;
     }
-    .ibar.is-nameonly .ibar__nm { position: static; padding: 0 12px; }
+    .ibar.is-nameonly .ibar__nm {
+      position: static; padding: 0 8px 0 6px; left: auto; right: auto;
+    }
     .ibar__fill {
       position: absolute; left: 0; top: 0; bottom: 0; background: var(--ibar-color); z-index: 0; pointer-events: none;
+      border-radius: 5px;
     }
     .ibar:not(.is-on) .ibar__fill { width: 0 !important; }
     .ibar__nm {
-      position: absolute; left: 0; right: 28px; top: 0; bottom: 0; z-index: 1;
+      position: absolute; left: 0; right: 8px; top: 0; bottom: 0; z-index: 1;
       display: flex; align-items: center; justify-content: flex-start;
-      padding-left: 0; font-size: 13px; font-weight: 500; color: #1A1A1A; pointer-events: none;
+      padding-left: 6px; font-size: 13px; font-weight: 500; color: #1A1A1A; pointer-events: none;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
-    .ibar.is-on .ibar__nm { /* placed after dk via flex in content row */ }
     .ibar__content {
       position: absolute; inset: 0; z-index: 2; display: flex; align-items: center;
-      padding: 0 28px 0 6px; pointer-events: none; gap: 4px; min-width: 0;
+      padding: 0 10px 0 6px; pointer-events: none; gap: 4px; min-width: 0;
     }
-    /* 点客固定槽宽，保证点客/非点客员工名左缘对齐 */
+    /* 行布局：[指定][track][×][竖线] — 竖线在 × 右侧；未选名与已选名左缘对齐 */
+    .ibar {
+      display: grid; grid-template-columns: 40px minmax(0,1fr) 18px 10px; gap: 4px; align-items: center;
+      --ibar-color: #FFB3B8; --ibar-pct-color: #B83A44;
+    }
+    .ibar.is-nameonly { grid-template-columns: 40px minmax(0,1fr) 18px 10px; }
+    .ibar.is-compact { grid-template-columns: minmax(0,1fr); }
     .ibar__dk-slot {
       flex: none; width: 40px; height: 22px;
-      display: grid; place-items: center; pointer-events: none;
+      display: grid; place-items: center; justify-self: start;
     }
     .ibar__dk {
       pointer-events: auto; width: 13px; height: 13px; padding: 0;
@@ -379,15 +493,19 @@
       pointer-events: auto; touch-action: none; cursor: ew-resize; z-index: 3;
     }
     .ibar__pct {
-      position: absolute; top: 2px; transform: translateX(-100%); z-index: 2;
-      padding-right: 3px; font-size: 9px; font-weight: 700; color: var(--ibar-pct-color);
-      font-variant-numeric: tabular-nums; pointer-events: none; line-height: 1.2;
+      position: absolute; top: 50%; transform: translate(-100%, -50%); z-index: 2;
+      padding-right: 4px; font-size: 11px; font-weight: 700; color: var(--ibar-pct-color);
+      font-variant-numeric: tabular-nums; pointer-events: none; line-height: 1;
+    }
+    .ibar__vdiv {
+      justify-self: center; width: 1px; height: 22px; background: rgba(60,60,67,.22);
     }
     .ibar__x {
-      position: absolute; right: 4px; top: 50%; transform: translateY(-50%); z-index: 4;
-      width: 16px; height: 16px; border: 0; border-radius: 50%; background: #929292; color: #fff;
+      justify-self: center; width: 16px; height: 16px; border: 0; border-radius: 50%; background: #929292; color: #fff;
       font-size: 11px; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0;
     }
+    .ibar__trail-spacer { width: 18px; height: 1px; }
+    .ibar__trail-gap { width: 10px; height: 1px; }
     .ibar__bubble {
       position: absolute; bottom: calc(100% + 8px); transform: translateX(-50%); z-index: 8;
       height: 26px; display: flex; align-items: center; justify-content: center;
@@ -396,9 +514,6 @@
     }
     .ibar__bubble[hidden] { display: none !important; }
     .ibar__bubble-lab { flex: none; }
-    .ibar__bubble-int { flex: none; min-width: 22px; margin-left: 2px; text-align: right; }
-    .ibar__bubble-dot { flex: none; width: 5px; text-align: center; }
-    .ibar__bubble-dec { flex: none; width: 8px; text-align: left; }
     .ibar__bubble::after {
       content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
       border: 6px solid transparent; border-top-color: rgba(28,28,30,.92);
@@ -425,16 +540,17 @@
     }
     .staff-pick-row:last-child { border-bottom: 0; }
     .staff-pick-row__nm { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: var(--ink); }
+    /* 与业绩分配 .ibar__dk 同构：关 13 圆 / 开 40×22 绿胶囊 */
     .staff-pick-dk {
-      flex: none; width: 28px; height: 28px; padding: 0; border: 1px solid #C7C7CC;
-      border-radius: 50%; background: #fff; color: transparent; font: inherit;
-      font-size: 10px; font-weight: 700; overflow: hidden; cursor: pointer;
-      transition: width .18s ease, border-radius .18s ease, background .18s ease, border-color .18s ease, color .15s ease;
+      flex: none; width: 13px; height: 13px; padding: 0;
+      border: .5px solid rgba(0,0,0,.35); border-radius: 13px; background: rgba(255,255,255,.7);
+      color: transparent; font: inherit; font-size: 10px; font-weight: 700; overflow: hidden; cursor: pointer;
+      display: grid; place-items: center;
+      transition: width .16s ease, height .16s ease, border-radius .16s ease, background .16s ease, color .12s ease, border-color .12s ease;
     }
-    .staff-pick-dk span { opacity: 0; transition: opacity .12s ease; }
+    .staff-pick-dk span { opacity: 0; line-height: 1; transition: opacity .12s ease; }
     .staff-pick-dk.is-on {
-      width: 40px; height: 26px; border-radius: 16px; border: .5px solid #1B6B4A;
-      background: rgba(200,230,208,.85); color: #1B6B4A;
+      width: 40px; height: 22px; border-radius: 8px; background: #A4DDB3; color: #fff; border-color: #78CB8E;
     }
     .staff-pick-dk.is-on span { opacity: 1; }
     .staff-pick-switch { flex: none; border: 0; background: none; padding: 0; cursor: pointer; }
@@ -455,21 +571,32 @@
     .staff-pick-foot .sec { background: #F2F2F7; color: var(--ink); }
     .staff-pick-foot .main { background: var(--brand); color: #fff; }
 
-    /* 修改记录 */
-    .log-card .log-hd { display: none; margin-bottom: 10px; }
-    .log-card.is-open .log-hd { display: block; }
-    .log-card .log-hd h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    /* 修改记录：首行 chevron 展开；展开后时间轴、无标题 */
+    .log-card .log-hd { display: none !important; }
+    .log-tl { position: relative; margin: 0; padding: 0; list-style: none; }
     .log-row {
-      display: grid; grid-template-columns: 72px 1fr; gap: 8px; font-size: 13px; line-height: 1.45;
-      padding: 0 0 10px; margin: 0 0 10px; border-bottom: 1px dashed var(--line);
+      display: grid; grid-template-columns: 14px 72px minmax(0,1fr) 22px; gap: 8px;
+      align-items: start; font-size: 13px; line-height: 1.45;
+      padding: 0 0 14px; margin: 0; position: relative;
     }
-    .log-row:last-child { border-bottom: 0; margin: 0; padding: 0; }
-    .log-row .when { color: var(--muted); font-size: 12px; }
-    .log-row .txt { word-break: break-word; }
-    .log-toggle {
-      display: block; width: 100%; margin-top: 8px; border: 0; background: transparent;
-      color: var(--ok); font-size: 13px; padding: 0; cursor: pointer; text-align: right;
+    .log-row:last-child { padding-bottom: 0; }
+    .log-row .dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #c7c7cc;
+      margin-top: 5px; justify-self: center; position: relative; z-index: 1;
     }
+    .log-tl::before {
+      content: ""; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 1px; background: #e8e8e8;
+    }
+    .log-card:not(.is-open) .log-tl::before { display: none; }
+    .log-row .when { color: var(--muted); font-size: 12px; padding-top: 1px; }
+    .log-row .txt { word-break: break-word; color: var(--ink); }
+    .log-row .log-chev {
+      width: 22px; height: 22px; border: 0; background: transparent; padding: 0; cursor: pointer;
+      color: #929292; display: grid; place-items: center; margin-top: -2px;
+    }
+    .log-row .log-chev .chev { width: 14px; height: 14px; transition: transform .18s ease; }
+    .log-card.is-open .log-row.is-first .log-chev .chev { transform: rotate(180deg); }
+    .log-row:not(.is-first) .log-chev { visibility: hidden; pointer-events: none; }
 
     .foot {
       position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line);
@@ -479,8 +606,35 @@
     .btn { height: 44px; border-radius: 10px; border: 0; font-size: 15px; font-weight: 600; }
     .btn.more {
       flex: none; height: 44px; padding: 0 6px; background: transparent; color: #333333;
-      font-weight: 500; font-size: 15px; border-radius: 0;
+      font-weight: 500; font-size: 15px; border-radius: 0; position: relative; z-index: 31;
     }
+    /* 更多：左下白气泡（锚点在「更多」上方） */
+    .more-pop-mask {
+      position: absolute; inset: 0; z-index: 42; display: none; background: transparent;
+    }
+    .more-pop-mask.show { display: block; }
+    .more-pop {
+      position: absolute; left: 12px; bottom: calc(72px + var(--safe-b));
+      min-width: 148px; background: #fff; border-radius: 10px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.14), 0 0 1px rgba(0,0,0,.08);
+      padding: 4px 0; z-index: 1;
+    }
+    .more-pop::after {
+      content: ""; position: absolute; left: 18px; bottom: -5px;
+      width: 10px; height: 10px; background: #fff; transform: rotate(45deg);
+      box-shadow: 2px 2px 3px rgba(0,0,0,.06);
+    }
+    .more-pop .more-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: transparent;
+      text-align: left; padding: 12px 16px; font-size: 15px; font-weight: 500;
+      color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    .more-pop .more-item:active { background: #f5f5f5; }
+    .more-pop .more-item.is-danger { color: var(--brand); }
+    .more-pop .more-ico {
+      flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: currentColor;
+    }
+    .more-pop .more-ico svg { width: 18px; height: 18px; display: block; }
     .btn.abort { flex: 1; background: #f5f5f5; color: #333; }
     .btn.primary { flex: none; width: calc(50% - 5px); margin-left: auto; background: var(--brand); color: #fff; }
     .foot.is-edit .btn.primary { flex: 1; width: auto; margin-left: 0; }
@@ -510,6 +664,65 @@
     .cust-row .nm { font-size: 16px; font-weight: 700; }
     .cust-row .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
     .cust-row .tag { margin-left: auto; font-size: 13px; color: #888; }
+    /* 80% 顾客切换 sheet */
+    .sheet.is-cust80 {
+      max-height: 80%; height: 80%; display: flex; flex-direction: column;
+      padding: 14px 0 calc(12px + var(--safe-b)); overflow: hidden;
+    }
+    .sheet.is-cust80 h3 { padding: 0 16px; margin-bottom: 8px; flex: none; }
+    .sheet.is-cust80 .cust80-search {
+      flex: none; margin: 0 16px 10px; height: 36px; border-radius: 8px;
+      background: #f5f5f5; border: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+    }
+    .sheet.is-cust80 .cust80-search input {
+      flex: 1; min-width: 0; height: 100%; border: 0; background: transparent;
+      font-size: 14px; color: var(--ink); outline: none; font-family: inherit;
+    }
+    .sheet.is-cust80 .cust80-search input::placeholder { color: var(--muted); }
+    .sheet.is-cust80 .cust80-search-clear {
+      flex: none; width: 20px; height: 20px; border: 0; border-radius: 50%;
+      background: #c7c7cc; color: #fff; font-size: 12px; line-height: 1; padding: 0;
+      cursor: pointer; display: none; place-items: center;
+    }
+    .sheet.is-cust80 .cust80-search-clear.is-on { display: grid; }
+    .sheet.is-cust80 .cust-pick-list { flex: 1; min-height: 0; max-height: none; overflow: auto; padding: 0; }
+    .sheet.is-cust80 .cust80-empty {
+      padding: 40px 16px; text-align: center; font-size: 14px; color: var(--muted);
+    }
+    .sheet.is-cust80 .sheet-foot { flex: none; margin: 0; padding: 12px 16px 0; }
+    .sheet.is-cust80 .sheet-foot .main:disabled { opacity: .4; cursor: not-allowed; }
+    .cust80-row {
+      display: grid; grid-template-columns: 22px minmax(0,1fr) auto; gap: 12px; align-items: center;
+      padding: 14px 16px; border-bottom: .5px solid var(--line); cursor: pointer; background: #fff;
+    }
+    .cust80-row.is-on { background: #fffaf9; }
+    .cust80-radio {
+      width: 22px; height: 22px; flex: none; color: #c7c7cc; display: block;
+    }
+    .cust80-row.is-on .cust80-radio { color: var(--brand); }
+    .cust80-mid { min-width: 0; }
+    .cust80-mid .nm { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .cust80-mid .ph { font-size: 12px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .cust80-right {
+      display: inline-flex; align-items: center; gap: 8px; flex: none; color: var(--ink);
+    }
+    .cust80-right .amt {
+      font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink);
+    }
+    .cust80-right .cnt {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600;
+    }
+    .cust80-right .cnt svg { width: 18px; height: 18px; display: block; }
+    .cust80-right .vdiv { width: 1px; height: 14px; background: rgba(60,60,67,.2); }
+    .cust80-right .go {
+      width: 28px; height: 28px; border: 0; background: transparent; padding: 0; cursor: pointer;
+      color: #c7c7cc; display: grid; place-items: center;
+    }
+    .cust80-right .go .chev-r { width: 14px; height: 14px; }
+    .side-hint {
+      margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: #f7f7f8;
+      font-size: 11px; color: #8c8c8c; line-height: 1.45;
+    }
     .md-hero {
       background: linear-gradient(180deg, #ffe9d6 0%, #fff 48%);
       padding: 12px 16px 16px;
@@ -557,6 +770,7 @@
     .sheet .sheet-foot .sec { background: #f5f5f5; color: #333; }
     .sheet .sheet-foot .main { background: var(--brand); color: #fff; }
     .cust-pick-list { max-height: 42vh; overflow: auto; }
+    .ibar.is-compact .ibar__content { padding-left: 12px; }
     .thumb-card {
       width: 56px; height: 56px; border-radius: 8px; background: #ececec; flex: none;
       display: grid; place-items: center; font-size: 10px; color: var(--muted); text-align: center; padding: 4px;
@@ -631,7 +845,9 @@
       <p class="lab">单据类型</p>
       <div class="seg" id="docSeg">
         <button type="button" data-doc="pending_paid" class="on">待确认·已支付</button>
+        <button type="button" data-doc="pending_paid_mix">待确认·已支付·项目+开卡</button>
         <button type="button" data-doc="pending_unpaid">待确认·未支付</button>
+        <button type="button" data-doc="pending_cancelled">已取消·超时未付</button>
         <button type="button" data-doc="project">已确认·项目</button>
         <button type="button" data-doc="product">已确认·产品</button>
         <button type="button" data-doc="quick">已确认·快捷</button>
@@ -645,10 +861,9 @@
       <div class="seg" id="stateSeg">
         <button type="button" data-state="guest">散客</button>
         <button type="button" data-state="noperm">无开单权</button>
-        <button type="button" data-state="nohand">无手牌</button>
         <button type="button" data-state="nolog">无修改记录</button>
-        <button type="button" data-state="debt">有欠款</button>
         <button type="button" data-state="nosign">无签名</button>
+        <button type="button" data-state="nocard">无储值·其它卡×2</button>
       </div>
       <p class="lab">店级分配</p>
       <div class="seg" id="shopSeg">
@@ -664,47 +879,47 @@
         <button type="button" data-perm="cancel" class="on">可作废</button>
         <button type="button" data-perm="refund" class="on">可退款</button>
       </div>
+      <p class="side-hint">可见范围：有开单权 <code>receipt:add</code> → 本店全量订单；无开单权仍走现网 <code>allView</code>（门店/我的）。</p>
     </aside>
 
     <div class="stage" id="app">
       <div class="panel on" id="panelOrder">
       <header class="toolbar">
         <button class="back" type="button" id="btnBackOrder" aria-label="返回">‹</button>
-        <h1><span class="hand-no" id="titleHand">#112</span><span class="title-txt" id="titleTxt">订单详情</span></h1>
+        <h1 class="toolbar-blank" aria-hidden="true"></h1>
         <span class="ghost" aria-hidden="true"></span>
       </header>
 
       <div class="hero">
         <div class="main-row">
-          <p class="main" id="statusMain">待确认</p>
-          <span class="pay-tag" id="payTag">已支付</span>
+          <p class="main" id="statusMain">#112订单待确认</p>
+          <span class="pay-tag hidden" id="payTag">已支付</span>
           <span class="status-stamp" id="statusStamp" aria-hidden="true"></span>
         </div>
-        <p class="sub" id="statusSub">请核对顾客、项目与业绩后确认</p>
+        <p class="sub" id="statusSub">已支付，订单待确认</p>
         <div id="memberMount"></div>
         <div class="refund-meta hidden" id="refundMeta"></div>
       </div>
 
       <section class="section">
         <div class="card" id="consumeCard">
+          <h2 class="card-title" id="consumeTitle">消费项目</h2>
           <div id="consumeMount"></div>
         </div>
         <div class="card hidden" id="cardBizCard">
           <div id="cardBizRows"></div>
         </div>
         <div class="card" id="perfCard">
-          <h2 class="card-title">配置本单的业绩提成</h2>
+          <h2 class="card-title">业绩分配</h2>
           <div id="perfHint" class="perf-hint hidden"><span class="ico">!</span><span id="perfHintTxt"></span></div>
           <div id="perfMount"></div>
         </div>
         <div class="card util-card hidden" id="signCard"><div id="signMount"></div></div>
         <div class="card util-card hidden" id="refundLogCard"><div id="refundLogMount"></div></div>
+        <div class="card util-card remark-card hidden" id="remarkCard"><div id="remarkMount"></div></div>
         <div class="card util-card log-card hidden" id="editCard">
-          <div id="editMount"></div>
-          <div class="log-block hidden" id="logBlock">
-            <div class="log-hd"><h2>修改记录</h2></div>
+          <div class="log-block is-empty-top hidden" id="logBlock">
             <div id="logMount"></div>
-            <button type="button" class="log-toggle" id="btnToggleLog">展开全部</button>
           </div>
         </div>
         <div class="card util-card hidden" id="debtCard"><div id="debtMount"></div></div>
@@ -739,21 +954,23 @@
         </footer>
       </div>
 
-      <div class="sheet-mask" id="moreSheet">
-        <div class="sheet">
-          <h3>更多</h3>
+      <div class="more-pop-mask" id="morePop" aria-hidden="true">
+        <div class="more-pop" id="morePopPanel" role="menu">
           <div id="moreActs"></div>
-          <button class="cancel" type="button" id="moreCancel">取消</button>
         </div>
       </div>
 
       <div class="sheet-mask" id="custSwitchSheet">
-        <div class="sheet">
+        <div class="sheet is-cust80">
           <h3>选择顾客</h3>
+          <div class="cust80-search">
+            <input type="search" id="custSwitchSearch" placeholder="搜索姓名 / 手机号" autocomplete="off" enterkeyhint="search" />
+            <button type="button" class="cust80-search-clear" id="custSwitchSearchClear" aria-label="清空">×</button>
+          </div>
           <div class="cust-pick-list" id="custSwitchMount"></div>
           <div class="sheet-foot">
             <button type="button" class="sec" id="custSwitchCancel">取消</button>
-            <button type="button" class="main" id="custSwitchOk">确认</button>
+            <button type="button" class="main" id="custSwitchOk" disabled>确认切换</button>
           </div>
         </div>
       </div>
@@ -812,7 +1029,15 @@
 
   <script>
     const CHEV = '<svg class="chev" viewBox="0 0 16 16"><path fill="currentColor" d="M4.2 6.2a.75.75 0 0 1 1.06 0L8 8.94l2.74-2.74a.75.75 0 1 1 1.06 1.06l-3.27 3.27a.75.75 0 0 1-1.06 0L4.2 7.26a.75.75 0 0 1 0-1.06z"/></svg>';
+    const CHEV_R = '<svg class="chev-r" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.2 3.2a.75.75 0 0 1 1.06 0l4.27 4.27a.75.75 0 0 1 0 1.06L7.26 12.8A.75.75 0 1 1 6.2 11.74L9.94 8 6.2 4.26a.75.75 0 0 1 0-1.06z"/></svg>';
+    const RADIO_OFF = '<svg class="cust80-radio" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+    const RADIO_ON = '<svg class="cust80-radio" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="5.2" fill="currentColor"/></svg>';
     const BOLT = '<span class="bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13 2L4.5 13.5h5.2L9 22l10-13h-5.5L13 2z"/></svg></span>';
+    const MORE_ICO = {
+      editOrder: '<span class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.5 6.5l3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>',
+      void: '<span class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><path d="M7.2 7.2l9.6 9.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>',
+      refund: '<span class="more-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 10V7l-4 4 4 4v-3h6.5a3.5 3.5 0 1 1 0 7H11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>',
+    };
     const OPERATOR = "李敏";
     const RATE = { "赵衡": 0.25, "李敏": 0.22, "王倩": 0.2, "周然": 0.18, "陈默": 0.15, "林屿": 0.12 };
     const COOP = ["赵衡", "李敏", "王倩", "周然", "陈默", "林屿"];
@@ -827,39 +1052,51 @@
       { fill: "#A8E0B8", pct: "#2F7A4F" },
       { fill: "#A8C8F0", pct: "#2F5F9E" },
     ];
+    /** 上次确认结果：仅 staff/pct/指定(dianke)/commissionConfirmed 参与业绩预填，与券/权益/实付无关 */
     const LAST_PICK = {
       "设计师剪发": {
         staff: ["王倩", "赵衡", "李敏"],
         // 现网常见：不互挤，单人多在 80–100
         pct: { "王倩": 100, "赵衡": 90, "李敏": 100, "林屿": 80 },
         dianke: { "王倩": true },
+        commissionConfirmed: { "王倩": 28, "赵衡": 25.2, "李敏": 22 },
         stations: { senior: ["赵衡", "李敏"], mid: ["王倩"], junior: ["林屿"] },
       },
       "头皮护理": {
         staff: ["周然", "陈默"],
         pct: { "周然": 100, "陈默": 90, "王倩": 90, "林屿": 80 },
         dianke: { "陈默": true },
+        commissionConfirmed: { "周然": 18, "陈默": 14.4 },
         stations: { senior: ["周然"], mid: ["陈默", "王倩"], junior: ["林屿"] },
+      },
+      "开卡业绩": {
+        staff: ["李敏"],
+        pct: { "李敏": 100 },
+        dianke: { "李敏": true },
+        commissionConfirmed: { "李敏": 43.56 },
+        stations: { senior: ["李敏"], mid: [], junior: [] },
       },
     };
     const CATALOG = [
-      { name: "设计师剪发", paid: 128 },
-      { name: "头皮护理", paid: 88 },
-      { name: "烫发", paid: 298 },
-      { name: "染发", paid: 268 },
-      { name: "精油护理", paid: 168 },
+      { name: "设计师剪发", paid: 128, origin: 168 },
+      { name: "头皮护理", paid: 88, origin: 108 },
+      { name: "烫发", paid: 298, origin: 368 },
+      { name: "染发", paid: 268, origin: 328 },
+      { name: "精油护理", paid: 168, origin: 198 },
     ];
     const PAID_LOCKED = 198;
     const DISCOUNTS = [
       { k: "活动优惠", v: 18 },
       { k: "优惠券", v: 10 },
     ];
-    /** 演示：两项时仅一项挂 1 张灰卡，另一项不挂 */
+    /** 小程序已带回权益（仅已支付待确认/已确认可预填展示；不参与业绩预填） */
     const ITEM_BENEFITS = {
       "设计师剪发": {
-        rights: { name: "权益优惠（666计次卡）", amount: 10 },
+        rights: { name: "666计次卡", amount: 10 },
       },
     };
+    /** 无卡会员演示：右侧展示「无卡权益」 */
+    const NO_CARD_RIGHTS_ITEMS = new Set(["护发精油"]);
     const LOGS = [
       { when: "今天 11:30", txt: "店长 李敏 调整「设计师剪发」业绩至王倩 100%" },
       { when: "今天 11:28", txt: "店长 李敏 将顾客从「散客女」改为「林晓晓」" },
@@ -893,20 +1130,47 @@
       priceOpen: false, metaOpen: false, logOpen: false, noLog: false,
       partialRefund: false, hasDebt: false, hasSign: true,
       editMode: false, editScope: "full", dirty: false,
+      remark: "到店已核对项目",
       foldOpen: {}, drag: null, tap: null, dual: null,
       staffPick: null, staffDraft: {},
       nav: "order", custFocusId: "c_lin", viewCustId: "c_lin",
       switchPickId: null,
+      custSearch: "",
+      /* hasStore=有储值卡；otherCards=其它卡张数（无储值时展示 icon+数） */
+      memHasStore: true, memOtherCards: 0,
     };
 
     const CUSTOMERS = [
+      /* 散客 */
       { id: "g_m", kind: "guest", gender: "男", name: "男散客", phone: "", tag: "散客" },
       { id: "g_f", kind: "guest", gender: "女", name: "女散客", phone: "", tag: "散客" },
-      { id: "c_lin", kind: "member", gender: "女", name: "林晓晓", phone: "138****2618", tag: "会员", bal: 1280, gift: 210 },
-      { id: "c_wang", kind: "member", gender: "女", name: "王小美", phone: "139****8821", tag: "会员", bal: 560, gift: 80 },
-      { id: "c_chen", kind: "member", gender: "男", name: "陈浩", phone: "137****0933", tag: "会员", bal: 2200, gift: 300 },
-      { id: "c_zhao", kind: "member", gender: "女", name: "赵敏", phone: "136****4410", tag: "会员", bal: 90, gift: 0 },
+      /* 有储值优先：金额 / 兼持其它卡 */
+      { id: "c_lin", kind: "member", gender: "女", name: "林晓晓", phone: "13812342618", tag: "会员", bal: 1280, gift: 210, hasStore: true, otherCards: 1 },
+      { id: "c_wang", kind: "member", gender: "女", name: "王小美", phone: "13988218821", tag: "会员", bal: 560, gift: 80, hasStore: true, otherCards: 0 },
+      { id: "c_chen", kind: "member", gender: "男", name: "陈浩", phone: "13709330933", tag: "会员", bal: 2200, gift: 300, hasStore: true, otherCards: 2 },
+      /* 无储值 · 有其它卡 */
+      { id: "c_zhao", kind: "member", gender: "女", name: "赵敏", phone: "13644104410", tag: "会员", bal: 0, gift: 0, hasStore: false, otherCards: 2 },
+      /* 有储值 · 余额为 0（仍显示 ¥0） */
+      { id: "c_zero", kind: "member", gender: "女", name: "周零零", phone: "13800001111", tag: "会员", bal: 0, gift: 0, hasStore: true, otherCards: 0 },
+      /* 无储值 · 仅 1 张其它卡 */
+      { id: "c_one", kind: "member", gender: "男", name: "吴一卡", phone: "13566778899", tag: "会员", bal: 0, gift: 0, hasStore: false, otherCards: 1 },
+      /* 无储值 · 无其它卡（右侧空） */
+      { id: "c_empty", kind: "member", gender: "女", name: "郑空空", phone: "13311223344", tag: "会员", bal: 0, gift: 0, hasStore: false, otherCards: 0 },
+      /* 超高储值 */
+      { id: "c_vip", kind: "member", gender: "女", name: "高雅", phone: "13888886666", tag: "会员", bal: 12800, gift: 800, hasStore: true, otherCards: 3 },
+      /* 男 · 仅储值 */
+      { id: "c_liu", kind: "member", gender: "男", name: "刘畅", phone: "15920003000", tag: "会员", bal: 320, gift: 40, hasStore: true, otherCards: 0 },
+      /* 短名 2 字 */
+      { id: "c_du", kind: "member", gender: "女", name: "杜鹃", phone: "18610002000", tag: "会员", bal: 88, gift: 8, hasStore: true, otherCards: 0 },
+      /* 长姓名 · 测省略 */
+      { id: "c_long", kind: "member", gender: "女", name: "欧阳娜娜美丽", phone: "18812345678", tag: "会员", bal: 960, gift: 120, hasStore: true, otherCards: 1 },
+      /* 同姓 · 测搜索「张」 */
+      { id: "c_zhang1", kind: "member", gender: "男", name: "张伟", phone: "13811112222", tag: "会员", bal: 450, gift: 50, hasStore: true, otherCards: 0 },
+      { id: "c_zhang2", kind: "member", gender: "女", name: "张丽", phone: "13833334444", tag: "会员", bal: 0, gift: 0, hasStore: false, otherCards: 1 },
+      /* 独特号段 · 测手机精确搜 */
+      { id: "c_uniq", kind: "member", gender: "男", name: "何独", phone: "17099887766", tag: "会员", bal: 1500, gift: 100, hasStore: true, otherCards: 2 },
     ];
+    const CARD_HOLD_ICO = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.6"/><path d="M7 14h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
     function custById(id) { return CUSTOMERS.find((c) => c.id === id); }
     function currentOrderCust() {
       if (ui.guest) return custById(ui.guestGender === "男" ? "g_m" : "g_f");
@@ -915,64 +1179,110 @@
 
     let items = [];
     let orderStaff = { id: "quick", name: "快捷开单", paid: PAID_LOCKED, assigned: [], people: [], stations: null };
+    /** 混合单：同卡叠放的会员卡购买行（开卡） */
+    let cardPurchase = null;
     let contentMode = "items";
     let orderPaidKeep = PAID_LOCKED;
     let pickDraft = {};
     let editSnapshot = null;
     let pendingLeave = null;
 
-    function isPending() { return ui.doc === "pending_paid" || ui.doc === "pending_unpaid"; }
+    function isPending() {
+      return ui.doc === "pending_paid" || ui.doc === "pending_unpaid" || ui.doc === "pending_paid_mix";
+    }
+    function isMixPending() { return ui.doc === "pending_paid_mix"; }
+    function isUnpaidPending() { return isPending() && ui.mode === "unpaid"; }
+    function isCancelledDoc() { return ui.doc === "pending_cancelled"; }
     function isCardDoc() { return ui.doc === "card_open" || ui.doc === "card_recharge"; }
     function isRefundDoc() { return ui.doc === "refund" || ui.doc === "refund_partial"; }
     function isVoidDoc() { return ui.doc === "void"; }
     function isPaidLike() { return ui.mode === "paid" || ui.mode === "done"; }
-    /** 已确认 / 退单 / 卡类：须「去改单」后才能改；待确认直接改；作废写死不可改 */
-    function needsEditGate() { return !isPending() && !isVoidDoc(); }
+    function handLabel() { return ui.handNo ? ("#" + ui.handNo) : ""; }
+    /** 已确认 / 退单 / 卡类：须「去改单」后才能改；待确认直接改；作废/已取消写死不可改 */
+    function needsEditGate() { return !isPending() && !isVoidDoc() && !isCancelledDoc(); }
     function canEditItems() {
-      if (isVoidDoc()) return false;
+      if (isVoidDoc() || isCancelledDoc()) return false;
       if (isPending()) return ui.canConfirm && ui.permEditReceipt;
       return ui.editMode && ui.editScope === "full" && ui.permEditReceipt;
     }
     function canEnterPerfEdit() {
-      return !isVoidDoc() && !isPending() && !ui.editMode && ui.permPerfView && ui.permUpdateAmt;
+      return !isVoidDoc() && !isCancelledDoc() && !isPending() && !ui.editMode && ui.permPerfView && ui.permUpdateAmt;
     }
     function isPerfCompact() { return !canEditAmt(); }
     function totalPaid() {
       if (isRefundDoc()) return items.reduce((s, it) => s + it.paid, 0);
+      if (isMixPending()) {
+        const goods = items.reduce((s, it) => s + it.paid, 0);
+        const card = cardPurchase ? cardPurchase.paid : 0;
+        return isPaidLike() ? (goods + card) : (goods + card);
+      }
       return isPaidLike() ? PAID_LOCKED : (!items.length ? orderPaidKeep : items.reduce((s, it) => s + it.paid, 0));
     }
-    function totalList() { return items.reduce((s, it) => s + it.paid, 0); }
-    function totalDiscount() { return DISCOUNTS.reduce((s, d) => s + d.v, 0); }
+    function totalList() {
+      const base = items.reduce((s, it) => s + it.paid, 0);
+      return base + (cardPurchase ? cardPurchase.paid : 0);
+    }
+    function activeDiscounts() {
+      if (isUnpaidPending() || isRefundDoc()) return [];
+      return DISCOUNTS.filter((d) => !(d.k === "优惠券" && ui.guest));
+    }
+    function totalDiscount() { return activeDiscounts().reduce((s, d) => s + d.v, 0); }
+    function showOrderCouponInGray() {
+      if (ui.guest || isRefundDoc() || isVoidDoc() || isCancelledDoc() || isCardDoc()) return false;
+      if (contentMode === "quick" || ui.doc === "quick") return false;
+      return true;
+    }
+    function orderCouponSummary() {
+      if (!showOrderCouponInGray() || isUnpaidPending()) return null;
+      const coup = activeDiscounts().find((d) => d.k === "优惠券");
+      if (!coup) return null;
+      return { name: "满减券", amount: coup.v };
+    }
     function canSeePerf() { return ui.permPerfView; }
     function canEditAmt() {
-      if (isVoidDoc()) return false;
+      if (isVoidDoc() || isCancelledDoc()) return false;
       if (!(ui.permPerfView && ui.permUpdateAmt)) return false;
       if (needsEditGate() && !ui.editMode) return false;
       return true;
     }
     function editBlockedToast() {
       if (isVoidDoc()) toast("作废订单不可修改");
+      else if (isCancelledDoc()) toast("已取消订单不可修改");
       else toast("请先从「更多」选择修改订单");
     }
     function toastNav(page) { toast("→ " + page); }
+    const REMARK_MAX = 500;
+    function defaultRemarkForDoc(doc) {
+      if (doc === "refund" || doc === "refund_partial") return "顾客要求退剪发";
+      if (doc === "pending_paid" || doc === "pending_unpaid" || doc === "pending_paid_mix" || doc === "pending_cancelled" || doc === "void") return "";
+      return "到店已核对项目";
+    }
+    function canEditRemark() {
+      if (isVoidDoc() || isCancelledDoc()) return false;
+      if (isPending()) return ui.canConfirm && ui.permEditReceipt;
+      return ui.editMode && ui.editScope === "full" && ui.permEditReceipt;
+    }
     function cloneState() {
       return JSON.parse(JSON.stringify({
-        items, orderStaff, contentMode, orderPaidKeep, foldOpen: ui.foldOpen,
+        items, orderStaff, cardPurchase, contentMode, orderPaidKeep, foldOpen: ui.foldOpen, remark: ui.remark,
       }));
     }
     function restoreState(snap) {
       if (!snap) return;
       items = snap.items;
       orderStaff = snap.orderStaff;
+      cardPurchase = snap.cardPurchase || null;
       contentMode = snap.contentMode;
       orderPaidKeep = snap.orderPaidKeep;
       ui.foldOpen = snap.foldOpen || {};
+      ui.remark = snap.remark != null ? snap.remark : "";
     }
     function markDirty() {
       if (ui.editMode) ui.dirty = true;
     }
     function enterEditMode(scope) {
       if (isVoidDoc()) { toast("作废订单不可修改"); return; }
+      if (isCancelledDoc()) { toast("已取消订单不可修改"); return; }
       const sc = scope === "perf" ? "perf" : "full";
       if (sc === "full" && !ui.permEditReceipt) { toast("无改单权限"); return; }
       if (sc === "perf" && !(ui.permPerfView && ui.permUpdateAmt)) { toast("无改业绩权限"); return; }
@@ -1013,8 +1323,9 @@
       $("#saveDialog").classList.add("show");
     }
     function moreActions() {
-      // 退单/作废态：作废、退款按现网关闭；退单仍可「修改订单」
+      // 退单/作废/已取消：作废、退款关闭；退单仍可「修改订单」；已取消无更多
       const acts = [];
+      if (isCancelledDoc()) return acts;
       if (!isPending() && !isVoidDoc() && ui.permEditReceipt) acts.push({ act: "editOrder", lab: "修改订单" });
       if (isRefundDoc() || isVoidDoc()) return acts;
       if (ui.permCancel) acts.push({ act: "void", lab: "作废" });
@@ -1022,7 +1333,31 @@
       return acts;
     }
     function canOpenMore() { return moreActions().length > 0; }
+    function renderMoreActsHtml() {
+      return moreActions()
+        .map((a) => {
+          const danger = a.act === "refund" ? " is-danger" : "";
+          const ico = MORE_ICO[a.act] || "";
+          return `<button class="more-item${danger}" type="button" role="menuitem" data-act="${a.act}">${ico}<span>${a.lab}</span></button>`;
+        })
+        .join("");
+    }
+    function closeMore() {
+      const pop = $("#morePop");
+      if (!pop) return;
+      pop.classList.remove("show");
+      pop.setAttribute("aria-hidden", "true");
+    }
+    function openMore() {
+      if (!canOpenMore() || ui.editMode || isCancelledDoc()) return;
+      $("#moreActs").innerHTML = renderMoreActsHtml();
+      const pop = $("#morePop");
+      if (!pop) return;
+      pop.classList.add("show");
+      pop.setAttribute("aria-hidden", "false");
+    }
     function payMethodRows() {
+      if (isUnpaidPending()) return [];
       if (isRefundDoc()) {
         return [
           ["退款方式", "微信"],
@@ -1041,6 +1376,10 @@
         ["微信", money(100)],
         ["卡金", money(98)],
       ];
+    }
+    function lastConfirmedComm(itemName, staffName) {
+      const v = LAST_PICK[itemName]?.commissionConfirmed?.[staffName];
+      return v != null && isFinite(Number(v)) ? Number(v) : null;
     }
 
     function pickStaff(it) {
@@ -1083,7 +1422,7 @@
           dianke: active ? autoDianke(it.name, name) : false,
           pct: active ? (pctMap[name] || 0) : 0,
           tintIdx: active ? seq++ % BAR_TINTS.length : null,
-          commissionFixed: null,
+          commissionFixed: active ? lastConfirmedComm(it.name, name) : null,
         };
       });
       it.stations = null;
@@ -1097,20 +1436,29 @@
           (last.stations[st.id] || []).forEach((name) => {
             stations[st.id].push({
               name, active: true, dianke: autoDianke(it.name, name),
-              pct: last.pct?.[name] ?? st.defPct, tintIdx: null, commissionFixed: null, station: st.id,
+              pct: last.pct?.[name] ?? st.defPct, tintIdx: null,
+              commissionFixed: lastConfirmedComm(it.name, name), station: st.id,
             });
           });
         });
         if (!STATIONS.some((st) => stations[st.id].length)) {
           core.forEach((name, i) => {
             const st = STATIONS[Math.min(i, 2)];
-            stations[st.id].push({ name, active: true, dianke: autoDianke(it.name, name), pct: st.defPct, tintIdx: null, commissionFixed: null, station: st.id });
+            stations[st.id].push({
+              name, active: true, dianke: autoDianke(it.name, name),
+              pct: st.defPct, tintIdx: null,
+              commissionFixed: lastConfirmedComm(it.name, name), station: st.id,
+            });
           });
         }
       } else {
         core.forEach((name, i) => {
           const st = STATIONS[Math.min(i, 2)];
-          stations[st.id].push({ name, active: true, dianke: autoDianke(it.name, name), pct: st.defPct, tintIdx: null, commissionFixed: null, station: st.id });
+          stations[st.id].push({
+            name, active: true, dianke: autoDianke(it.name, name),
+            pct: st.defPct, tintIdx: null,
+            commissionFixed: lastConfirmedComm(it.name, name), station: st.id,
+          });
         });
       }
       STATIONS.forEach((st) => {
@@ -1171,49 +1519,101 @@
           <div></div>
         </div>`;
       } else {
-        const m = c || { name: "林晓晓", phone: "138****2618", bal: 1280, gift: 210 };
+        const m = c || { name: "林晓晓", phone: "13812342618", bal: 1280, hasStore: true, otherCards: 0 };
         const av = (m.name || "会").slice(0, 1);
+        const hasStore = ui.memHasStore != null ? ui.memHasStore : !!m.hasStore;
+        const otherN = ui.memOtherCards != null ? ui.memOtherCards : (Number(m.otherCards) || 0);
+        let right = "";
+        if (hasStore) {
+          right = `<div class="bal-only">${money(m.bal || 0)}</div>`;
+        } else if (otherN > 0) {
+          right = `<div class="card-hold">${CARD_HOLD_ICO}<span>${otherN}</span></div>`;
+        }
         mount.innerHTML = `<div class="mem is-tap" id="memberInfo" role="link" tabindex="0" aria-label="顾客列表">
           <div class="avatar">${esc(av)}</div>
           <div>
             <div class="nm">${esc(m.name)}</div>
             <div class="phone">${esc(m.phone || "")}</div>
           </div>
-          <div class="bals">
-            <div class="bal-row"><span class="bal-lab">充值余额</span><span class="bal-num">${money(m.bal || 0)}</span></div>
-            <div class="bal-row"><span class="bal-lab">赠金</span><span class="bal-num">${money(m.gift || 0)}</span></div>
-          </div>
+          ${right}
         </div>`;
       }
     }
 
     function itemBenefitOf(it) {
+      if (isUnpaidPending()) return null;
       return it.benefits || ITEM_BENEFITS[it.name] || null;
     }
-    function renderItemBenefits(it) {
+    function rightsRowState(it) {
+      if (isUnpaidPending()) return { text: "请选择权益", set: false };
       const b = itemBenefitOf(it);
-      if (!b) return "";
-      const cards = [];
-      if (b.rights) {
-        cards.push(`<div class="item-bene__card is-tap" data-bene="rights"><span class="nm">${esc(b.rights.name)}</span><span class="amt">−${money(b.rights.amount)}</span></div>`);
+      if (b?.rights?.name) return { text: b.rights.name, set: true };
+      if (NO_CARD_RIGHTS_ITEMS.has(it.name) || (!ui.guest && ui.memHasStore === false && it.name === "护发精油")) {
+        return { text: "无卡权益", set: false };
       }
-      if (b.coupon) {
-        cards.push(`<div class="item-bene__card is-tap" data-bene="coupon"><span class="nm">${esc(b.coupon.name)}</span><span class="amt">−${money(b.coupon.amount)}</span></div>`);
-      }
-      if (b.projectReduce) {
-        cards.push(`<div class="item-bene__card is-tap" data-bene="coupon"><span class="nm">${esc(b.projectReduce.name || "项目立减券")}</span><span class="amt">−${money(b.projectReduce.amount)}</span></div>`);
-      }
-      if (!cards.length) return "";
-      return `<div class="item-bene">${cards.join("")}</div>`;
+      return { text: "请选择权益", set: false };
     }
-    function renderItemBlock(it, pickAttr, pickCursor, showBene) {
+    /** 项级权益行：无「权益」文案，浅灰底；卡购买/快捷不挂 */
+    function renderRightsRow(it) {
+      if (isRefundDoc() || isVoidDoc() || isCancelledDoc()) return "";
+      const st = rightsRowState(it);
+      return `<div class="cfg-row" data-bene="rights" data-item="${esc(it.id)}" role="button" tabindex="0">
+        <span class="cfg-row__val${st.set ? " is-set" : ""}">${esc(st.text)}</span>
+        ${CHEV_R}
+      </div>`;
+    }
+    /** 价格明细灰卡内优惠券行（整单选券唯一入口；散客隐藏） */
+    function renderGrayCouponRow() {
+      if (!showOrderCouponInGray()) return "";
+      const sum = orderCouponSummary();
+      const amt = sum
+        ? `<span class="grow-amt red">−${money(sum.amount)}</span>`
+        : `<span class="grow-amt hint">请选择优惠券</span>`;
+      return `<div class="grow is-tap" data-bene="coupon" role="button" tabindex="0">
+        <span>优惠券</span>
+        ${amt}
+        ${CHEV_R}
+      </div>`;
+    }
+    function renderGrayDiscountRows() {
+      if (isRefundDoc()) return "";
+      const other = activeDiscounts()
+        .filter((d) => d.k !== "优惠券")
+        .map((d) => `<div class="grow"><span>${esc(d.k)}</span><span class="grow-amt red">−${money(d.v)}</span><span class="grow-chev-slot" aria-hidden="true"></span></div>`)
+        .join("");
+      return other + renderGrayCouponRow();
+    }
+    function itemOriginOf(it) {
+      const paid = Number(it?.paid) || 0;
+      const origin = it?.origin != null ? Number(it.origin) : paid;
+      return origin > 0 ? origin : paid;
+    }
+    /** 闪购式右侧价：上行「实付」+金额，下行灰字原价（无标题） */
+    function renderItemPrice(it) {
+      const paidLab = isRefundDoc() ? "退款" : "实付";
+      return `<div class="item-price">
+        <div class="item-price__paid"><span class="item-price__lab">${paidLab}</span><span class="item-price__amt">${money(it.paid)}</span></div>
+        <div class="item-price__origin">${money(itemOriginOf(it))}</div>
+      </div>`;
+    }
+    function renderItemBlock(it, pickAttr, pickCursor) {
       return `<div class="item-block">
         <div class="item-vert"${pickAttr}${pickCursor}>
           <div class="thumb-sm">图</div>
           <div><div class="t">${esc(it.name)}</div><div class="s">×1</div></div>
-          <div class="p money">${money(it.paid)}</div>
+          ${renderItemPrice(it)}
         </div>
-        ${showBene ? renderItemBenefits(it) : ""}
+        ${renderRightsRow(it)}
+      </div>`;
+    }
+    function renderCardPurchaseBlock() {
+      if (!cardPurchase) return "";
+      return `<div class="item-block is-card-buy">
+        <div class="item-vert" style="cursor:default">
+          <div class="thumb-card">会员卡</div>
+          <div><div class="t">${esc(cardPurchase.name)}</div><div class="s">${esc(cardPurchase.sub)}</div></div>
+          ${renderItemPrice(cardPurchase)}
+        </div>
       </div>`;
     }
     function renderConsume() {
@@ -1225,38 +1625,42 @@
 
       const pickAttr = canEditItems() ? ' data-open-pick' : "";
       const pickCursor = canEditItems() ? "" : " style=\"cursor:default\"";
-      const showBene = !!ui.priceOpen;
+      const pieceCount = items.length + (cardPurchase ? 1 : 0);
       let goods = "";
       if (contentMode === "quick" || ui.doc === "quick") {
         goods = `<div class="quick-row"${pickAttr}${pickCursor}>
           <div class="quick-lab">${BOLT}快捷开单</div>
           <div class="p money">${money(totalPaid())}</div>
         </div>`;
-      } else if (items.length <= 1) {
-        goods = items.map((it) => renderItemBlock(it, pickAttr, pickCursor, showBene)).join("")
-          || `<div class="quick-row"${pickAttr}${pickCursor}><div class="quick-lab">${BOLT}快捷开单</div><div class="p money">${money(totalPaid())}</div></div>`;
-      } else if (!ui.priceOpen) {
+      } else if (!items.length && !cardPurchase) {
+        goods = `<div class="quick-row"${pickAttr}${pickCursor}><div class="quick-lab">${BOLT}快捷开单</div><div class="p money">${money(totalPaid())}</div></div>`;
+      } else if (pieceCount >= 2 && !ui.priceOpen) {
+        /* 多件折叠：小图横排 + 共 N 件；展开价格明细后改竖排 */
+        const thumbs = items.map(() => `<div class="thumb-sm">图</div>`).join("")
+          + (cardPurchase ? `<div class="thumb-sm thumb-card">会员卡</div>` : "");
         goods = `<div class="thumbs"${pickAttr}${pickCursor}>
-          <div class="thumbs-scroll">${items.map(() => `<div class="thumb-sm">图</div>`).join("")}</div>
-          <div class="thumbs-meta">共${items.length}件</div>
+          <div class="thumbs-scroll">${thumbs}</div>
+          <div class="thumbs-meta">共${pieceCount}件</div>
         </div>`;
       } else {
-        goods = items.map((it) => renderItemBlock(it, pickAttr, pickCursor, true)).join("");
+        /* 单件始终竖排；或多件已展开价格明细 */
+        goods = items.map((it) => renderItemBlock(it, pickAttr, pickCursor)).join("");
+        goods += renderCardPurchaseBlock();
       }
 
       const disc = totalDiscount();
-      const listAmt = contentMode === "quick" || !items.length ? totalPaid() : totalList();
+      const listAmt = contentMode === "quick" || (!items.length && !cardPurchase) ? totalPaid() : totalList();
       const paidLab = isRefundDoc() ? "退款总额" : "实付";
       const paidVal = money(totalPaid());
       const gray = `<div class="gray-box ${ui.priceOpen ? "open" : ""}" id="grayBox">
-        <div class="grow"><span>${isRefundDoc() ? "退款项目合计" : "总价"}</span><span class="money">${money(listAmt)}</span></div>
-        ${isRefundDoc() ? "" : DISCOUNTS.map((d) => `<div class="grow"><span>${esc(d.k)}</span><span class="red">−${money(d.v)}</span></div>`).join("")}
+        <div class="grow"><span>${isRefundDoc() ? "退款项目合计" : "总价"}</span><span class="grow-amt money">${money(listAmt)}</span><span class="grow-chev-slot" aria-hidden="true"></span></div>
+        ${renderGrayDiscountRows()}
+        ${cardPurchase && ui.priceOpen ? `<div class="grow"><span>开卡金额</span><span class="grow-amt money">${money(cardPurchase.paid)}</span><span class="grow-chev-slot" aria-hidden="true"></span></div>` : ""}
       </div>`;
 
-      const remark = orderRemark();
       const ono = orderNo();
       const metaRows = [
-        [isRefundDoc() ? "原单号" : "下单时间", isRefundDoc() ? "AC202611270012" : "今天 11:20"],
+        [isRefundDoc() ? "原单号" : "下单时间", isRefundDoc() ? "202611270012" : "今天 11:20"],
       ];
       if (!isRefundDoc() && !isVoidDoc()) {
         metaRows.push(["开单人员", OPERATOR]);
@@ -1270,11 +1674,10 @@
       if (!isRefundDoc() && isPaidLike() && ui.mode !== "unpaid") metaRows.push(["支付时间", "今天 11:22"]);
       payMethodRows().forEach((row) => metaRows.push(row));
 
-      const discHtml = isRefundDoc()
+      const discHtml = (isRefundDoc() || isUnpaidPending())
         ? ""
-        : `<span class="disc">总优惠 <b>${money(disc)}</b></span>`;
+        : `<span class="disc"><span class="disc-lab">总优惠</span><b>${money(disc)}</b></span>`;
       const pinMeta = `<div class="pin-meta">
-        ${remark ? `<div class="row"><span class="k">备注</span><span class="v">${esc(remark)}</span></div>` : ""}
         <div class="row"><span class="k">订单号</span><span class="v">${esc(ono)}</span></div>
       </div>`;
 
@@ -1298,12 +1701,7 @@
     }
 
     function orderNo() {
-      return isRefundDoc() ? "TK202611270088" : "AC202611270012";
-    }
-    function orderRemark() {
-      if (isRefundDoc()) return "顾客要求退剪发";
-      if (isPending() || isVoidDoc()) return "";
-      return "到店已核对项目";
+      return isRefundDoc() ? "202611270088" : "202611270012";
     }
     function renderCardBiz() {
       const card = $("#cardBizCard");
@@ -1313,14 +1711,14 @@
       const title = "储值尊享卡";
       const sub = isOpen ? "开卡 · 赠金 ¥20" : "充值";
       const amt = money(198);
-      const remark = orderRemark();
       const ono = orderNo();
       card.innerHTML = `
+        <h2 class="card-title">消费项目</h2>
         <div class="item-block">
           <div class="item-vert" style="cursor:default">
             <div class="thumb-card">会员卡</div>
             <div><div class="t">${title}</div><div class="s">${sub}</div></div>
-            <div class="p money">${amt}</div>
+            ${renderItemPrice({ paid: 198, origin: 198 })}
           </div>
         </div>
         <div class="price-row">
@@ -1330,11 +1728,10 @@
           </div>
         </div>
         <div class="gray-box ${ui.priceOpen ? "open" : ""}">
-          <div class="grow"><span>${isOpen ? "开卡金额" : "充值金额"}</span><span class="money">${amt}</span></div>
-          ${isOpen ? `<div class="grow"><span>赠金</span><span class="money">${money(20)}</span></div>` : ""}
+          <div class="grow"><span>${isOpen ? "开卡金额" : "充值金额"}</span><span class="grow-amt money">${amt}</span><span class="grow-chev-slot" aria-hidden="true"></span></div>
+          ${isOpen ? `<div class="grow"><span>赠金</span><span class="grow-amt money">${money(20)}</span><span class="grow-chev-slot" aria-hidden="true"></span></div>` : ""}
         </div>
         <div class="pin-meta">
-          ${remark ? `<div class="row"><span class="k">备注</span><span class="v">${esc(remark)}</span></div>` : ""}
           <div class="row"><span class="k">订单号</span><span class="v">${esc(ono)}</span></div>
         </div>
         <div class="meta-fold">
@@ -1363,7 +1760,7 @@
       };
     }
     function bubbleHtml(dianke) {
-      const dk = dianke ? '<span class="ibar__bubble-dk">点客</span>' : "";
+      const dk = dianke ? '<span class="ibar__bubble-dk">指定</span>' : "";
       return `${dk}<span class="ibar__bubble-lab">业绩</span><span class="ibar__bubble-int">0</span><span class="ibar__bubble-dot">.</span><span class="ibar__bubble-dec">0</span>`
         + `<span class="ibar__bubble-sep">·</span><span class="ibar__bubble-comm-lab">提成</span>`
         + `<span class="ibar__bubble-cint">0</span><span class="ibar__bubble-cdot">.</span><span class="ibar__bubble-cdec">0</span>`;
@@ -1371,11 +1768,11 @@
     function setBubbleContent(bubble, it, p) {
       if (!bubble) return;
       const perf = fmtBubblePart(perfOf(it, p));
-      const commRaw = displayComm(it, p).text === "—" ? 0 : commOf(it, p);
+      const commRaw = !displayComm(it, p).text ? 0 : commOf(it, p);
       const comm = fmtBubblePart(commRaw == null ? 0 : commRaw);
       const dkEl = bubble.querySelector(".ibar__bubble-dk");
       if (p.dianke) {
-        if (!dkEl) bubble.insertAdjacentHTML("afterbegin", '<span class="ibar__bubble-dk">点客</span>');
+        if (!dkEl) bubble.insertAdjacentHTML("afterbegin", '<span class="ibar__bubble-dk">指定</span>');
       } else if (dkEl) dkEl.remove();
       bubble.querySelector(".ibar__bubble-int").textContent = perf.sign + perf.int;
       bubble.querySelector(".ibar__bubble-dec").textContent = perf.dec;
@@ -1399,26 +1796,32 @@
           </div>
         </div>`;
       }
+      /* 未选：预留指定槽，浅灰数值条底；无 × */
       if (!on) {
         return `<div class="ibar is-nameonly" data-ctx="${esc(ctx)}">
+          <span class="ibar__dk-slot" aria-hidden="true"></span>
           <div class="ibar__track"${(editable || gateTap) ? ` data-track="${esc(ctx)}"` : ""} style="${editable ? "" : "cursor:default"}"><div class="ibar__nm">${esc(p.name)}</div></div>
+          <span class="ibar__trail-spacer" aria-hidden="true"></span><span class="ibar__trail-gap" aria-hidden="true"></span>
         </div>`;
       }
+      /* [指定][track][×][竖线] */
       return `<div class="ibar is-on" data-ctx="${esc(ctx)}" style="--ibar-color:${tint.fill};--ibar-pct-color:${tint.pct}">
+        <span class="ibar__dk-slot">
+          <button type="button" class="ibar__dk${p.dianke ? " is-on" : ""}" data-dk="${esc(ctx)}" ${editable ? "" : gateTap ? "" : "disabled"} aria-label="指定"><span class="ibar__dk-lab">指定</span></button>
+        </span>
         <div class="ibar__track"${(editable || gateTap) ? ` data-track="${esc(ctx)}"` : ""} style="${editable ? "" : "cursor:default;touch-action:auto"}">
           <div class="ibar__fill" style="width:${barWidthPct(pct)}%">
             ${editable ? `<span class="ibar__handle" data-handle="${esc(ctx)}"></span>` : ""}
           </div>
           <div class="ibar__content">
-            <span class="ibar__dk-slot">
-              <button type="button" class="ibar__dk${p.dianke ? " is-on" : ""}" data-dk="${esc(ctx)}" ${editable ? "" : gateTap ? "" : "disabled"} aria-label="点客"><span class="ibar__dk-lab">点客</span></button>
-            </span>
             <span class="ibar__name">${esc(p.name)}</span>
           </div>
           <span class="ibar__pct" style="left:${pctLabelLeft(barWidthPct(pct))}%">${pctText(pct)}</span>
-          ${(editable || gateTap) ? `<button type="button" class="ibar__x" data-clear="${esc(ctx)}" aria-label="取消">×</button>` : ""}
           <div class="ibar__bubble" hidden>${bubbleHtml(!!p.dianke)}</div>
         </div>
+        ${(editable || gateTap)
+          ? `<button type="button" class="ibar__x" data-clear="${esc(ctx)}" aria-label="取消">×</button><span class="ibar__vdiv" aria-hidden="true"></span>`
+          : `<span class="ibar__trail-spacer" aria-hidden="true"></span><span class="ibar__trail-gap" aria-hidden="true"></span>`}
       </div>`;
     }
 
@@ -1444,14 +1847,17 @@
     }
 
     function displayComm(it, p) {
-      if (!p?.active) return { text: "—", editable: false, neg: false };
-      if (!canSeePerf()) return { text: "—", editable: false, neg: false };
+      const clickable = canEditAmt() || isVoidDoc() || (needsEditGate() && !ui.editMode);
+      if (!p?.active) return { text: "", editable: false, neg: false };
+      if (!canSeePerf()) return { text: "", editable: false, neg: false };
       const c = commOf(it, p);
-      if (c == null) return { text: "—", editable: false, neg: false };
+      if (c == null) return { text: "", editable: clickable, neg: false };
       const neg = isRefundDoc();
       // 已确认/退单未改单、作废：仍可点，用于 toast 拦截（不 disabled）
-      const clickable = canEditAmt() || isVoidDoc() || (needsEditGate() && !ui.editMode);
       return { text: moneySigned(c, neg), editable: clickable, neg };
+    }
+    function commValClass(d) {
+      return `val${d.text ? "" : " is-empty"}${d.neg && d.text ? " is-neg" : ""}`;
     }
 
     function renderAvgBlock(it, showCommHeader) {
@@ -1462,15 +1868,15 @@
           <div style="font-size:13px;color:#929292;padding:4px 0">暂无业绩员工</div></div>`;
       }
       const stack = `<div class="ibar-stack">${show.map((p) => barHtml(it, p, `${it.id}|avg|${it.people.indexOf(p)}`)).join("")}</div>`;
-      const vals = `<div>${show.map((p) => {
+      const vals = `<div class="comm-col">${show.map((p) => {
         const ctx = `${it.id}|avg|${it.people.indexOf(p)}`;
         const d = displayComm(it, p);
-        return `<div style="height:36px;display:flex;align-items:center">
-          <button type="button" class="val${d.text === "—" ? " muted" : ""}${d.neg ? " is-neg" : ""}" data-edit="comm" data-ctx="${esc(ctx)}" ${d.editable ? "" : "disabled"}>${d.text}</button>
+        return `<div class="comm-slot">
+          <button type="button" class="${commValClass(d)}" data-edit="comm" data-ctx="${esc(ctx)}" ${d.editable ? "" : "disabled"}>${d.text}</button>
         </div>`;
       }).join("")}</div>`;
       const more = (!compact && it.people.length > 4)
-        ? `<button type="button" class="ibar-more${open ? " is-open" : ""}" data-fold="${esc(foldKey)}">${CHEV}${open ? "收起" : `展开 剩余${hiddenN || it.people.length - show.length}人`}</button>`
+        ? `<button type="button" class="ibar-more${open ? " is-open" : ""}" data-fold="${esc(foldKey)}">${CHEV}${open ? "收起" : `查看 剩余${hiddenN || it.people.length - show.length}人`}</button>`
         : "";
       const hd = showCommHeader
         ? `<div class="perf-hd"><div class="nm">${esc(it.name)}</div><div class="col">提成</div></div>`
@@ -1499,17 +1905,17 @@
             const i = list.indexOf(p);
             return barHtml(it, p, `${it.id}|st|${st.id}|${i}`);
           }).join("")}</div>`;
-          const vals = `<div>${show.map((p) => {
+          const vals = `<div class="comm-col">${show.map((p) => {
             const i = list.indexOf(p);
             const d = displayComm(it, p);
             const ctx = `${it.id}|st|${st.id}|${i}`;
-            return `<div style="height:36px;display:flex;align-items:center">
-              <button type="button" class="val${d.text === "—" ? " muted" : ""}${d.neg ? " is-neg" : ""}" data-edit="comm" data-ctx="${esc(ctx)}" ${d.editable ? "" : "disabled"}>${d.text}</button>
+            return `<div class="comm-slot">
+              <button type="button" class="${commValClass(d)}" data-edit="comm" data-ctx="${esc(ctx)}" ${d.editable ? "" : "disabled"}>${d.text}</button>
             </div>`;
           }).join("")}</div>`;
           body += `<div class="perf-line">${stack}${vals}</div>`;
           if (!compact && list.length > 4) {
-            body += `<button type="button" class="ibar-more${open ? " is-open" : ""}" data-fold="${esc(foldKey)}">${CHEV}${open ? "收起" : `展开 剩余${hiddenN || list.length - show.length}人`}</button>`;
+            body += `<button type="button" class="ibar-more${open ? " is-open" : ""}" data-fold="${esc(foldKey)}">${CHEV}${open ? "收起" : `查看 剩余${hiddenN || list.length - show.length}人`}</button>`;
           }
         }
         if (!compact && canShowStationAdd() && stationCanAddMore(list)) {
@@ -1551,6 +1957,18 @@
         blocks = [ui.shopMode === "station" ? renderStationBlock(orderStaff, true) : renderAvgBlock(orderStaff, true)];
       } else {
         blocks = items.map((it, i) => ui.shopMode === "station" ? renderStationBlock(it, i === 0) : renderAvgBlock(it, i === 0));
+        if (cardPurchase) {
+          orderStaff.paid = cardPurchase.paid;
+          orderStaff.name = "开卡业绩";
+          orderStaff.id = "card_perf";
+          if (!orderStaff.people.length) {
+            orderStaff.assigned = LAST_PICK["开卡业绩"]?.staff || [OPERATOR];
+            ui.shopMode === "station" ? fillStation(orderStaff) : fillAverage(orderStaff);
+          }
+          blocks.push(ui.shopMode === "station"
+            ? renderStationBlock(orderStaff, !items.length)
+            : renderAvgBlock(orderStaff, !items.length));
+        }
       }
       mount.innerHTML = blocks.join("");
       card.classList.toggle("perf-card-tap", canEnterPerfEdit());
@@ -1564,16 +1982,48 @@
       box.innerHTML = [
         ["退款人员", OPERATOR],
         ["退款时间", "今天 14:36"],
-        ["退款单号", "TK202611270088"],
+        ["退款单号", "202611270088"],
       ].map(([k, v]) => `<div class="row"><span class="k">${k}</span><span class="v">${v}</span></div>`).join("");
+    }
+
+    function renderRemarkCard() {
+      const card = $("#remarkCard");
+      const mount = $("#remarkMount");
+      if (isCancelledDoc()) { card.classList.add("hidden"); return; }
+      card.classList.remove("hidden");
+      const text = String(ui.remark || "");
+      if (canEditRemark()) {
+        mount.innerHTML = `
+          <div class="remark-hd">
+            <span class="remark-lab">备注</span>
+            <span class="remark-count">${text.length}/${REMARK_MAX}</span>
+          </div>
+          <textarea class="remark-input" id="remarkInput" maxlength="${REMARK_MAX}" placeholder="请输入备注内容">${esc(text)}</textarea>`;
+        const input = $("#remarkInput");
+        if (input) {
+          input.oninput = () => {
+            let v = input.value || "";
+            if (v.length > REMARK_MAX) v = v.slice(0, REMARK_MAX);
+            ui.remark = v;
+            if (ui.editMode) markDirty();
+            const count = mount.querySelector(".remark-count");
+            if (count) count.textContent = `${v.length}/${REMARK_MAX}`;
+          };
+        }
+      } else {
+        const empty = !text.trim();
+        mount.innerHTML = `
+          <div class="remark-hd"><span class="remark-lab">备注</span></div>
+          <div class="remark-txt${empty ? " is-empty" : ""}">${empty ? "暂无备注" : esc(text)}</div>`;
+      }
     }
 
     function renderAuxCards() {
       const signCard = $("#signCard"), refundLogCard = $("#refundLogCard");
       const editCard = $("#editCard"), debtCard = $("#debtCard"), logBlock = $("#logBlock");
 
-      // 1 签名（非待确认始终展示卡）
-      if (!isPending()) {
+      // 1 签名（非待确认/非已取消始终展示卡）
+      if (!isPending() && !isCancelledDoc()) {
         signCard.classList.remove("hidden");
         if (ui.hasSign) {
           // 简易签名示意：浅底笔迹 SVG
@@ -1594,38 +2044,33 @@
         refundLogCard.classList.add("hidden");
       }
 
-      // 2 修改记录（「修改订单」已移入「更多」；改单中灰字提示）
-      const showEditHint = ui.editMode && !isPending() && !isVoidDoc();
-      const showLog = !ui.noLog && LOGS.length > 0;
-      if (showEditHint || showLog) {
+      // 备注卡：修改记录上方；无内容只读显「暂无备注」；已取消隐藏
+      renderRemarkCard();
+
+      // 修改记录（改单中不再展示「正在修改/正在修改业绩」；已取消不展示）
+      const showLog = !isCancelledDoc() && !ui.noLog && LOGS.length > 0;
+      if (showLog) {
         editCard.classList.remove("hidden");
-        $("#editMount").innerHTML = showEditHint
-          ? `<div class="util-row"><span class="util-k is-muted">${ui.editScope === "perf" ? "正在修改业绩" : "正在修改"}</span></div>`
-          : "";
-        if (showLog) {
-          logBlock.classList.remove("hidden");
-          logBlock.classList.toggle("is-empty-top", !showEditHint);
-          editCard.classList.toggle("is-open", ui.logOpen);
-          const list = ui.logOpen ? LOGS : LOGS.slice(0, 1);
-          $("#logMount").innerHTML = list.map((l) => `<div class="log-row"><div class="when">${esc(l.when)}</div><div class="txt">${esc(l.txt)}</div></div>`).join("");
-          $("#btnToggleLog").textContent = ui.logOpen ? "收起" : "展开全部";
-          $("#btnToggleLog").classList.toggle("hidden", LOGS.length <= 1);
-        } else {
-          logBlock.classList.add("hidden");
-        }
+        logBlock.classList.remove("hidden");
+        logBlock.classList.add("is-empty-top");
+        editCard.classList.toggle("is-open", ui.logOpen);
+        const list = ui.logOpen ? LOGS : LOGS.slice(0, 1);
+        const canExpand = LOGS.length > 1;
+        $("#logMount").innerHTML = `<div class="log-tl">${list.map((l, i) => {
+          const first = i === 0;
+          const chev = first && canExpand
+            ? `<button type="button" class="log-chev" id="btnToggleLog" aria-label="${ui.logOpen ? "收起" : "展开"}">${CHEV}</button>`
+            : `<span class="log-chev" aria-hidden="true"></span>`;
+          return `<div class="log-row${first ? " is-first" : ""}"><span class="dot" aria-hidden="true"></span><div class="when">${esc(l.when)}</div><div class="txt">${esc(l.txt)}</div>${chev}</div>`;
+        }).join("")}</div>`;
       } else {
         editCard.classList.add("hidden");
+        logBlock.classList.add("hidden");
       }
 
-      // 3 欠款卡：无欠款整卡不显示
-      if (!isPending() && ui.hasDebt) {
-        debtCard.classList.remove("hidden");
-        $("#debtMount").innerHTML = `
-          <div class="util-row"><span class="util-debt"><span class="util-k">欠款</span><span class="util-amt">¥50</span></span><button type="button" class="util-go" data-util="repay">还款</button></div>
-          <div class="util-row"><span class="util-k">还款记录</span><button type="button" class="util-go" data-util="repayLog">查看</button></div>`;
-      } else {
-        debtCard.classList.add("hidden");
-      }
+      // 欠款卡：本期对齐现网暂隐（侧栏入口已下线；DOM 保留便于以后恢复）
+      debtCard.classList.add("hidden");
+      ui.hasDebt = false;
     }
 
     function hideBubbles() { $$(".ibar__bubble").forEach((b) => (b.hidden = true)); }
@@ -1655,8 +2100,9 @@
         const d = displayComm(it, p);
         btn.textContent = d.text;
         btn.disabled = !d.editable;
-        btn.classList.toggle("muted", d.text === "—");
-        btn.classList.toggle("is-neg", !!d.neg && d.text !== "—");
+        btn.classList.toggle("is-empty", !d.text);
+        btn.classList.toggle("muted", false);
+        btn.classList.toggle("is-neg", !!d.neg && !!d.text);
       });
     }
     function setPct(ctx, pct) {
@@ -1669,8 +2115,12 @@
     function activatePerson(it, p) {
       if (p.active) return;
       p.active = true;
-      p.pct = ui.shopMode === "average" ? 100 : (STATIONS.find((s) => s.id === p.station)?.defPct || 100);
+      const lastPct = LAST_PICK[it.name]?.pct?.[p.name];
+      p.pct = lastPct != null
+        ? lastPct
+        : (ui.shopMode === "average" ? 100 : (STATIONS.find((s) => s.id === p.station)?.defPct || 100));
       p.dianke = autoDianke(it.name, p.name);
+      p.commissionFixed = lastConfirmedComm(it.name, p.name);
       const scope = ui.shopMode === "average" ? it.people : (it.stations[p.station] || []);
       p.tintIdx = nextTint(scope);
     }
@@ -1812,7 +2262,7 @@
       body.innerHTML = pool.map((name) => {
         const draft = ui.staffDraft[name] || { on: false, dianke: false };
         return `<div class="staff-pick-row" data-staff-row="${esc(name)}">
-          <button type="button" class="staff-pick-dk${draft.dianke ? " is-on" : ""}" data-staff-dk="${esc(name)}" aria-label="点客"><span>点客</span></button>
+          <button type="button" class="staff-pick-dk${draft.dianke ? " is-on" : ""}" data-staff-dk="${esc(name)}" aria-label="指定"><span>指定</span></button>
           <span class="staff-pick-row__nm">${esc(name)}</span>
           <button type="button" class="staff-pick-switch${draft.on ? " is-on" : ""}" data-staff-check="${esc(name)}" role="switch" aria-checked="${draft.on ? "true" : "false"}" aria-label="选择">
             <span class="staff-pick-switch__track"><span class="staff-pick-switch__knob"></span></span>
@@ -1855,7 +2305,8 @@
         if (!d?.on || used.has(name)) return;
         list.push({
           name, active: true, dianke: !!d.dianke, pct: defPct,
-          tintIdx: nextTint(list), commissionFixed: null, station: ctx.st,
+          tintIdx: nextTint(list),
+          commissionFixed: lastConfirmedComm(it.name, name), station: ctx.st,
         });
         used.add(name);
       });
@@ -1869,18 +2320,17 @@
       renderMember();
       const main = $("#statusMain"), sub = $("#statusSub"), payTag = $("#payTag"), primary = $("#btnPrimary");
       const stamp = $("#statusStamp");
-      const hand = $("#titleHand"), titleTxt = $("#titleTxt");
-      if (ui.handNo) { hand.textContent = "#" + ui.handNo; hand.classList.remove("hidden"); }
-      else { hand.textContent = ""; hand.classList.add("hidden"); }
+      const hl = handLabel();
 
       stamp.classList.remove("show", "is-void", "is-partial");
+      payTag.classList.add("hidden");
       payTag.classList.remove("is-unpaid", "is-muted");
+      sub.classList.remove("is-empty");
 
       if (isRefundDoc()) {
-        titleTxt.textContent = "退单流水详情";
         main.textContent = "已退单";
         sub.textContent = "";
-        payTag.classList.add("hidden");
+        sub.classList.add("is-empty");
         if (ui.partialRefund) {
           stamp.textContent = "部分退款";
           stamp.classList.add("show", "is-partial");
@@ -1889,36 +2339,33 @@
           stamp.classList.add("show");
         }
       } else if (isVoidDoc()) {
-        titleTxt.textContent = "作废流水详情";
         main.textContent = "已作废";
         sub.textContent = "";
-        payTag.classList.add("hidden");
+        sub.classList.add("is-empty");
         stamp.textContent = "已作废";
         stamp.classList.add("show", "is-void");
-      } else if (ui.doc === "card_open") {
-        titleTxt.textContent = "订单详情";
-        main.textContent = "开卡完成"; sub.textContent = ""; payTag.classList.add("hidden");
-      } else if (ui.doc === "card_recharge") {
-        titleTxt.textContent = "订单详情";
-        main.textContent = "充值完成"; sub.textContent = ""; payTag.classList.add("hidden");
-      } else if (ui.mode === "paid") {
-        titleTxt.textContent = "订单详情";
-        main.textContent = "待确认"; sub.textContent = "请核对顾客、项目与业绩后确认";
-        payTag.classList.remove("hidden"); payTag.textContent = "已支付";
-      } else if (ui.mode === "unpaid") {
-        titleTxt.textContent = "订单详情";
-        main.textContent = "待确认"; sub.textContent = "请核对顾客、项目与业绩后确认";
-        payTag.classList.remove("hidden"); payTag.classList.add("is-unpaid"); payTag.textContent = "未支付";
+      } else if (isCancelledDoc()) {
+        main.textContent = "订单已取消";
+        sub.textContent = "支付超时，订单已取消";
+      } else if (isPending() && ui.mode === "unpaid") {
+        main.textContent = (hl || "#112") + "订单待支付";
+        sub.textContent = "已下单，订单待支付";
+      } else if (isPending()) {
+        main.textContent = (hl || "#112") + "订单待确认";
+        sub.textContent = "已支付，订单待确认";
       } else {
-        titleTxt.textContent = "订单详情";
-        main.textContent = "已确认";
-        sub.textContent = "";
-        payTag.classList.add("hidden");
+        /* 已确认·项目/产品/快捷/开卡/充值 */
+        main.textContent = "订单已确认";
+        sub.textContent = "已确认，订单已完成";
       }
 
       const abortBtn = $("#btnAbort");
       abortBtn.classList.add("hidden");
-      if (isPending()) {
+      if (isCancelledDoc()) {
+        primary.classList.remove("hidden");
+        primary.textContent = "删除订单";
+        primary.disabled = false;
+      } else if (isPending()) {
         primary.classList.remove("hidden");
         primary.textContent = ui.mode === "unpaid" ? "确认并收款" : "确认";
         primary.disabled = !ui.canConfirm;
@@ -1937,13 +2384,12 @@
 
       const moreBtn = $("#btnMore");
       const foot = $("#orderFoot");
-      // 改单中隐藏更多，避免误操作
-      const showMore = canOpenMore() && !ui.editMode;
+      // 改单中 / 已取消：隐藏更多
+      const showMore = canOpenMore() && !ui.editMode && !isCancelledDoc();
       moreBtn.classList.toggle("hidden", !showMore);
       foot.classList.toggle("is-edit", !!ui.editMode);
-      $("#moreActs").innerHTML = moreActions()
-        .map((a) => `<button class="item" type="button" data-act="${a.act}">${a.lab}</button>`)
-        .join("");
+      if (!showMore) closeMore();
+      $("#moreActs").innerHTML = renderMoreActsHtml();
 
       renderConsume();
       renderCardBiz();
@@ -1960,9 +2406,68 @@
         if (el) el.classList.toggle("on", k === name);
       });
     }
+    function syncCustSwitchOk() {
+      const ok = $("#custSwitchOk");
+      if (ok) ok.disabled = !ui.switchPickId;
+    }
+    function syncCustSearchClear() {
+      const clear = $("#custSwitchSearchClear");
+      if (clear) clear.classList.toggle("is-on", !!(ui.custSearch || "").trim());
+    }
+    function custMatchesSearch(c, q) {
+      if (!q) return true;
+      const name = String(c.name || "").toLowerCase();
+      const phone = String(c.phone || "").toLowerCase();
+      const tag = String(c.tag || "").toLowerCase();
+      const gender = String(c.gender || "").toLowerCase();
+      const blob = `${name} ${phone} ${tag} ${gender} 散客`;
+      return blob.includes(q);
+    }
+    function renderCustSheetList() {
+      const mount = $("#custSwitchMount");
+      if (!mount) return;
+      const q = String(ui.custSearch || "").trim().toLowerCase();
+      const filtered = CUSTOMERS.filter((c) => custMatchesSearch(c, q));
+      const guests = filtered.filter((c) => c.kind === "guest");
+      const members = filtered.filter((c) => c.kind === "member");
+      const row = (c) => {
+        const on = ui.switchPickId === c.id;
+        const radio = on ? RADIO_ON : RADIO_OFF;
+        let right = "";
+        if (c.kind === "member") {
+          const rightMeta = c.hasStore
+            ? `<span class="amt">${money(c.bal || 0)}</span>`
+            : `<span class="cnt">${CARD_HOLD_ICO}<span>${Number(c.otherCards) || 0}</span></span>`;
+          right = `<div class="cust80-right">
+            ${rightMeta}
+            <span class="vdiv" aria-hidden="true"></span>
+            <button type="button" class="go" data-cust-detail="${esc(c.id)}" aria-label="会员详情">${CHEV_R}</button>
+          </div>`;
+        }
+        return `<div class="cust80-row${on ? " is-on" : ""}" data-cust-pick="${esc(c.id)}">
+          ${radio}
+          <div class="cust80-mid">
+            <div class="nm">${esc(c.name)}</div>
+            <div class="ph">${esc(c.phone || (c.kind === "guest" ? "无手机号" : ""))}</div>
+          </div>
+          ${right}
+        </div>`;
+      };
+      if (!filtered.length) {
+        mount.innerHTML = `<div class="cust80-empty">无匹配顾客</div>`;
+      } else {
+        mount.innerHTML = `${guests.map(row).join("")}${members.map(row).join("")}`;
+      }
+      syncCustSearchClear();
+      syncCustSwitchOk();
+    }
     function renderCustList(mountId, opts) {
       const mount = $(mountId);
       if (!mount) return;
+      if (mountId === "#custSwitchMount" || opts?.sheet) {
+        renderCustSheetList();
+        return;
+      }
       const anchor = opts?.anchorId || "";
       const selectable = !!opts?.selectable;
       const guests = CUSTOMERS.filter((c) => c.kind === "guest");
@@ -2037,9 +2542,12 @@
     function openCustListFromOrder() {
       const cur = currentOrderCust();
       ui.custFocusId = cur?.kind === "member" ? cur.id : (ui.custFocusId || "c_lin");
-      const anchor = cur?.id || "";
-      showPanel("custList");
-      renderCustList("#custListMount", { anchorId: cur?.kind === "member" ? cur.id : "" });
+      ui.switchPickId = cur?.id || null;
+      ui.custSearch = "";
+      const search = $("#custSwitchSearch");
+      if (search) search.value = "";
+      renderCustSheetList();
+      $("#custSwitchSheet").classList.add("show");
     }
     function openMemDetail(id) {
       ui.viewCustId = id;
@@ -2062,23 +2570,38 @@
 
     function seedItems() {
       items = [
-        { id: "i1", name: "设计师剪发", paid: 128, assigned: ["王倩", "赵衡"], people: [], stations: null },
-        { id: "i2", name: "头皮护理", paid: 88, assigned: [], people: [], stations: null },
+        { id: "i1", name: "设计师剪发", paid: 128, origin: 168, assigned: ["王倩", "赵衡"], people: [], stations: null },
+        { id: "i2", name: "头皮护理", paid: 88, origin: 108, assigned: [], people: [], stations: null },
       ];
+      cardPurchase = null;
+      orderStaff = { id: "quick", name: "快捷开单", paid: PAID_LOCKED, assigned: [], people: [], stations: null };
       autofillAll();
       contentMode = "items";
       orderPaidKeep = PAID_LOCKED;
     }
+    function seedMixPending() {
+      items = [
+        { id: "i1", name: "设计师剪发", paid: 128, origin: 168, assigned: ["王倩", "赵衡"], people: [], stations: null },
+        { id: "i2", name: "头皮护理", paid: 88, origin: 108, assigned: [], people: [], stations: null },
+      ];
+      cardPurchase = { id: "card1", name: "储值尊享卡", sub: "开卡 · 赠金 ¥20", paid: 198, origin: 198 };
+      orderStaff = { id: "card_perf", name: "开卡业绩", paid: 198, assigned: ["李敏"], people: [], stations: null };
+      autofillAll();
+      fillAverage(orderStaff);
+      contentMode = "items";
+      orderPaidKeep = totalList();
+    }
 
     function seedRefundItems(partial) {
+      cardPurchase = null;
       if (partial) {
         items = [
-          { id: "i1", name: "设计师剪发", paid: 128, assigned: ["王倩", "赵衡"], people: [], stations: null },
+          { id: "i1", name: "设计师剪发", paid: 128, origin: 168, assigned: ["王倩", "赵衡"], people: [], stations: null },
         ];
       } else {
         items = [
-          { id: "i1", name: "设计师剪发", paid: 128, assigned: ["王倩", "赵衡"], people: [], stations: null },
-          { id: "i2", name: "头皮护理", paid: 88, assigned: [], people: [], stations: null },
+          { id: "i1", name: "设计师剪发", paid: 128, origin: 168, assigned: ["王倩", "赵衡"], people: [], stations: null },
+          { id: "i2", name: "头皮护理", paid: 88, origin: 108, assigned: [], people: [], stations: null },
         ];
       }
       autofillAll();
@@ -2092,17 +2615,22 @@
         ui.guest = false; ui.noLog = false; ui.priceOpen = false; ui.metaOpen = false; ui.logOpen = false;
         ui.partialRefund = false; ui.hasDebt = false; ui.hasSign = true;
         ui.editMode = false; ui.editScope = "full"; ui.dirty = false; editSnapshot = null;
+        ui.remark = defaultRemarkForDoc(doc);
         showPanel("order");
         $$("#stateSeg button").forEach((b) => b.classList.remove("on"));
         // hasSign 默认 true；「无签名」辅助态可关
+        ui.memHasStore = true; ui.memOtherCards = 0;
         if (doc === "pending_paid") { ui.mode = "paid"; ui.handNo = "112"; ui.canConfirm = true; seedItems(); }
+        else if (doc === "pending_paid_mix") { ui.mode = "paid"; ui.handNo = "112"; ui.canConfirm = true; seedMixPending(); }
         else if (doc === "pending_unpaid") { ui.mode = "unpaid"; ui.handNo = "112"; ui.canConfirm = true; seedItems(); }
-        else if (doc === "quick") {
-          ui.mode = "done"; ui.handNo = "112"; items = []; contentMode = "quick";
+        else if (doc === "pending_cancelled") {
+          ui.mode = "done"; ui.handNo = "112"; ui.canConfirm = false; seedItems();
+        } else if (doc === "quick") {
+          ui.mode = "done"; ui.handNo = "112"; items = []; cardPurchase = null; contentMode = "quick";
           orderStaff = { id: "quick", name: "快捷开单", paid: PAID_LOCKED, assigned: [], people: [], stations: null };
         } else if (doc === "product") {
-          ui.mode = "done"; ui.handNo = "112";
-          items = [{ id: "i1", name: "护发精油", paid: 88, assigned: ["王倩"], people: [], stations: null }];
+          ui.mode = "done"; ui.handNo = "112"; cardPurchase = null;
+          items = [{ id: "i1", name: "护发精油", paid: 88, origin: 108, assigned: ["王倩"], people: [], stations: null }];
           autofillAll();
         } else if (doc === "refund") {
           ui.mode = "done"; ui.handNo = ""; ui.partialRefund = false; seedRefundItems(false);
@@ -2111,7 +2639,7 @@
         } else if (doc === "void") {
           ui.mode = "done"; ui.handNo = ""; seedItems();
         } else if (isCardDoc()) {
-          ui.mode = "done"; ui.handNo = ""; items = []; orderStaff.people = [];
+          ui.mode = "done"; ui.handNo = ""; items = []; cardPurchase = null; orderStaff.people = [];
         } else {
           ui.mode = "done"; ui.handNo = "112"; seedItems();
         }
@@ -2122,6 +2650,7 @@
 
     function openPick() {
       if (isVoidDoc()) { toast("作废订单不可修改"); return; }
+      if (isCancelledDoc()) { toast("已取消订单不可修改"); return; }
       if (needsEditGate() && !(ui.editMode && ui.editScope === "full")) { editBlockedToast(); return; }
       if (!canEditItems()) { toast("当前不可改项目"); return; }
       pickDraft = {};
@@ -2142,6 +2671,24 @@
     }
 
     // events
+    // 先灌数据再绑事件，避免中途抛错导致详情空白
+    (function bootEarly() {
+      try {
+        const params = new URLSearchParams(location.search);
+        if (params.get("embed") === "1" || window.__HOME_OD_EMBED === 1) {
+          document.documentElement.classList.add("is-embed");
+        }
+        applyDoc("pending_paid");
+        const seq = params.get("seq") || window.__HOME_OD_SEQ || "";
+        if (seq) {
+          ui.handNo = String(seq).replace(/^#/, "");
+          applyState();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    })();
+
     $("#docSeg").onclick = (e) => {
       const btn = e.target.closest("[data-doc]"); if (!btn) return;
       $$("#docSeg button").forEach((b) => b.classList.remove("on")); btn.classList.add("on");
@@ -2153,18 +2700,25 @@
       $$("#stateSeg button").forEach((b) => b.classList.remove("on"));
       if (!on) {
         ui.guest = false; ui.noLog = false; ui.hasDebt = false; ui.hasSign = true; ui.canConfirm = true;
+        ui.memHasStore = true; ui.memOtherCards = 0;
         if (isPending()) ui.mode = ui.doc === "pending_unpaid" ? "unpaid" : "paid";
         if (!isRefundDoc() && !isVoidDoc() && !isCardDoc()) ui.handNo = "112";
         applyState(); return;
       }
       btn.classList.add("on");
       ui.guest = false; ui.noLog = false; ui.hasDebt = false; ui.hasSign = true; ui.canConfirm = true;
-      if (btn.dataset.state === "guest") ui.guest = true;
+      ui.memHasStore = true; ui.memOtherCards = 0;
+      if (btn.dataset.state === "guest") { ui.guest = true; }
       if (btn.dataset.state === "noperm") ui.canConfirm = false;
-      if (btn.dataset.state === "nohand") ui.handNo = "";
       if (btn.dataset.state === "nolog") ui.noLog = true;
-      if (btn.dataset.state === "debt") ui.hasDebt = true;
+      if (btn.dataset.state === "debt") return; // 欠款演示已下线
       if (btn.dataset.state === "nosign") ui.hasSign = false;
+      if (btn.dataset.state === "nocard") {
+        ui.memHasStore = false;
+        ui.memOtherCards = 2;
+        ui.custFocusId = "c_zhao";
+        ui.guest = false;
+      }
       applyState();
     };
     $("#shopSeg").onclick = (e) => {
@@ -2194,7 +2748,13 @@
       if (bene) {
         e.stopPropagation();
         if (isVoidDoc()) { toast("作废订单不可修改"); return; }
-        toastNav(bene.dataset.bene === "rights" ? "选择权益（记账，不改实付）" : "选择优惠券（记账，不改实付）");
+        if (isCancelledDoc()) { toast("已取消订单不可修改"); return; }
+        const paidLock = isPaidLike() && !isUnpaidPending();
+        if (bene.dataset.bene === "rights") {
+          toastNav(paidLock ? "选择权益（记账，不改实付）" : "选择权益");
+        } else {
+          toastNav(paidLock ? "选择优惠券（记账，不改实付）" : "选择优惠券");
+        }
         return;
       }
       if (e.target.closest("#perfCard.perf-card-tap") && canEnterPerfEdit()) {
@@ -2224,46 +2784,64 @@
         openMemDetail(crow.dataset.cust);
         return;
       }
-      const srow = e.target.closest("#custSwitchMount [data-cust]");
-      if (srow) {
-        ui.switchPickId = srow.dataset.cust;
-        renderCustList("#custSwitchMount", { selectable: true });
+      const detailBtn = e.target.closest("[data-cust-detail]");
+      if (detailBtn) {
+        e.stopPropagation();
+        toastNav("现网会员详情");
+        return;
+      }
+      const pickRow = e.target.closest("[data-cust-pick]");
+      if (pickRow) {
+        const id = pickRow.dataset.custPick;
+        ui.switchPickId = ui.switchPickId === id ? null : id;
+        renderCustSheetList();
         return;
       }
     });
 
-    const openMore = () => {
-      if (!canOpenMore()) return;
-      $("#moreActs").innerHTML = moreActions()
-        .map((a) => `<button class="item" type="button" data-act="${a.act}">${a.lab}</button>`)
-        .join("");
-      $("#moreSheet").classList.add("show");
+    $("#btnMore").onclick = (e) => {
+      e.stopPropagation();
+      if ($("#morePop")?.classList.contains("show")) closeMore();
+      else openMore();
     };
-    const closeMore = () => $("#moreSheet").classList.remove("show");
-    $("#btnMore").onclick = openMore;
-    $("#moreCancel").onclick = closeMore;
-    $("#moreSheet").onclick = (e) => {
-      if (e.target.id === "moreSheet") closeMore();
+    $("#morePop").onclick = (e) => {
       const act = e.target.closest("[data-act]");
-      if (!act) return;
-      closeMore();
-      if (act.dataset.act === "editOrder") { enterEditMode("full"); return; }
-      toast(act.dataset.act === "void" ? "作废" : "退款");
+      if (act) {
+        closeMore();
+        if (act.dataset.act === "editOrder") { enterEditMode("full"); return; }
+        toast(act.dataset.act === "void" ? "作废" : "退款");
+        return;
+      }
+      if (e.target.id === "morePop") closeMore();
     };
+    $("#morePopPanel").onclick = (e) => e.stopPropagation();
 
     $("#btnBackCustList").onclick = () => showPanel("order");
     $("#btnBackMemDetail").onclick = () => {
-      showPanel("custList");
-      const cur = currentOrderCust();
-      renderCustList("#custListMount", { anchorId: cur?.kind === "member" ? cur.id : "" });
+      showPanel("order");
     };
     $("#btnSwitchCust").onclick = () => {
       ui.switchPickId = ui.viewCustId || currentOrderCust()?.id || null;
-      renderCustList("#custSwitchMount", { selectable: true });
+      ui.custSearch = "";
+      const search = $("#custSwitchSearch");
+      if (search) search.value = "";
+      renderCustSheetList();
       $("#custSwitchSheet").classList.add("show");
+    };
+    $("#custSwitchSearch").oninput = () => {
+      ui.custSearch = $("#custSwitchSearch").value || "";
+      renderCustSheetList();
+    };
+    $("#custSwitchSearchClear").onclick = (e) => {
+      e.stopPropagation();
+      ui.custSearch = "";
+      const search = $("#custSwitchSearch");
+      if (search) { search.value = ""; search.focus(); }
+      renderCustSheetList();
     };
     $("#custSwitchCancel").onclick = () => $("#custSwitchSheet").classList.remove("show");
     $("#custSwitchOk").onclick = () => {
+      if (!ui.switchPickId) { toast("请选择顾客"); return; }
       const c = custById(ui.switchPickId);
       $("#custSwitchSheet").classList.remove("show");
       if (!c) { toast("请选择顾客"); return; }
@@ -2316,7 +2894,7 @@
       CATALOG.forEach((c) => {
         const q = pickDraft[c.name] || 0;
         for (let i = 0; i < q; i++) {
-          const it = { id: "i" + Date.now() + Math.random(), name: c.name, paid: c.paid, assigned: [], people: [], stations: null };
+          const it = { id: "i" + Date.now() + Math.random(), name: c.name, paid: c.paid, origin: c.origin != null ? c.origin : c.paid, assigned: [], people: [], stations: null };
           ui.shopMode === "station" ? fillStation(it) : fillAverage(it);
           next.push(it);
         }
@@ -2355,6 +2933,7 @@
       else exitEditMode(false);
     };
     $("#btnPrimary").onclick = () => {
+      if (isCancelledDoc()) { toast("已删除订单"); return; }
       if (isPending()) {
         if (!ui.canConfirm) return;
         syncContentMode();
@@ -2394,14 +2973,6 @@
       });
     };
 
-    const params = new URLSearchParams(location.search);
-    if (params.get("embed") === "1") document.documentElement.classList.add("is-embed");
-    const seq = params.get("seq");
-    applyDoc("pending_paid");
-    if (seq) {
-      const hand = $("#titleHand");
-      if (hand) hand.textContent = "#" + seq;
-    }
   </script>
 </body>
 </html>

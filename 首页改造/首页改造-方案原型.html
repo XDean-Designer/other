@@ -56,6 +56,9 @@ body {
   margin-top: 10px; width: 100%; border: 0; border-radius: 8px; padding: 10px;
   background: var(--brand); color: #fff; font-weight: 600; cursor: pointer;
 }
+.side .tool-pool { display: flex; flex-direction: column; gap: 2px; max-height: 220px; overflow: auto; }
+.side .tool-pool label { padding: 6px 10px; }
+.side .tool-pool .hits { margin-left: auto; font-size: 11px; color: #9a9a9a; font-variant-numeric: tabular-nums; }
 .cap { width: 390px; font-size: 12px; color: #666; margin: 0 0 8px; }
 
 /* device + screens */
@@ -230,6 +233,7 @@ body {
 }
 .sp-tag.is-mem { background: #FF8359; }
 .sp-tag.is-guest { background: #4A7BF4; }
+.sp-ticket__ft.is-no-tag { justify-content: flex-end; }
 
 .vh-sp-tail {
   grid-row: 1; height: 132px; width: 44px; flex: none;
@@ -276,7 +280,9 @@ body {
 /* FAB +开单 */
 .fab-order {
   position: absolute; z-index: 12; border: 0; cursor: pointer;
-  left: 24px; right: 24px; bottom: 78px; height: 52px;
+  left: 50%; right: auto; bottom: 78px;
+  width: 50%; height: 52px;
+  transform: translateX(-50%);
   border-radius: 26px; background: #333; color: #fff;
   display: flex; align-items: center; justify-content: center; gap: 8px;
   font-size: 17px; font-weight: 700; letter-spacing: .02em;
@@ -291,6 +297,7 @@ body {
 .fab-order .fab-lab { white-space: nowrap; }
 .fab-order.is-ball {
   left: auto; right: 16px; bottom: 86px; width: 56px; height: 56px;
+  transform: none;
   border-radius: 50%; gap: 0; padding: 0;
   box-shadow: 0 10px 28px rgba(0,0,0,.32);
   /* 收成球：保持原节奏 */
@@ -300,7 +307,8 @@ body {
     box-shadow .3s ease, transform .2s ease;
 }
 .fab-order.is-ball .fab-lab { display: none; }
-.fab-order:active { transform: scale(.97); }
+.fab-order:active { transform: translateX(-50%) scale(.97); }
+.fab-order.is-ball:active { transform: scale(.97); }
 #s0:not(.active) .fab-order { display: none; }
 
 .tool-ico svg { width: 32px; height: 32px; display: block; }
@@ -539,7 +547,7 @@ body {
 <div class="shell">
   <aside class="side">
     <h1>首页改造 · 原型</h1>
-    <div class="ver">v2.4 · 底栏滚动隐 · 开单深灰</div>
+    <div class="ver">v2.6 · 三态标签 + 五宫格可配</div>
     <h2>角色视角</h2>
     <label class="on" data-g="role"><input type="radio" name="role" value="owner" checked /> 店主（门店业绩+客次）</label>
     <label data-g="role"><input type="radio" name="role" value="staff" /> 店员/店长（个人+提成掩码）</label>
@@ -551,8 +559,13 @@ body {
     <label class="on" data-g="pend"><input type="radio" name="pend" value="6" checked /> 6 · 单行+数据</label>
     <label data-g="pend"><input type="radio" name="pend" value="11" /> 11 · 尽头进列表</label>
     <h2>收款开通</h2>
-    <label class="on" data-g="pay"><input type="radio" name="pay" value="0" checked /> 未开通 → 第5=开通收款</label>
-    <label data-g="pay"><input type="radio" name="pay" value="1" /> 已开通 → 第5=挂单</label>
+    <label class="on" data-g="pay"><input type="radio" name="pay" value="0" checked /> 未开通 → 收款位=开通收款</label>
+    <label data-g="pay"><input type="radio" name="pay" value="1" /> 已开通 → 收款位=挂单</label>
+    <h2>五宫格 · 后台示意</h2>
+    <p class="note" style="margin:0 0 8px">从入口池勾选最多 5 项上首页；可锁位；未锁位按本机点击次数降序。</p>
+    <div id="toolPoolMount" class="tool-pool"></div>
+    <label style="margin-top:6px"><input type="checkbox" id="chkLockCard" checked /> 锁位：开卡固定第 3</label>
+    <button type="button" class="act" id="btnResetClicks" style="background:#444;margin-top:8px">清空点击热度</button>
     <h2>今日进首页</h2>
     <label class="on" data-g="first"><input type="radio" name="first" value="1" checked /> 今日首次 · 进首页</label>
     <label data-g="first"><input type="radio" name="first" value="0" /> 非首次 · 有单直达详情</label>
@@ -561,7 +574,7 @@ body {
     <label><input type="checkbox" id="chkApptEmpty" /> 预约 Tab 空态</label>
     <button type="button" class="act" id="btnReplayFab">重播 FAB 球态</button>
     <button type="button" class="act" id="btnCold" style="background:#444;margin-top:8px">模拟冷启动</button>
-    <p class="note">第3固定开卡（黑线 SVG）。详情引用订单详情原型。禁止推 GitLab。PRD：<a href="./首页改造-产品口径PRD.md">首页改造-产品口径PRD.md</a></p>
+    <p class="note">顾客/会员/散客三态标签；五宫格可后台配池+锁位+热度排序。详情引用订单详情原型。禁止推 GitLab。PRD：<a href="./首页改造-产品口径PRD.md">首页改造-产品口径PRD.md</a></p>
   </aside>
 
   <div>
@@ -724,14 +737,32 @@ body {
   const FLOOR_EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
   const FLOOR_MS = 340;
   const ICON_CARD = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="9" width="22" height="15" rx="2.5" stroke="#1A1A1A" stroke-width="1.6"/><path d="M5 13.5h22" stroke="#1A1A1A" stroke-width="1.6"/><path d="M9 18.5h6" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  const ICON_USER = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="12" r="5" stroke="#1A1A1A" stroke-width="1.6"/><path d="M7 25c1.8-4.2 5-6.5 9-6.5s7.2 2.3 9 6.5" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  const ICON_BOX = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 11l10-5 10 5v11l-10 5-10-5V11z" stroke="#1A1A1A" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 11l10 5 10-5M16 16v11" stroke="#1A1A1A" stroke-width="1.6"/></svg>';
+  const ICON_CHART = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 24V14M16 24V8M25 24v-7" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
   const EYE_OPEN = '<path d="M10 15C14.6024 15 18.3333 10 18.3333 10C18.3333 10 14.6024 5 10 5C5.3976 5 1.6667 10 1.6667 10C1.6667 10 5.3976 15 10 15Z" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 12.0833C11.1506 12.0833 12.0833 11.1506 12.0833 10C12.0833 8.8494 11.1506 7.9167 10 7.9167C8.8494 7.9167 7.9167 8.8494 7.9167 10C7.9167 11.1506 8.8494 12.0833 10 12.0833Z" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/>';
   const EYE_CLOSE = '<path d="M2.421 7C2.689 7.496 3.093 7.956 3.61 8.365C5.057 9.512 7.38 10.255 9.998 10.255C12.617 10.255 14.94 9.512 16.387 8.365C16.903 7.956 17.308 7.496 17.575 7" stroke="#333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.093 10.255L12.964 13.4" stroke="#333" stroke-width="1.5" stroke-linecap="round"/><path d="M15.619 9.179L18 11.48" stroke="#333" stroke-width="1.5" stroke-linecap="round"/><path d="M2 11.48L4.381 9.178" stroke="#333" stroke-width="1.5" stroke-linecap="round"/><path d="M7.021 13.4L7.892 10.255" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>';
 
+  const TOOL_CLICK_KEY = "home_tools5_clicks_v1";
+  const TOOL_POOL = [
+    { id: "flow", name: "订单流水", kind: "img", icon: "icon_new_home_liushui.png", go: "订单流水" },
+    { id: "appt", name: "预约", kind: "img", icon: "icon_new_home_appoint.png", go: "预约", badge: true },
+    { id: "card", name: "开卡", kind: "svg", svg: ICON_CARD, go: "开卡" },
+    { id: "verify", name: "验券", kind: "img", icon: "icon_new_home_verify.png", go: "验券" },
+    { id: "paygate", name: "开通收款 / 挂单", kind: "paygate", go: "paygate" },
+    { id: "member", name: "会员", kind: "svg", svg: ICON_USER, go: "会员" },
+    { id: "stock", name: "库存", kind: "svg", svg: ICON_BOX, go: "库存" },
+    { id: "report", name: "报表", kind: "svg", svg: ICON_CHART, go: "报表" },
+  ];
+  const TOOL_DEFAULT_SELECTED = ["flow", "appt", "card", "verify", "paygate"];
+
   const state = {
     role: "owner", shops: 1, pend: 6, pay: 0, firstToday: true, forecast: true,
     kpiOpen: false, eyeOn: false, folderTab: "flow",
-    flowExpand: 3, apptExpand: 3, detailFrom: "home", detailSeq: null
+    flowExpand: 3, apptExpand: 3, detailFrom: "home", detailSeq: null,
+    toolsSelected: TOOL_DEFAULT_SELECTED.slice(),
+    toolsLockCard: true, /* 开卡锁第 3 槽（index 2） */
   };
 
   const FLOW = [
@@ -752,18 +783,19 @@ body {
   ];
   let APPT = APPT_SEED.slice();
 
+  /* kind: member=开过卡；guest=散客；customer=顾客列表未开卡 */
   const PENDING = [
-    { seq: 112, when: "刚刚", name: "散客", items: [], mem: false, amt: "128", phone: "" },
-    { seq: 111, when: "10:32", name: "王小姐", items: ["锁色烫染"], mem: true, amt: "680", phone: "138****2618" },
-    { seq: 110, when: "10:18", name: "陈先生", items: ["经典剪发", "洗发"], mem: false, amt: "98", phone: "" },
-    { seq: 109, when: "09:55", name: "刘女士", items: ["头皮护理"], mem: true, amt: "268", phone: "139****8821" },
-    { seq: 108, when: "09:40", name: "散客", items: ["快捷开单"], mem: false, amt: "50", quick: true, phone: "" },
-    { seq: 107, when: "09:12", name: "赵姐", items: ["补染"], mem: true, amt: "320", phone: "137****1102" },
-    { seq: 106, when: "08:58", name: "周先生", items: ["洗发造型"], mem: false, amt: "88", phone: "" },
-    { seq: 105, when: "08:40", name: "何女士", items: ["烫发套餐", "护理"], mem: true, amt: "880", phone: "136****4455" },
-    { seq: 104, when: "昨天", name: "林先生", items: ["护理套餐"], mem: true, amt: "460", phone: "135****7788" },
-    { seq: 103, when: "昨天", name: "散客", items: ["剪发"], mem: false, amt: "78", phone: "" },
-    { seq: 102, when: "昨天", name: "吴姐", items: ["染发"], mem: true, amt: "520", phone: "133****9900" },
+    { seq: 112, when: "刚刚", name: "散客", items: [], kind: "guest", amt: "128", phone: "" },
+    { seq: 111, when: "10:32", name: "王小姐", items: ["锁色烫染"], kind: "member", amt: "680", phone: "13812342618" },
+    { seq: 110, when: "10:18", name: "陈先生", items: ["经典剪发", "洗发"], kind: "customer", amt: "98", phone: "13700001101" },
+    { seq: 109, when: "09:55", name: "刘女士", items: ["头皮护理"], kind: "member", amt: "268", phone: "13988218821" },
+    { seq: 108, when: "09:40", name: "散客", items: ["快捷开单"], kind: "guest", amt: "50", quick: true, phone: "" },
+    { seq: 107, when: "09:12", name: "赵姐", items: ["补染"], kind: "member", amt: "320", phone: "13709330933" },
+    { seq: 106, when: "08:58", name: "周先生", items: ["洗发造型"], kind: "customer", amt: "88", phone: "13644104410" },
+    { seq: 105, when: "08:40", name: "何女士", items: ["烫发套餐", "护理"], kind: "member", amt: "880", phone: "13644554555" },
+    { seq: 104, when: "昨天", name: "林先生", items: ["护理套餐"], kind: "member", amt: "460", phone: "13577887788" },
+    { seq: 103, when: "昨天", name: "散客", items: ["剪发"], kind: "guest", amt: "78", phone: "" },
+    { seq: 102, when: "昨天", name: "吴姐", items: ["染发"], kind: "member", amt: "520", phone: "13399009900" },
   ];
 
   function pendingSlice() { return PENDING.slice(0, Math.min(10, Math.max(0, state.pend))); }
@@ -804,8 +836,45 @@ body {
   function openDetail(seq, from) {
     state.detailSeq = seq; state.detailFrom = from;
     const frame = document.getElementById("detailFrame");
-    frame.src = "./订单详情-内嵌.html?embed=1&seq=" + encodeURIComponent(seq) + "&t=" + Date.now();
     goScreen("detail");
+    const url = new URL("./订单详情-内嵌.html", location.href);
+    url.searchParams.set("embed", "1");
+    url.searchParams.set("seq", String(seq));
+    url.searchParams.set("t", String(Date.now()));
+    // 优先 srcdoc：避免部分预览环境 iframe 相对中文路径加载失败导致白屏
+    const loadSrc = () => {
+      frame.removeAttribute("srcdoc");
+      frame.src = url.href;
+    };
+    frame.onload = null;
+    frame.onerror = () => {
+      frame.srcdoc = "<div style='padding:24px;font:14px/1.5 sans-serif;color:#333'>详情加载失败，请确认同目录存在「订单详情-内嵌.html」</div>";
+    };
+    fetch(url.href).then((res) => {
+      if (!res.ok) throw new Error(String(res.status));
+      return res.text();
+    }).then((html) => {
+      const baseHref = url.href.replace(/[^/]*$/, "");
+      let doc = html;
+      if (!/<base\s/i.test(doc)) {
+        doc = doc.replace(/<head([^>]*)>/i, '<head$1><base href="' + baseHref + '">');
+      }
+      // srcdoc 无 query：注入 embed/seq（标签名拆开写，避免 HTML 解析截断本页脚本）
+      const bootInject = "<scr" + "ipt>window.__HOME_OD_EMBED=1;window.__HOME_OD_SEQ="
+        + JSON.stringify(String(seq)) + ";</scr" + "ipt>";
+      doc = doc.replace(/<head([^>]*)>/i, "<head$1>" + bootInject);
+      doc = doc.replace(/<html([^>]*)>/i, (m, attrs) => {
+        if (/\bis-embed\b/.test(attrs)) return m;
+        if (/class\s*=/.test(attrs)) {
+          return "<html" + attrs.replace(/class\s*=\s*(['"])([^'"]*)\1/, function (_, q, cls) {
+            return "class=" + q + cls + " is-embed" + q;
+          });
+        }
+        return "<html" + attrs + ' class="is-embed">';
+      });
+      frame.removeAttribute("src");
+      frame.srcdoc = doc;
+    }).catch(loadSrc);
   }
   function handleDetailBack() {
     if (state.detailFrom === "home") goScreen("home");
@@ -885,13 +954,17 @@ body {
       itemsHtml = '<div class="sp-ticket__line">' + ticketLabel(items[0], true) + '</div><div class="sp-ticket__line2"><span>' + ticketLabel(items[1], items.length > 2) + '</span>' +
         (items.length > 1 ? '<span class="sp-ticket__count">' + items.length + "</span>" : "") + "</div>";
     }
-    const tag = '<span class="sp-tag ' + (p.mem ? "is-mem" : "is-guest") + '">' + (p.mem ? "会" : "散") + "</span>";
+    const kind = p.kind || (p.mem ? "member" : "guest");
+    let tag = "";
+    if (kind === "member") tag = '<span class="sp-tag is-mem">会</span>';
+    else if (kind === "guest") tag = '<span class="sp-tag is-guest">散</span>';
+    const named = kind === "member" || kind === "customer";
     return (
       '<i class="sp-ticket__stub" aria-hidden="true"></i>' +
       '<div class="sp-ticket__top"><div class="sp-ticket__seq">' + p.seq + '</div><div class="sp-ticket__when">' + p.when + "</div></div>" +
-      '<div class="sp-ticket__name' + (p.mem ? " is-link" : "") + '">' + p.name + "</div>" +
+      '<div class="sp-ticket__name' + (named ? " is-link" : "") + '">' + p.name + "</div>" +
       '<div class="sp-ticket__items">' + itemsHtml + "</div>" +
-      '<div class="sp-ticket__ft">' + tag + '<div class="sp-ticket__amt"><span class="sp-yen">¥</span>' + p.amt + "</div></div>"
+      '<div class="sp-ticket__ft' + (tag ? "" : " is-no-tag") + '">' + tag + '<div class="sp-ticket__amt"><span class="sp-yen">¥</span>' + p.amt + "</div></div>"
     );
   }
 
@@ -1277,26 +1350,114 @@ body {
     }
   }
 
+  function loadToolClicks() {
+    try { return JSON.parse(localStorage.getItem(TOOL_CLICK_KEY) || "{}") || {}; }
+    catch (e) { return {}; }
+  }
+  function saveToolClicks(map) {
+    try { localStorage.setItem(TOOL_CLICK_KEY, JSON.stringify(map)); } catch (e) { /* ignore */ }
+  }
+  function bumpToolClick(id) {
+    const map = loadToolClicks();
+    map[id] = (Number(map[id]) || 0) + 1;
+    saveToolClicks(map);
+    return map;
+  }
+  function toolById(id) { return TOOL_POOL.find((t) => t.id === id); }
+  function resolveToolItem(def) {
+    if (!def) return null;
+    if (def.kind === "paygate") {
+      return state.pay
+        ? { id: def.id, kind: "img", icon: "icon_new_home_guadan.png", name: "挂单", go: "挂单", badge: 0 }
+        : { id: def.id, kind: "img", icon: "icon_new_home_open_payment.png", name: "开通收款", go: "开通收款", badge: 0 };
+    }
+    const badge = def.badge ? 3 : 0;
+    return {
+      id: def.id, kind: def.kind, icon: def.icon, svg: def.svg,
+      name: def.name, go: def.go, badge,
+    };
+  }
+  /** 锁位优先，未锁位按点击次数降序，同分回落后台勾选序 */
+  function buildToolsOrder() {
+    const selected = state.toolsSelected.slice(0, 5);
+    if (!selected.length) return [];
+    const clicks = loadToolClicks();
+    const locks = {}; /* slotIndex -> id */
+    if (state.toolsLockCard && selected.includes("card")) locks[2] = "card";
+    const lockedIds = new Set(Object.values(locks));
+    const free = selected.filter((id) => !lockedIds.has(id));
+    free.sort((a, b) => {
+      const ca = Number(clicks[a]) || 0;
+      const cb = Number(clicks[b]) || 0;
+      if (cb !== ca) return cb - ca;
+      return selected.indexOf(a) - selected.indexOf(b);
+    });
+    let len = Math.min(5, selected.length);
+    if (locks[2] != null) len = Math.min(5, Math.max(len, 3));
+    const row = new Array(len).fill(null);
+    Object.keys(locks).forEach((k) => {
+      const i = +k;
+      if (i >= 0 && i < row.length && selected.includes(locks[i])) row[i] = locks[i];
+    });
+    let fi = 0;
+    for (let i = 0; i < row.length; i++) {
+      if (row[i]) continue;
+      if (fi < free.length) row[i] = free[fi++];
+    }
+    return row.filter(Boolean).map((id) => resolveToolItem(toolById(id))).filter(Boolean);
+  }
+  function renderToolPoolSide() {
+    const mount = document.getElementById("toolPoolMount");
+    if (!mount) return;
+    const clicks = loadToolClicks();
+    mount.innerHTML = TOOL_POOL.map((t) => {
+      const on = state.toolsSelected.includes(t.id);
+      const hits = Number(clicks[t.id]) || 0;
+      return '<label class="' + (on ? "on" : "") + '">' +
+        '<input type="checkbox" data-tool-id="' + t.id + '"' + (on ? " checked" : "") + " />" +
+        "<span>" + t.name + "</span>" +
+        '<span class="hits">' + hits + "次</span></label>";
+    }).join("");
+    mount.querySelectorAll('input[data-tool-id]').forEach((inp) => {
+      inp.addEventListener("change", () => {
+        const id = inp.getAttribute("data-tool-id");
+        if (inp.checked) {
+          if (state.toolsSelected.length >= 5) {
+            inp.checked = false;
+            toast("最多上首页 5 个入口");
+            return;
+          }
+          if (!state.toolsSelected.includes(id)) state.toolsSelected.push(id);
+        } else {
+          if (state.toolsSelected.length <= 1) {
+            inp.checked = true;
+            toast("至少保留 1 个入口");
+            return;
+          }
+          state.toolsSelected = state.toolsSelected.filter((x) => x !== id);
+        }
+        renderToolPoolSide();
+        renderTools();
+      });
+    });
+  }
   function renderTools() {
-    const appointBadge = 3;
-    const fifth = state.pay
-      ? { kind: "img", icon: "icon_new_home_guadan.png", name: "挂单", go: "挂单" }
-      : { kind: "img", icon: "icon_new_home_open_payment.png", name: "开通收款", go: "开通收款" };
-    const items = [
-      { kind: "img", icon: "icon_new_home_liushui.png", name: "订单流水", go: "订单流水" },
-      { kind: "img", icon: "icon_new_home_appoint.png", name: "预约", go: "预约", badge: appointBadge },
-      { kind: "svg", svg: ICON_CARD, name: "开卡", go: "开卡" },
-      { kind: "img", icon: "icon_new_home_verify.png", name: "验券", go: "验券" },
-      fifth,
-    ];
+    const items = buildToolsOrder();
     const root = document.getElementById("tools5");
     root.innerHTML = items.map((it) => {
       const badge = it.badge > 0 ? '<span class="tool-badge">' + (it.badge > 999 ? "999+" : it.badge) + "</span>" : "";
       const ico = it.kind === "svg" ? it.svg : '<img src="' + LIVE + it.icon + '" alt=""/>';
-      return '<button type="button" class="tool" data-go="' + it.go + '"><span class="tool-ico">' + ico + badge + '</span><span>' + it.name + "</span></button>";
+      return '<button type="button" class="tool" data-tool-id="' + it.id + '" data-go="' + it.go + '"><span class="tool-ico">' + ico + badge + '</span><span>' + it.name + "</span></button>";
     }).join("");
     root.querySelectorAll(".tool").forEach((btn) => {
-      btn.onclick = () => toast("→ " + btn.getAttribute("data-go"));
+      btn.onclick = () => {
+        const id = btn.getAttribute("data-tool-id");
+        const go = btn.getAttribute("data-go");
+        bumpToolClick(id);
+        toast("→ " + go);
+        renderToolPoolSide();
+        renderTools();
+      };
     });
   }
 
@@ -1372,8 +1533,22 @@ body {
       });
       renderFolder();
     };
+    const lockCard = document.getElementById("chkLockCard");
+    if (lockCard) {
+      lockCard.onchange = (e) => { state.toolsLockCard = e.target.checked; renderTools(); };
+    }
+    const btnReset = document.getElementById("btnResetClicks");
+    if (btnReset) {
+      btnReset.onclick = () => {
+        saveToolClicks({});
+        toast("已清空点击热度");
+        renderToolPoolSide();
+        renderTools();
+      };
+    }
     document.getElementById("btnReplayFab").onclick = () => { setFabBall(true); setTimeout(() => setFabBall(false), 700); };
     document.getElementById("btnCold").onclick = coldStart;
+    renderToolPoolSide();
   }
 
   function bindUi() {
