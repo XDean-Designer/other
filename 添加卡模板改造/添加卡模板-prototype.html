@@ -724,36 +724,36 @@
             <div class="pick-strip" id="validityGrid"></div>
             <div id="durationBox" class="duration-box hidden"></div>
             <div id="expireRow" class="expire-row hidden"></div>
-          </div>
+            </div>
           <div class="more-sec">
             <div class="entry-row">
               <span>赠送项目</span>
               <button type="button" class="icon-btn" onclick="openGiftSheet()" aria-label="添加">
                 <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
               </button>
-            </div>
-            <div class="summary-list" id="giftSummary"></div>
           </div>
+            <div class="summary-list" id="giftSummary"></div>
+        </div>
           <div class="more-sec" id="memberSec">
             <div class="entry-row">
               <span>设置会员价</span>
               <button type="button" class="icon-btn" onclick="openMemberSheet()" aria-label="添加">
                 <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              </button>
-            </div>
+          </button>
+        </div>
             <div class="summary-list" id="memberSummary"></div>
-          </div>
+        </div>
           <div class="more-sec">
             <div class="label-row"><div class="label weak">卡项说明</div></div>
             <textarea class="textarea" maxlength="100" placeholder="选填"></textarea>
+            </div>
           </div>
-        </div>
       </section>
-    </div>
+        </div>
 
     <div class="bottom-bar" id="bottomBar">
       <button class="btn-primary" type="button" onclick="save()">保存</button>
-    </div>
+        </div>
     <div class="safe-bottom"></div>
 
     <!-- 同层 sheet：列表更多 / 名称新增 -->
@@ -780,8 +780,8 @@
             </div>
           </div>
         </div>
-      </div>
-    </div>
+        </div>
+        </div>
 
     <div class="toast" id="toast"></div>
 
@@ -793,11 +793,11 @@
           <button type="button" class="cancel" onclick="closeGiftSheet()">取消</button>
           <span class="st">赠送项目</span>
           <button type="button" class="ok" onclick="confirmGiftSheet()">确认</button>
-        </div>
+            </div>
         <div class="sheet-tabs" id="giftTabs"></div>
         <div class="sheet-body" id="giftSheetBody"></div>
-      </div>
-    </div>
+          </div>
+        </div>
 
     <div class="mask" id="memberMask" onclick="if(event.target===this)closeMemberSheet()">
       <div class="sheet">
@@ -810,7 +810,7 @@
         <div class="sheet-tabs" id="memberTabs"></div>
         <div class="sheet-body" id="memberSheetBody"></div>
       </div>
-    </div>
+        </div>
 
     <div class="mask" id="dateMask" onclick="if(event.target===this)closeDateSheet()">
       <div class="sheet" style="max-height:none">
@@ -819,17 +819,17 @@
           <button type="button" class="cancel" onclick="closeDateSheet()">取消</button>
           <span class="st">选择到期日</span>
           <button type="button" class="ok" onclick="confirmDateSheet()">确定</button>
-        </div>
+            </div>
         <div class="date-cols">
           <div class="date-col" id="colY"></div>
           <div class="date-col" id="colM"></div>
           <div class="date-col" id="colD"></div>
+          </div>
+            </div>
+          </div>
+          </div>
         </div>
-      </div>
     </div>
-  </div>
-    </div>
-  </div>
 
   <script>
     const PLUS_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
@@ -1089,7 +1089,7 @@
     function renderTypes() {
       document.getElementById("typeGrid").innerHTML = TYPES.map(t =>
         `<button type="button" class="sel-card pick-card ${state.type === t ? "active" : ""}" onclick="pickType('${t}')">${t}</button>`
-      ).join("");
+        ).join("");
       ensureSelectedVisible("typeGrid");
     }
     function pickType(t) {

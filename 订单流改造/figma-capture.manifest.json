@@ -1,0 +1,21 @@
+{
+  "fileKey": "dpi2wtxHWEboP8TlY5stTc",
+  "nodeId": "4:120",
+  "port": 8772,
+  "basePath": "/%E8%AE%A2%E5%8D%95%E6%B5%81%E6%94%B9%E9%80%A0/%E8%AE%A2%E5%8D%95%E8%AF%A6%E6%83%85-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html",
+  "selector": "#frame",
+  "frameWidth": 390,
+  "gap": 80,
+  "fontFamily": "Noto Sans SC",
+  "bitmapPlaceholder": "#E8E8E8",
+  "iconsMustBeSvg": true,
+  "sliceBitmapsOnlyWhenUserAsks": true,
+  "screens": [
+    {
+      "capture": "detail-refund",
+      "name": "退单-订单详情",
+      "captureId": "cd317104-1f33-4614-9127-9cef9d5e58a3",
+      "delay": 2000
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+
+<style>
+/* 结构与视觉取自开单结账 2.0：价目表 sheet（spPriceMask / v2-price-card）、修改应付（coPayMask）、
+   修改单号（sucNoMask）、备注（remarkSheetMask）；日期为剑琅规范 ModalPopup/bottom */
+.addsheet__foot { padding: 10px 16px 28px; background: #fff; border-top: .5px solid #EDEDED; flex: none; }
+.addsheet__foot--dual { display: flex; gap: 10px; }
+.ws-btn {
+  flex: 1; height: 48px; border-radius: 12px; font-size: 16px; font-weight: 500; font-family: inherit;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; border: 0;
+}
+.ws-btn.sec { background: #fff; color: #F32F41; border: 1px solid #F32F41; }
+.ws-btn.main { background: #F32F41; color: #fff; }
+.ws-btn.main:disabled { background: #EDEDED; color: #C7C7CC; cursor: default; }
+
+.v2-page-tabs { display: flex; height: 48px; background: #fff; }
+.v2-page-tabs button {
+  flex: 1; border: 0; background: none; font-family: inherit; font-size: 16px;
+  color: #929292; cursor: pointer; position: relative;
+}
+.v2-page-tabs button.on { color: #1a1a1a; font-weight: 500; }
+.v2-page-tabs button.on::after {
+  content: ''; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: 32px; height: 3px; border-radius: 2px; background: #F32F41;
+}
+.v2-group-bar { background: #fff; padding: 8px 12px 10px; }
+.v2-group-seg { height: 32px; background: #F2F2F2; border-radius: 16px; padding: 2px; overflow: hidden; }
+.v2-group-scroll { display: flex; align-items: center; gap: 2px; height: 28px; overflow-x: auto; scrollbar-width: none; }
+.v2-group-scroll::-webkit-scrollbar { display: none; }
+.v2-group-tab {
+  flex: 0 0 auto; height: 28px; padding: 0 12px; border: 0; border-radius: 14px;
+  background: transparent; color: #6C7279; font-size: 13px; font-family: inherit; cursor: pointer; white-space: nowrap;
+}
+.v2-group-tab.on { background: #fff; color: #1a1a1a; font-weight: 600; }
+.v2-catalog { background: #fff; padding: 0 16px 12px; }
+.v2-cat-item { border-bottom: 1px solid rgba(0,0,0,.04); }
+.v2-cat-item.is-picking { background: #FFF7F5; margin: 0 -16px; padding: 0 16px; }
+.v2-cat-main { display: flex; align-items: center; gap: 12px; padding: 12px 0; min-height: 56px; }
+.v2-cat-info { flex: 1; min-width: 0; }
+.v2-cat-name { font-size: 15px; font-weight: 500; color: #1a1a1a; line-height: 22px; }
+.v2-cat-price { font-size: 15px; font-weight: 700; color: #929292; line-height: 18px; margin-top: 2px; }
+.v2-cat-price .yen { font-size: 12px; font-weight: 500; margin-right: 2px; }
+.v2-cat-right { flex-shrink: 0; display: flex; align-items: center; min-width: 72px; justify-content: flex-end; }
+.v2-add-btn {
+  width: 28px; height: 28px; border: none; border-radius: 50%; background: #F32F41; color: #fff;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+}
+.v2-add-btn svg, .sp-step__btn svg { width: 14px; height: 14px; display: block; pointer-events: none; }
+.sp-step { display: inline-flex; align-items: center; gap: 2px; }
+.sp-step__btn {
+  width: 26px; height: 26px; border: 1px solid #E5E5EA; border-radius: 50%; background: #fff; color: #1A1A1A;
+  display: grid; place-items: center; padding: 0; cursor: pointer;
+}
+.sp-step__btn:disabled { color: #C7C7CC; border-color: #EDEDED; cursor: default; }
+.sp-step__qty { min-width: 22px; text-align: center; font-size: 15px; font-weight: 600; color: #1A1A1A; }
+
+.paysheet__val {
+  display: flex; align-items: baseline; justify-content: center; gap: 4px;
+  min-height: 52px; padding: 16px 16px 18px; color: #333;
+}
+.paysheet__val .cur { font-size: 20px; font-weight: 500; }
+.paysheet__val .num { font-size: 34px; font-weight: 700; }
+.paysheet__keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px 28px; }
+.paysheet__keys .k {
+  height: 50px; border: 0; border-radius: 10px; background: #fff; font-family: inherit;
+  font-size: 22px; font-weight: 500; color: #333; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.paysheet__keys .k.tool { font-size: 16px; font-weight: 400; color: #666; }
+.paysheet__keys .k.is-ok { background: #F32F41; color: #fff; }
+.paysheet__keys .k svg { width: 22px; height: 22px; display: block; }
+.ws-pay .addsheet { background: #F7F7F7; }
+
+.sucno-field { display: flex; align-items: center; gap: 12px; background: #fff; padding: 0 16px; height: 56px; }
+.sucno-field .lbl { flex: none; font-size: 14px; color: #333; }
+.sucno-field input {
+  flex: 0 1 240px; min-width: 0; margin-left: auto; height: 36px; box-sizing: border-box;
+  border: 0; outline: none; background: #F7F7F7; border-radius: 8px; padding: 0 12px;
+  font-family: inherit; font-size: 16px; font-weight: 500; color: #333; text-align: right;
+}
+
+.remark-sheet__body { padding: 16px 20px 8px; }
+.remark-sheet__body textarea {
+  width: 100%; box-sizing: border-box; min-height: 100px; resize: none;
+  border: 1px solid #EEEEEE; border-radius: 12px; background: #FAFAFA;
+  padding: 12px; font-size: 15px; line-height: 1.5; color: #1a1a1a; font-family: inherit; outline: none; display: block;
+}
+.remark-sheet__body .remark-count { margin-top: 8px; text-align: right; font-size: 12px; color: #929292; }
+
+.ws-date-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px 4px; }
+.ws-date-head .m { font-size: 16px; font-weight: 500; color: #333; }
+.ws-date-head button {
+  width: 32px; height: 32px; border: 0; background: none; cursor: pointer; color: #333;
+  display: flex; align-items: center; justify-content: center;
+}
+.ws-date-head button:disabled { color: #D7D7D5; cursor: default; }
+.ws-date-head svg { width: 20px; height: 20px; }
+.ws-date-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 0; padding: 4px 12px 12px; }
+.ws-date-grid .wk { font-size: 12px; color: #929292; text-align: center; height: 24px; line-height: 24px; }
+.ws-date-grid button {
+  height: 40px; border: 0; background: none; border-radius: 8px; font-size: 15px; color: #333;
+  font-family: inherit; cursor: pointer;
+}
+.ws-date-grid button.is-today { color: #F32F41; font-weight: 600; }
+.ws-date-grid button.on { background: #F32F41; color: #fff; font-weight: 600; }
+.ws-date-grid button:disabled { color: #D7D7D5; cursor: default; }
+.ws-date-tip { font-size: 12px; color: #929292; text-align: center; padding: 0 20px 4px; }
+
+.ws-seg { display: flex; gap: 8px; padding: 12px 20px 4px; }
+.ws-seg button {
+  flex: 1; height: 36px; border-radius: 8px; border: 1px solid #D7D7D5; background: #fff;
+  font-size: 14px; color: #333; font-family: inherit; cursor: pointer;
+}
+.ws-seg button.on { border-color: #F32F41; color: #F32F41; background: #FFF2F2; font-weight: 500; }
+.ws-seg-lab { font-size: 12px; color: #929292; padding: 12px 20px 0; }
+</style>
+
+<div class="addsheet-mask" id="livePriceMask">
+  <div class="addsheet" role="dialog" aria-label="更换项目">
+    <div class="addsheet__head"><div class="addsheet__title" id="livePriceTitle">更换项目</div></div>
+    <div class="addsheet__body" id="livePriceBody" style="padding:0"></div>
+    <div class="addsheet__foot addsheet__foot--dual">
+      <button type="button" class="ws-btn sec" data-ws-close>取消</button>
+      <button type="button" class="ws-btn main" id="livePriceOk" disabled>确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="addsheet-mask ws-pay" id="liveAmtMask">
+  <div class="addsheet" role="dialog" aria-label="修改应付">
+    <div class="addsheet__head"><div class="addsheet__title" id="liveAmtTitle">修改应付</div></div>
+    <div class="addsheet__body" style="padding:0">
+      <div class="paysheet__val"><span class="cur">¥</span><span class="num" id="liveAmtNum">0</span></div>
+      <div class="paysheet__keys" id="liveAmtKeys">
+        <button type="button" class="k" data-k="1">1</button>
+        <button type="button" class="k" data-k="2">2</button>
+        <button type="button" class="k" data-k="3">3</button>
+        <button type="button" class="k" data-k="4">4</button>
+        <button type="button" class="k" data-k="5">5</button>
+        <button type="button" class="k" data-k="6">6</button>
+        <button type="button" class="k" data-k="7">7</button>
+        <button type="button" class="k" data-k="8">8</button>
+        <button type="button" class="k" data-k="9">9</button>
+        <button type="button" class="k" data-k=".">.</button>
+        <button type="button" class="k" data-k="0">0</button>
+        <button type="button" class="k" data-k="del" aria-label="退格"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h10.5A1.5 1.5 0 0121 5.5v13a1.5 1.5 0 01-1.5 1.5H9L3 12l6-8z"/><path d="M12 9.5l5 5M17 9.5l-5 5"/></svg></button>
+        <button type="button" class="k tool" data-k="clear">清零</button>
+        <button type="button" class="k tool" data-k="cancel">取消</button>
+        <button type="button" class="k tool is-ok" data-k="ok">确定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="addsheet-mask" id="liveManualMask">
+  <div class="addsheet" role="dialog" aria-label="手工单号">
+    <div class="addsheet__head"><div class="addsheet__title">手工单号</div></div>
+    <div class="addsheet__body" style="padding:0">
+      <label class="sucno-field"><span class="lbl">单号</span>
+        <input id="liveManualInput" type="text" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="请输入单号" /></label>
+    </div>
+    <div class="addsheet__foot addsheet__foot--dual">
+      <button type="button" class="ws-btn sec" data-ws-close>取消</button>
+      <button type="button" class="ws-btn main" id="liveManualOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="addsheet-mask" id="liveDateMask">
+  <div class="addsheet" role="dialog" aria-label="开单日期">
+    <div class="addsheet__head"><div class="addsheet__title">开单日期</div></div>
+    <div class="addsheet__body" style="padding:0">
+      <div class="ws-date-head">
+        <button type="button" id="liveDatePrev" aria-label="上个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <span class="m" id="liveDateMonth">2026年12月</span>
+        <button type="button" id="liveDateNext" aria-label="下个月"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="ws-date-grid" id="liveDateGrid"></div>
+      <div class="ws-date-tip">仅可选择上月 1 日至今天</div>
+    </div>
+    <div class="addsheet__foot addsheet__foot--dual">
+      <button type="button" class="ws-btn sec" data-ws-close>取消</button>
+      <button type="button" class="ws-btn main" id="liveDateOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="addsheet-mask" id="liveRemarkMask">
+  <div class="addsheet" role="dialog" aria-label="备注">
+    <div class="addsheet__head"><div class="addsheet__title">备注</div></div>
+    <div class="addsheet__body" style="padding:0">
+      <div class="remark-sheet__body">
+        <textarea id="liveRemarkInput" maxlength="100" placeholder="请输入备注（100字以内）"></textarea>
+        <div class="remark-count" id="liveRemarkCount">0/100</div>
+      </div>
+    </div>
+    <div class="addsheet__foot">
+      <button type="button" class="ws-btn main" id="liveRemarkOk" style="width:100%">完成</button>
+    </div>
+  </div>
+</div>

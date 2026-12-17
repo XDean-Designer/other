@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
+  <!-- 方案 B1 · 无信息：message 线稿 + 双短横（iOS 克制） -->
+  <path stroke="#2C2C2E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"
+        d="M8.5 22.5c0-7.18 6.94-13 15.5-13s15.5 5.82 15.5 13-6.94 13-15.5 13c-1.72 0-3.36-.24-4.88-.68L9.2 38.2c-.55.28-1.15-.28-.92-.85l2.05-5.1C9.28 30.3 8.5 26.55 8.5 22.5z"/>
+  <path stroke="#2C2C2E" stroke-width="2.2" stroke-linecap="round" d="M18 20.2h12"/>
+  <path stroke="#2C2C2E" stroke-width="2.2" stroke-linecap="round" d="M18 25.2h12"/>
+</svg>

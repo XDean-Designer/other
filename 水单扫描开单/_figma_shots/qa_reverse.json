@@ -1,0 +1,183 @@
+[
+  {
+    "case": "gms_confirm",
+    "data": {
+      "payable": 30,
+      "linePrice": 68,
+      "pay": null,
+      "member": null,
+      "hasCard": false,
+      "btnText": "请补齐必填项",
+      "btnDisabled": true,
+      "miss": [
+        "请选择支付方式"
+      ],
+      "roles": [
+        {
+          "label": "发型师",
+          "raw": "小张",
+          "staff": "小张",
+          "req": true
+        },
+        {
+          "label": "技师",
+          "raw": "",
+          "staff": null,
+          "req": false
+        },
+        {
+          "label": "助理",
+          "raw": "",
+          "staff": null,
+          "req": false
+        }
+      ]
+    }
+  },
+  {
+    "case": "gms_click_incomplete_stays",
+    "data": {
+      "bill2on": false,
+      "confirmOn": true
+    }
+  },
+  {
+    "case": "gms_after_pay",
+    "data": {
+      "miss": [],
+      "btnDisabled": false,
+      "btnText": "去结算"
+    }
+  },
+  {
+    "case": "gms_bill2",
+    "data": {
+      "onBill2": true,
+      "s6": "screen active cust-guest",
+      "guestDisp": "block",
+      "memberDisp": "none",
+      "guestNm": "散客",
+      "payWay": "微信",
+      "coPay": "30.00",
+      "linePay": "68.00",
+      "itemPrice": "¥68.00",
+      "remark": "纸单号 0005595；男孩洗剪吹，会员卡享8折；洗剪吹固定减5元；折扣格8折",
+      "staff": "小张"
+    }
+  },
+  {
+    "case": "jjf_confirm",
+    "data": {
+      "hasCard": true,
+      "cardNo": "25",
+      "member": null,
+      "pay": "card",
+      "payable": 68,
+      "miss": [
+        "请从顾客列表选择会员（卡号 25）",
+        "设计师未选员工（纸面「①」）",
+        "助理未选员工（纸面「秦」）"
+      ],
+      "btnDisabled": true,
+      "roles": [
+        {
+          "label": "设计师",
+          "raw": "①",
+          "staff": null,
+          "req": true
+        },
+        {
+          "label": "助理",
+          "raw": "秦",
+          "staff": null,
+          "req": true
+        },
+        {
+          "label": "技师",
+          "raw": "",
+          "staff": null,
+          "req": false
+        }
+      ]
+    }
+  },
+  {
+    "case": "jjf_sequential_labels",
+    "data": [
+      {
+        "label": "大工",
+        "raw": "①",
+        "req": true
+      },
+      {
+        "label": "中工",
+        "raw": "秦",
+        "req": true
+      },
+      {
+        "label": "技师",
+        "raw": "",
+        "req": false
+      }
+    ]
+  },
+  {
+    "case": "gms_role_rows",
+    "data": [
+      "项 项 洗剪吹 ¥68.00 ›",
+      "纸面 勾选「剪发」；备注「男孩洗剪吹」",
+      "发型师 小张 小张 ›",
+      "技师 —",
+      "助理 —",
+      "行应付 ¥68.00 ›",
+      "支付 请选择 ›",
+      "备注 纸单号 0005595；男孩洗剪吹，会员卡享8折；洗剪吹固定减5元；折扣格8折 ›"
+    ]
+  },
+  {
+    "case": "jjf_bill2_amounts",
+    "data": {
+      "coPay": "68.00",
+      "linePay": "68.00",
+      "itemPrice": "¥68.00",
+      "payWay": "会员卡支付",
+      "cardsText": "会员卡 1 张 展开所有卡项",
+      "opsBg": "rgba(0, 0, 0, 0)"
+    }
+  },
+  {
+    "case": "jjf_bill2_staff_collapse",
+    "data": "林屿森 · 何苏叶"
+  },
+  {
+    "case": "pick_cust_screen",
+    "data": {
+      "on": true,
+      "title": "选择顾客"
+    }
+  },
+  {
+    "case": "sample_switch_station",
+    "data": {
+      "sample": "gms",
+      "mode": "mapped",
+      "combo": "发型师|技师|助理",
+      "gmsDec": "mapped"
+    }
+  },
+  {
+    "case": "prd_amount_rule_check",
+    "data": {
+      "gms": {
+        "orderAnchor": 30,
+        "linePrice": 68,
+        "note": "应付锚30 vs 行价68"
+      },
+      "jjf": {
+        "orderAnchor": null,
+        "linePrice": 68,
+        "note": "无合计则应付=行价"
+      }
+    }
+  }
+]

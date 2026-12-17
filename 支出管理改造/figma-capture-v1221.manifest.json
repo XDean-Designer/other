@@ -1,0 +1,28 @@
+{
+  "fileKey": "WLP2Zb4D69j7d81QDv84uI",
+  "nodeId": "0:1",
+  "port": 8765,
+  "basePath": "/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html",
+  "selector": "#device",
+  "frameWidth": 390,
+  "gap": 80,
+  "fontFamily": "Noto Sans SC",
+  "bitmapPlaceholder": "#E8E8E8",
+  "promptId": "9281e471-7dee-40a4-9c12-091e43d17485",
+  "screens": [
+    { "capture": "home", "name": "01-明细首页", "captureId": "6e02069a-2131-4025-9e26-5ea92f000877", "delay": 1500 },
+    { "capture": "type", "name": "02-选择类型Sheet", "captureId": "76cc86c4-0aa0-470f-824e-6a71cab232bc", "delay": 2500 },
+    { "capture": "book", "name": "03-记一笔Sheet", "captureId": "98bcdacd-c4fd-4805-80c6-dd22f77e8916", "delay": 2500 },
+    { "capture": "date", "name": "04-日期选择Sheet", "captureId": "772e1e36-74c5-4767-9b47-c30970aee07e", "delay": 3500 },
+    { "capture": "remark", "name": "05-备注Sheet", "captureId": "9aac2fde-406c-4650-8bb1-ad58cfb8b512", "delay": 3500 },
+    { "capture": "detail", "name": "06-支出详情", "captureId": "91e3e265-60da-47d9-b06d-879a8d295bda", "delay": 1500 },
+    { "capture": "del", "name": "07-删除确认Dialog", "captureId": "bf201e5c-0bfa-472d-bbd0-08c476527491", "delay": 2500 },
+    { "capture": "stats", "name": "08-统计", "captureId": "109ad480-a578-4563-9895-1f96a00607b4", "delay": 3500 },
+    { "capture": "day", "name": "09-当日明细Sheet", "captureId": "7fd80331-e891-4919-a874-8d8b6c532dc0", "delay": 3500 },
+    { "capture": "rank-all", "name": "10-全部排行", "captureId": "6dac676c-0e93-4624-a167-657a55c2319d", "delay": 1500 },
+    { "capture": "rank-cat", "name": "11-分类流水", "captureId": "99585a21-6422-4f70-8e87-081460efeb68", "delay": 1500 },
+    { "capture": "sort", "name": "12-分类管理", "captureId": "1c754d46-3f80-46be-ac88-a4e772113ae8", "delay": 1500 },
+    { "capture": "sort-edit", "name": "13-编辑分类Dialog", "captureId": "09cfd48b-c583-4aa9-bccf-20a436e4b00a", "delay": 2500 },
+    { "capture": "sort-add", "name": "14-新增分类Dialog", "captureId": "e058d93a-d3c3-48cb-b0ba-e153b0276f4d", "delay": 2500 }
+  ]
+}

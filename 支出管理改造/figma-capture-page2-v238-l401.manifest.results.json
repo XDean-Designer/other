@@ -1,0 +1,15 @@
+{
+  "finishedAt": "2026-12-16T10:18:54.225Z",
+  "results": [
+    {
+      "capture": "stats-kit",
+      "name": "L4-01 统计（含估算标识）",
+      "captureId": "8b8681be-5883-4d59-b35b-ff9d14579685",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=stats-kit",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 11024
+    }
+  ]
+}

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>首页 · 通用助手 · 全屏</title>
+  <style>
+    .proto-side { font-family: "Source Han Sans SC", "PingFang SC", sans-serif; }
+    .device-frame { position: relative; background: #fff; }
+    .aa-root {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      background: #fff;
+    }
+    .aa-header {
+      position: relative; height: 44px; flex-shrink: 0;
+      margin-top: 44px; /* 状态栏占位 */
+      background: #fff; border-bottom: 0;
+      display: flex; align-items: center; justify-content: flex-start;
+      padding: 0 16px; padding-right: 48px;
+    }
+    .aa-title-bar {
+      display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;
+      font-size: 16px; font-weight: 700; color: #1A1A1A; text-align: left;
+    }
+    .aa-title-ico {
+      width: 28px; height: 28px; flex-shrink: 0; display: block;
+      object-fit: contain; border-radius: 6px;
+    }
+    .aa-close {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      width: 32px; height: 32px; border: 0; background: transparent;
+      border-radius: 8px; cursor: pointer;
+      display: grid; place-items: center; color: #1A1A1A;
+    }
+    .aa-close:active { background: rgba(0,0,0,.05); }
+    .aa-close svg { display: block; }
+    .aa-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .aa-chat-scroll {
+      flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
+      padding: 16px 16px 8px;
+    }
+    .aa-hint {
+      display: flex; align-items: center; gap: 10px; height: 28px; margin-bottom: 12px;
+    }
+    .aa-hint__line { flex: 1; height: 1px; background: rgba(98, 98, 98, .35); }
+    .aa-hint__txt { font-size: 12px; color: #929292; white-space: nowrap; }
+    .aa-suggest-card { background: transparent; padding: 4px 0 12px; }
+    .aa-suggest-card__title {
+      padding: 0 2px 14px; font-size: 15px; font-weight: 600; color: #1A1A1A;
+    }
+    .aa-guess-row {
+      margin: 0 0 12px; padding: 8px 12px;
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 14px; font-weight: 400; color: #8A8A8A; line-height: 1.4;
+      border: 1px solid #E8E8E8; background: #F7F7F7;
+      border-radius: 6px; width: fit-content; max-width: 100%;
+      text-align: left; cursor: pointer; box-shadow: none;
+    }
+    .aa-guess-row:last-child { margin-bottom: 0; }
+    .aa-guess-row:active { background: #F0F0F0; }
+    .aa-chip__lab { flex: 0 1 auto; min-width: 0; text-align: left; }
+    .aa-chip__go {
+      width: 14px; height: 14px; flex-shrink: 0;
+      border: none; background: transparent; border-radius: 0;
+      display: grid; place-items: center; color: #9A9A9A;
+    }
+    .aa-chip__go svg { display: block; width: 14px; height: 14px; }
+    .aa-msg-list { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+    .aa-user {
+      align-self: flex-end; max-width: 82%;
+      padding: 10px 14px; background: #FFCCD0; color: #1A1A1A;
+      font-size: 15px; line-height: 1.45; white-space: pre-wrap;
+      border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    .aa-assistant {
+      align-self: flex-start; max-width: 92%;
+      padding: 0; background: transparent; color: #333;
+      font-size: 15px; line-height: 1.55; white-space: pre-wrap;
+    }
+    .aa-chips {
+      align-self: stretch; max-width: 100%;
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 12px; margin-top: 10px;
+    }
+    .aa-chip {
+      width: fit-content; max-width: 100%;
+      border: 1px solid #E8E8E8; background: #F7F7F7;
+      border-radius: 6px; padding: 8px 12px;
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 14px; font-weight: 400; line-height: 1.4;
+      color: #8A8A8A; cursor: pointer; text-align: left;
+      box-shadow: none;
+    }
+    .aa-chip:active { background: #F0F0F0; }
+    .aa-thinking {
+      align-self: flex-start; display: flex; align-items: center; gap: 8px;
+      min-height: 33px; padding: 2px 0;
+    }
+    .aa-thinking__bot {
+      width: 28px; height: 28px; flex-shrink: 0; display: block; object-fit: contain;
+    }
+    .aa-thinking__lab { font-size: 12px; color: #929292; font-weight: 500; }
+    .aa-bottom {
+      flex-shrink: 0;
+      padding: 0 12px 16px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, transparent, #fff 24%);
+    }
+    .aa-idle-bar {
+      height: 52px; border-radius: 25px; background: #fff;
+      border: .5px solid rgba(60, 60, 67, .12);
+      display: flex; align-items: center; padding: 0 10px; gap: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.06);
+    }
+    .aa-idle-bar img.ico { width: 26px; height: 26px; flex-shrink: 0; display: block; }
+    .aa-idle-bar .hold {
+      flex: 1; text-align: center; font-size: 16px; font-weight: 600; color: #1A1A1A;
+      border: 0; background: transparent; cursor: pointer; padding: 0;
+    }
+    .aa-plus {
+      width: 26px; height: 26px; flex-shrink: 0; border: 0; background: transparent; padding: 0; cursor: pointer;
+    }
+    .toast {
+      position: absolute; left: 50%; bottom: 88px; transform: translateX(-50%);
+      background: rgba(0,0,0,.78); color: #fff; font-size: 12px;
+      padding: 8px 14px; border-radius: 8px; z-index: 60;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.on { opacity: 1; }
+    .status-bar {
+      position: absolute; left: 0; right: 0; top: 0; height: 44px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px 0; font-size: 15px; font-weight: 600; color: #1a1a1a;
+      pointer-events: none; z-index: 2;
+    }
+    html.capture-mode, html.capture-mode body {
+      background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important;
+    }
+    html.capture-mode body > div {
+      display: block !important; max-width: none !important; margin: 0 !important; padding: 0 !important; gap: 0 !important;
+    }
+    html.capture-mode .proto-side { display: none !important; }
+    html.capture-mode #device {
+      margin: 0 !important; width: 390px !important; height: 844px !important;
+      border-radius: 0 !important; box-shadow: none !important;
+    }
+    html.capture-mode .toast { display: none !important; }
+  </style>
+</head>
+<body class="bg-[#e8e8ec]" style="margin:0;min-height:100vh;background:#e8e8ec;padding:32px 12px;box-sizing:border-box;">
+  <div style="margin:0 auto;display:flex;max-width:960px;flex-direction:row;flex-wrap:wrap;gap:24px;align-items:flex-start;">
+    <aside class="proto-side" style="flex:1;min-width:220px;font-size:13px;line-height:1.55;color:#444;">
+      <span style="display:inline-block;margin-bottom:8px;border-radius:999px;background:#111;color:#fff;font-size:11px;padding:2px 8px;">原型 · 首页全屏</span>
+      <h1 style="margin:0 0 8px;font-size:18px;font-weight:500;color:#111;">通用助手 · 全屏</h1>
+      <p style="margin:0 0 8px;">首页底 Tab「AI」入口。会话 = <code>agent.general</code>，与消息中心贴签 /「通用助手」行<strong>同一会话</strong>。UI 对齐消息中心 80% sheet 内 Agent；右上关闭；无底 Tab。</p>
+      <p style="margin:0 0 4px;"><a style="color:#2563eb" href="./消息中心-AI助手-方案原型.html">← 消息中心原型</a></p>
+      <p style="margin:0;color:#888;"><a style="color:#2563eb" href="./PRD-消息中心AI助手.md">PRD v1.13</a></p>
+    </aside>
+
+    <div class="device-frame" id="device" style="margin:0 auto;width:390px;height:844px;flex-shrink:0;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.18);">
+      <div class="status-bar" aria-hidden="true">
+        <span>9:41</span>
+        <span style="display:flex;gap:6px;align-items:center;font-size:12px;opacity:.85;">●●● ▮</span>
+      </div>
+      <div class="aa-root">
+        <header class="aa-header">
+          <div class="aa-title-bar">
+            <img class="aa-title-ico" src="./assets/ic_edge_capsule_bot.png" alt="" aria-hidden="true" />
+            <span>通用助手</span>
+          </div>
+          <button type="button" class="aa-close" id="aaClose" aria-label="关闭">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+              <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </header>
+        <div class="aa-chat">
+          <div class="aa-chat-scroll" id="aaChatScroll">
+            <div id="aaEmpty">
+              <div class="aa-hint">
+                <span class="aa-hint__line"></span>
+                <span class="aa-hint__txt">下滑可查看历史会话</span>
+                <span class="aa-hint__line"></span>
+              </div>
+              <div class="aa-suggest-card" id="aaSuggestCard">
+                <div class="aa-suggest-card__title">您可以这么问我哟～</div>
+              </div>
+            </div>
+            <div class="aa-msg-list" id="aaMsgList" hidden></div>
+          </div>
+        </div>
+        <div class="aa-bottom" id="aaBottom">
+          <div class="aa-idle-bar" id="aaIdleBar">
+            <img class="ico" src="./assets/ic_ai_agent_keyboard.png" alt="">
+            <button type="button" class="hold" id="holdBtn">按住说话</button>
+            <button type="button" class="aa-plus" id="aaPlus" aria-label="添加">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                <circle cx="10.75" cy="10.75" r="10" stroke="#1A1A1A" stroke-width="1.5"/>
+                <path d="M10.75 6.75v8M6.75 10.75h8" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+<script>
+const AGENT = {
+  id: "general",
+  title: "通用助手",
+  open: "我看到门店运营有待确认、顾客接待有剑琅美遇差评（运营优先）。你更想先处理哪一块？也可以直接问我今天店里怎么样。",
+  chips: [
+    { label: "先看门店运营", reply: "已切换到门店运营视角（示意）：今天还有 3 单 C 端自助待确认，最早一单已超过 20 分钟。" },
+    { label: "先看顾客接待", reply: "已切换到顾客接待视角（示意）：有 1 条剑琅美遇差评待回复。" },
+    { label: "今天店里怎么样", reply: "今日概况（示意）：实收 ¥360（不含卡耗，已扣退款）· C端待确认 3 · 预约待确认 1 · 美遇差评待回 1。" },
+  ],
+};
+const session = [];
+let aaThinkTimer = null;
+
+function toast(t) {
+  const el = document.getElementById("toast");
+  el.textContent = t;
+  el.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+const AA_CHIP_GO =
+  '<span class="aa-chip__go" aria-hidden="true">' +
+  '<svg width="14" height="14" viewBox="0 0 14 14" fill="none">' +
+  '<path d="M3.5 10.5L10.5 3.5M10.5 3.5H5.2M10.5 3.5V8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+  "</svg></span>";
+
+function aaTaskCardHtml(label) {
+  return `<span class="aa-chip__lab">${label}</span>${AA_CHIP_GO}`;
+}
+function scrollAaChat() {
+  const scroll = document.getElementById("aaChatScroll");
+  if (scroll) scroll.scrollTop = scroll.scrollHeight;
+}
+function clearAaThinking() {
+  clearTimeout(aaThinkTimer);
+  aaThinkTimer = null;
+  const el = document.getElementById("aaThinking");
+  if (el) el.remove();
+}
+function appendAaAssistant(text) {
+  const host = document.getElementById("aaMsgList");
+  if (!host || !text) return;
+  const asst = document.createElement("div");
+  asst.className = "aa-assistant";
+  asst.textContent = text;
+  host.appendChild(asst);
+  scrollAaChat();
+}
+function appendAaUser(text) {
+  const host = document.getElementById("aaMsgList");
+  if (!host || !text) return;
+  const el = document.createElement("div");
+  el.className = "aa-user";
+  el.textContent = text;
+  host.appendChild(el);
+  scrollAaChat();
+}
+function showAaThinking(onDone) {
+  clearAaThinking();
+  const host = document.getElementById("aaMsgList");
+  if (!host) {
+    if (onDone) onDone();
+    return;
+  }
+  const row = document.createElement("div");
+  row.className = "aa-thinking";
+  row.id = "aaThinking";
+  row.innerHTML =
+    '<img class="aa-thinking__bot" src="./assets/ic_ai_thinking_bot_hop.gif?v=5" width="28" height="28" alt="" />' +
+    '<span class="aa-thinking__lab">思考中</span>';
+  host.appendChild(row);
+  scrollAaChat();
+  const lab = row.querySelector(".aa-thinking__lab");
+  const steps = ["思考中", "搜索中", "处理中"];
+  let i = 0;
+  const tick = () => {
+    i += 1;
+    if (i < steps.length) {
+      if (lab) lab.textContent = steps[i];
+      aaThinkTimer = setTimeout(tick, 1000);
+    } else if (onDone) {
+      aaThinkTimer = setTimeout(() => {
+        clearAaThinking();
+        onDone();
+      }, 400);
+    }
+  };
+  aaThinkTimer = setTimeout(tick, 1000);
+}
+function appendAaChips() {
+  const host = document.getElementById("aaMsgList");
+  if (!host) return;
+  const wrap = document.createElement("div");
+  wrap.className = "aa-chips";
+  AGENT.chips.forEach((c, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "aa-chip";
+    btn.innerHTML = aaTaskCardHtml(c.label);
+    btn.onclick = () => onChip(i);
+    wrap.appendChild(btn);
+  });
+  host.appendChild(wrap);
+  scrollAaChat();
+}
+function fillAaEmptySuggest() {
+  const card = document.getElementById("aaSuggestCard");
+  if (!card) return;
+  card.innerHTML = `<div class="aa-suggest-card__title">您可以这么问我哟～</div>`;
+  AGENT.chips.forEach((c, i) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "aa-guess-row";
+    row.innerHTML = aaTaskCardHtml(c.label);
+    row.onclick = () => onChip(i);
+    card.appendChild(row);
+  });
+}
+function bootOpen() {
+  const empty = document.getElementById("aaEmpty");
+  const list = document.getElementById("aaMsgList");
+  empty.hidden = true;
+  list.hidden = false;
+  list.innerHTML = "";
+  appendAaAssistant(AGENT.open);
+  appendAaChips();
+  session.forEach((m) => {
+    if (m.role === "me") appendAaUser(m.text);
+    else appendAaAssistant(m.text);
+  });
+}
+function onChip(i) {
+  const c = AGENT.chips[i];
+  const empty = document.getElementById("aaEmpty");
+  const list = document.getElementById("aaMsgList");
+  if (empty && !empty.hidden) {
+    empty.hidden = true;
+    list.hidden = false;
+    list.innerHTML = "";
+  }
+  session.push({ role: "me", text: c.label });
+  appendAaUser(c.label);
+  showAaThinking(() => {
+    session.push({ role: "bot", text: c.reply });
+    appendAaAssistant(c.reply);
+  });
+}
+
+fillAaEmptySuggest();
+bootOpen();
+
+document.getElementById("aaClose").onclick = () => toast("关闭 · 返回首页（示意）");
+document.getElementById("holdBtn").onclick = () => toast("按住说话（示意，复用现网 Agent）");
+document.getElementById("aaPlus").onclick = () => toast("更多（示意）");
+document.querySelector(".aa-idle-bar .ico").addEventListener("click", () => toast("键盘输入（示意）"));
+
+(function applyCapture() {
+  const cap = new URLSearchParams(location.search).get("capture");
+  if (!cap) return;
+  document.documentElement.classList.add("capture-mode");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "finishedAt": "2026-12-15T02:24:00.062Z",
+  "results": [
+    {
+      "capture": "stats",
+      "name": "08-统计",
+      "captureId": "b99fad65-907f-4a0b-9e0c-ecad76552225",
+      "pageUrl": "http://127.0.0.1:8765/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=stats",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 16135
+    },
+    {
+      "capture": "rank-all",
+      "name": "10-全部排行",
+      "captureId": "4ab5f679-1a09-4159-b7e9-75d515278b96",
+      "pageUrl": "http://127.0.0.1:8765/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=rank-all",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 11928
+    },
+    {
+      "capture": "rank-cat",
+      "name": "11-分类流水",
+      "captureId": "de68dbbd-9ab7-4d65-b5cc-afb042dec724",
+      "pageUrl": "http://127.0.0.1:8765/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=rank-cat",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 8716
+    }
+  ]
+}

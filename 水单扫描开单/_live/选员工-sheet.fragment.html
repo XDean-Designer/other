@@ -1,0 +1,48 @@
+
+<style>
+.addsheet-mask {
+  position: absolute; inset: 0; background: rgba(0,0,0,.45);
+  display: none; align-items: flex-end; z-index: 80;
+}
+.addsheet-mask.on { display: flex; }
+.addsheet {
+  width: 100%; background: #fff; border-radius: 16px 16px 0 0;
+  max-height: 78%; display: flex; flex-direction: column;
+}
+.addsheet__head {
+  height: 52px; display: flex; align-items: center; justify-content: center;
+  border-bottom: .5px solid #EDEDED; flex: none;
+}
+.addsheet__title { font-size: 16px; font-weight: 600; }
+.addsheet__body {
+  overflow: auto; padding: 0 0 calc(8px + 18px); flex: 1; min-height: 0;
+}
+.sp-pick-row {
+  width: 100%; min-height: 64px; border: 0; border-bottom: .5px solid #F0F0F0;
+  background: #fff; display: flex; align-items: center; gap: 12px; padding: 10px 20px;
+  font-family: inherit; cursor: pointer; text-align: left;
+}
+.sp-pick-row.is-on { background: #FFF2F2; }
+.sp-pick-row__av {
+  width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; display: block;
+}
+.sp-pick-row__meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sp-pick-row__nm { font-size: 16px; color: #1a1a1a; font-weight: 500; }
+.sp-pick-row__role { font-size: 12px; color: #929292; }
+</style>
+<div class="addsheet-mask" id="liveStaffMask">
+  <div class="addsheet" role="dialog" aria-label="修改服务员工">
+    <div class="addsheet__head"><div class="addsheet__title" id="liveStaffTitle">修改服务员工</div></div>
+    <div id="liveStaffRoleWrap" hidden>
+      <div class="ws-seg-lab">工位</div>
+      <div class="ws-seg" id="liveStaffRoleSeg"></div>
+    </div>
+    <div class="addsheet__body" id="liveStaffBody">
+    <button type="button" class="sp-pick-row" data-sid="st0" data-sname="顾清扬"><img class="sp-pick-row__av" src="_live/billing-assets/emp-avatars/man-e.jpg" alt="" /><span class="sp-pick-row__meta"><span class="sp-pick-row__nm">顾清扬</span><span class="sp-pick-row__role">店主</span></span></button>
+    <button type="button" class="sp-pick-row" data-sid="st1" data-sname="林屿森"><img class="sp-pick-row__av" src="_live/billing-assets/emp-avatars/man-a.jpg" alt="" /><span class="sp-pick-row__meta"><span class="sp-pick-row__nm">林屿森</span><span class="sp-pick-row__role">美容师</span></span></button>
+    <button type="button" class="sp-pick-row" data-sid="st2" data-sname="何苏叶"><img class="sp-pick-row__av" src="_live/billing-assets/emp-avatars/woman-a.jpg" alt="" /><span class="sp-pick-row__meta"><span class="sp-pick-row__nm">何苏叶</span><span class="sp-pick-row__role">店长</span></span></button>
+    <button type="button" class="sp-pick-row" data-sid="st3" data-sname="阿Ken"><img class="sp-pick-row__av" src="_live/billing-assets/emp-avatars/man-b.jpg" alt="" /><span class="sp-pick-row__meta"><span class="sp-pick-row__nm">阿Ken</span><span class="sp-pick-row__role">美容师</span></span></button>
+    <button type="button" class="sp-pick-row" data-sid="st4" data-sname="Lisa"><img class="sp-pick-row__av" src="_live/billing-assets/emp-avatars/woman-b.jpg" alt="" /><span class="sp-pick-row__meta"><span class="sp-pick-row__nm">Lisa</span><span class="sp-pick-row__role">美甲师</span></span></button>
+    </div>
+  </div>
+</div>

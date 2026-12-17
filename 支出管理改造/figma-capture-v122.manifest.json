@@ -1,0 +1,30 @@
+{
+  "fileKey": "WLP2Zb4D69j7d81QDv84uI",
+  "nodeId": "0:1",
+  "port": 8765,
+  "basePath": "/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html",
+  "selector": "#device",
+  "frameWidth": 390,
+  "gap": 80,
+  "fontFamily": "Noto Sans SC",
+  "bitmapPlaceholder": "#E8E8E8",
+  "iconsMustBeSvg": true,
+  "sliceBitmapsOnlyWhenUserAsks": true,
+  "promptId": "07efb75b-dc7a-4e77-b5b8-d7fec29c066f",
+  "screens": [
+    { "capture": "home", "name": "01-明细首页", "captureId": "d3dd29f4-d49a-4ef8-9ab9-5618cdd6f984", "delay": 1500 },
+    { "capture": "type", "name": "02-选择类型Sheet", "captureId": "0d4dc01d-849b-45c9-92cf-41f89ba44761", "delay": 2500 },
+    { "capture": "book", "name": "03-记一笔Sheet", "captureId": "ecd8b77f-f774-4599-b906-64b9db124f13", "delay": 2500 },
+    { "capture": "date", "name": "04-日期选择Sheet", "captureId": "1a750ed4-3c2e-4f1f-9948-af287a2314cb", "delay": 3500 },
+    { "capture": "remark", "name": "05-备注Sheet", "captureId": "16aec5dc-818c-445a-9eb2-07fea1221e1b", "delay": 3500 },
+    { "capture": "detail", "name": "06-支出详情", "captureId": "248c39e4-156e-4128-9713-f9ba22befba9", "delay": 1500 },
+    { "capture": "del", "name": "07-删除确认Dialog", "captureId": "3e0e0b2d-851c-4818-a353-8ad17bd3daac", "delay": 2500 },
+    { "capture": "stats", "name": "08-统计", "captureId": "841df55b-fa26-4dd1-8c32-a85c8e04bb0e", "delay": 3500 },
+    { "capture": "day", "name": "09-当日明细Sheet", "captureId": "21e910a3-76cc-47d2-b036-48a138a53985", "delay": 3500 },
+    { "capture": "rank-all", "name": "10-全部排行", "captureId": "c662edc9-2e74-4771-872a-510b449ab331", "delay": 1500 },
+    { "capture": "rank-cat", "name": "11-分类流水", "captureId": "31085b72-f5b5-4c44-b062-c316f9def6b7", "delay": 1500 },
+    { "capture": "sort", "name": "12-分类管理", "captureId": "e0d0c923-a2ca-4ed2-aeb8-a4fed4c9a653", "delay": 1500 },
+    { "capture": "sort-edit", "name": "13-编辑分类Dialog", "captureId": "6ccedde6-c2cd-4054-8b12-4fe37707687f", "delay": 2500 },
+    { "capture": "sort-add", "name": "14-新增分类Dialog", "captureId": "edd840bf-575a-4625-aed6-0d7a687afd0f", "delay": 2500 }
+  ]
+}

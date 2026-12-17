@@ -1,0 +1,15 @@
+{
+  "finishedAt": "2026-12-08T06:02:11.826Z",
+  "results": [
+    {
+      "capture": "fab-voice-cancel",
+      "name": "开单语音-1b-松开取消",
+      "captureId": "ca3a225d-9edc-418c-86b8-c05786627a64",
+      "pageUrl": "http://127.0.0.1:8766/%E9%A6%96%E9%A1%B5%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=fab-voice-cancel",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 14315
+    }
+  ]
+}

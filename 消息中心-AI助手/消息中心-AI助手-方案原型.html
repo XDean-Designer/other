@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>消息中心 · AI 助手 · 方案原型</title>
+  <!-- 视觉：消息中心-html 像素壳层资源；交互：本页 JS -->
+  <link rel="stylesheet" href="./消息中心-html/css/tailwind.css" />
+  <style>
+    @property --edge-glow-angle {
+      syntax: "<angle>";
+      inherits: true;
+      initial-value: 210deg;
+    }
+    .proto-side { font-family: "Source Han Sans SC", "PingFang SC", sans-serif; }
+    .device-frame { position: relative; }
+    .cat-btn { cursor: pointer; border: 0; background: transparent; padding: 0; }
+    .cat-btn.on .cat-ring { box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0,0,0,.18); }
+    .msg-row { position: relative; height: 73.25px; width: 100%; flex-shrink: 0; cursor: default; }
+    .msg-row.is-ai { cursor: pointer; border: 0; background: transparent; padding: 0; display: block; text-align: left; }
+    .msg-row.is-ai:active { background: rgba(0,0,0,.02); }
+    .msg-row .ud { position: absolute; right: 16px; top: 45.75px; width: 10px; height: 10px; }
+    .msg-row.read .ud { visibility: hidden; }
+    .msg-row .ai-ico {
+      position: absolute; left: 16px; top: 16.5px; width: 40px; height: 40px;
+      border-radius: 10px; overflow: hidden; display: block; background: transparent;
+    }
+    .msg-row .ai-ico img { width: 40px; height: 40px; display: block; object-fit: cover; }
+    .msg-row.has-ico .msg-title { left: 68px; width: 180px; }
+    .msg-row.has-ico .msg-preview { left: 68px; width: 218px; }
+    .msg-row.has-ico .msg-line { left: 68px; width: 266px; }
+    /* 建议句胶囊：顶大/下滚小；过长横向轮播；无红点 */
+    .edge {
+      --edge-bottom: 90px;
+      position: absolute; right: 10px; top: auto; bottom: var(--edge-bottom); z-index: 30;
+      display: flex; align-items: center;
+      transition: filter .15s ease;
+    }
+    .edge.is-armed .edge-panel {
+      transform: scale(1.04);
+      box-shadow: 0 8px 20px rgba(40, 60, 120, .18), 0 2px 6px rgba(0,0,0,.08);
+    }
+    .edge.is-dragging .edge-panel {
+      transform: scale(1.06);
+      box-shadow: 0 10px 24px rgba(40, 60, 120, .22), 0 3px 8px rgba(0,0,0,.1);
+    }
+    .edge-panel {
+      position: relative;
+      display: flex; align-items: center; gap: 8px;
+      color: #1a1a1a;
+      border-radius: 999px;
+      padding: 8px 12px 8px 8px;
+      max-width: 228px;
+      overflow: visible;
+      background: rgba(255, 255, 255, .28);
+      -webkit-backdrop-filter: blur(3px) saturate(1.1);
+      backdrop-filter: blur(3px) saturate(1.1);
+      box-shadow:
+        0 4px 16px rgba(40, 60, 120, .12),
+        0 1px 3px rgba(0,0,0,.05),
+        inset 0 0 0 .5px rgba(255,255,255,.5);
+      border: 1px solid rgba(180, 190, 210, .35);
+      transition:
+        max-width .28s cubic-bezier(.2,.8,.2,1),
+        padding .28s cubic-bezier(.2,.8,.2,1),
+        gap .2s ease,
+        transform .18s cubic-bezier(.2,.8,.2,1),
+        box-shadow .18s ease;
+      cursor: pointer;
+      transform-origin: right center;
+    }
+    .edge.is-small .edge-panel {
+      max-width: 168px;
+      padding: 5px 10px 5px 8px;
+      gap: 6px;
+      box-shadow: 0 3px 12px rgba(40, 60, 120, .12), 0 1px 2px rgba(0,0,0,.05);
+    }
+    .edge-ico {
+      width: 28px; height: 28px; flex-shrink: 0;
+      display: grid; place-items: center; position: relative;
+      z-index: 1;
+      background: transparent;
+      border-radius: 0;
+      transition: width .28s ease, height .28s ease;
+    }
+    .edge.is-small .edge-ico {
+      width: 22px; height: 18px;
+    }
+    .edge-ico img { width: 28px; height: 28px; display: block; object-fit: contain; border-radius: 6px; }
+    .edge.is-small .edge-ico img { display: none; }
+    .edge-ico__ai {
+      display: none;
+      font-size: 15px; font-weight: 800; line-height: 1;
+      letter-spacing: .04em;
+      font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+      background: linear-gradient(105deg, #5B8CFF 0%, #8B6CFF 45%, #ED8954 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+    .edge.is-small .edge-ico__ai {
+      display: block;
+      font-size: 13px;
+    }
+    .edge-ico .hint { display: none !important; }
+    .edge-txt {
+      display: flex; align-items: center; min-width: 0; flex: 1;
+      overflow: hidden; z-index: 1;
+      max-width: 168px;
+      transition: max-width .28s cubic-bezier(.2,.8,.2,1);
+    }
+    .edge.is-small .edge-txt { max-width: 120px; }
+    .edge-txt__track {
+      display: inline-flex; align-items: center; gap: 28px;
+      white-space: nowrap;
+      will-change: transform;
+    }
+    .edge-txt__line {
+      font-size: 12px; font-weight: 500; line-height: 16px;
+      color: #333; white-space: nowrap; flex-shrink: 0;
+      transition: font-size .28s ease, line-height .28s ease, color .28s ease;
+    }
+    .edge.is-small .edge-txt__line {
+      font-size: 11px; line-height: 14px; color: #555;
+    }
+    .edge-txt.is-marquee .edge-txt__track {
+      animation: edgeSuggestMarquee var(--marquee-ms, 10s) linear infinite;
+    }
+    @keyframes edgeSuggestMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,.4);
+      opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 40;
+    }
+    .mask.on { opacity: 1; pointer-events: auto; }
+    .sheet {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 80%;
+      background: #fff; border-radius: 16px 16px 0 0;
+      transform: translateY(105%); transition: transform .28s cubic-bezier(.2,.8,.2,1);
+      z-index: 50; display: flex; flex-direction: column;
+      box-shadow: 0 -8px 32px rgba(0,0,0,.18); overflow: hidden;
+    }
+    .sheet.on { transform: translateY(0); }
+    .sheet-grab {
+      flex-shrink: 0; height: 14px; display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 2px; background: #fff;
+    }
+    .sheet-grab::after {
+      content: ""; width: 36px; height: 4px; border-radius: 99px; background: #ddd;
+    }
+    /* Agent sheet · 对齐首页 aa-* */
+    .aa-root {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      position: relative; background: #fff;
+    }
+    .aa-header {
+      position: relative; height: 44px; flex-shrink: 0;
+      background: #fff; border-bottom: 0;
+      display: flex; align-items: center; justify-content: flex-start;
+      padding: 0 16px;
+    }
+    .aa-title-bar {
+      display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;
+      font-size: 16px; font-weight: 700; color: #1A1A1A; text-align: left;
+    }
+    .aa-title-ico {
+      width: 28px; height: 28px; flex-shrink: 0; display: block;
+      object-fit: contain; border-radius: 6px;
+    }
+    .aa-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .aa-chat-scroll {
+      flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch;
+      padding: 16px 16px 8px;
+    }
+    .aa-hint {
+      display: flex; align-items: center; gap: 10px; height: 28px; margin-bottom: 12px;
+    }
+    .aa-hint__line { flex: 1; height: 1px; background: rgba(98, 98, 98, .35); }
+    .aa-hint__txt { font-size: 12px; color: #929292; white-space: nowrap; }
+    .aa-suggest-card { background: transparent; padding: 4px 0 12px; }
+    .aa-suggest-card__title {
+      padding: 0 2px 14px; font-size: 15px; font-weight: 600; color: #1A1A1A;
+    }
+    /* 小微严格：近白填充 + 细描边、随字宽、灰字、小 ↗、行距透气 */
+    .aa-guess-row {
+      margin: 0 0 12px; padding: 8px 12px;
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 14px; font-weight: 400; color: #8A8A8A; line-height: 1.4;
+      border: 1px solid #E8E8E8; background: #F7F7F7;
+      border-radius: 6px; width: fit-content; max-width: 100%;
+      text-align: left; cursor: pointer; box-shadow: none;
+    }
+    .aa-guess-row:last-child { margin-bottom: 0; }
+    .aa-guess-row:active { background: #F0F0F0; }
+    .aa-chip__lab, .aa-guess-row .aa-chip__lab {
+      flex: 0 1 auto; min-width: 0; text-align: left;
+    }
+    .aa-chip__go {
+      width: 14px; height: 14px; flex-shrink: 0;
+      border: none; background: transparent; border-radius: 0;
+      display: grid; place-items: center; color: #9A9A9A;
+    }
+    .aa-chip__go svg { display: block; width: 14px; height: 14px; }
+    .aa-msg-list { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+    .aa-user {
+      align-self: flex-end; max-width: 82%;
+      padding: 10px 14px; background: #FFCCD0; color: #1A1A1A;
+      font-size: 15px; line-height: 1.45; white-space: pre-wrap;
+      border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    .aa-user.is-streaming::after {
+      content: "▍"; margin-left: 2px; animation: aaBlink 1s step-end infinite;
+      color: #4B8BFF;
+    }
+    @keyframes aaBlink { 50% { opacity: 0; } }
+    .aa-assistant {
+      align-self: flex-start; max-width: 92%;
+      padding: 0; background: transparent; color: #333;
+      font-size: 15px; line-height: 1.55; white-space: pre-wrap;
+    }
+    .aa-chips {
+      align-self: stretch; max-width: 100%;
+      display: flex; flex-direction: column; align-items: flex-start;
+      gap: 12px; margin-top: 10px;
+    }
+    .aa-chip {
+      width: fit-content; max-width: 100%;
+      border: 1px solid #E8E8E8; background: #F7F7F7;
+      border-radius: 6px; padding: 8px 12px;
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 14px; font-weight: 400; line-height: 1.4;
+      color: #8A8A8A; cursor: pointer; text-align: left;
+      box-shadow: none;
+    }
+    .aa-chip:active { background: #F0F0F0; }
+    .aa-thinking {
+      align-self: flex-start; display: flex; align-items: center; gap: 8px;
+      min-height: 33px; padding: 2px 0;
+    }
+    .aa-thinking__bot {
+      width: 28px; height: 28px; flex-shrink: 0; display: block; object-fit: contain;
+      animation: aaBotHop .7s ease-in-out infinite;
+    }
+    .aa-thinking__lab { font-size: 12px; color: #929292; font-weight: 500; }
+    @keyframes aaBotHop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .aa-bottom {
+      flex-shrink: 0;
+      padding: 0 12px 16px;
+      background: linear-gradient(180deg, transparent, #fff 24%);
+      transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .22s ease;
+      transform: translateY(0); opacity: 1;
+    }
+    .aa-bottom.is-deferred {
+      transform: translateY(120%); opacity: 0; pointer-events: none;
+    }
+    .aa-idle-bar {
+      height: 52px; border-radius: 25px; background: #fff;
+      border: .5px solid rgba(60, 60, 67, .12);
+      display: flex; align-items: center; padding: 0 10px; gap: 8px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.06);
+    }
+    .aa-idle-bar img.ico { width: 26px; height: 26px; flex-shrink: 0; display: block; }
+    .aa-idle-bar .hold {
+      flex: 1; text-align: center; font-size: 16px; font-weight: 600; color: #1A1A1A;
+      border: 0; background: transparent; cursor: pointer; padding: 0;
+    }
+    .aa-idle-bar.is-listening .hold { color: #4B8BFF; }
+    .aa-plus {
+      width: 26px; height: 26px; flex-shrink: 0; border: 0; background: transparent; padding: 0; cursor: pointer;
+    }
+    .toast {
+      position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%);
+      background: rgba(0,0,0,.78); color: #fff; font-size: 12px;
+      padding: 8px 14px; border-radius: 8px; z-index: 60;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.on { opacity: 1; }
+
+    /* 贴签长按 · 聆听（无中央圆钮；声波连续居中） */
+    #device { touch-action: manipulation; }
+    .edge-panel { touch-action: none; user-select: none; -webkit-user-select: none; }
+    #device.is-edge-voice .edge {
+      opacity: 0; pointer-events: none; transition: opacity .18s ease;
+    }
+    /* 聆听：透明拦截层（不压暗，仿 DeepSeek） */
+    .edge-voice-dim {
+      position: absolute; inset: 0; z-index: 35; pointer-events: none;
+      opacity: 0; transition: opacity .22s ease;
+      background: transparent;
+    }
+    #device.is-edge-voice .edge-voice-dim {
+      opacity: 1; pointer-events: auto; background: transparent;
+    }
+    #device.is-edge-voice-agent .edge-voice-dim {
+      opacity: 1; pointer-events: none; background: transparent;
+    }
+    /* 靛蓝底缘辉光（色相不变；底缘 alpha 抬高）；--glow-scale 跟声波上下起伏 */
+    .edge-voice-floor-glow {
+      --glow-str: 0.55;
+      --glow-scale: 1;
+      position: absolute; left: -12%; right: -12%; bottom: 0; z-index: 36;
+      width: 124%; height: 520px; margin: 0 auto;
+      pointer-events: none; opacity: 0;
+      background:
+        radial-gradient(ellipse 92% 78% at 50% 100%,
+          rgba(160, 175, 255, calc(.94 + var(--glow-str) * .06)) 0%,
+          rgba(91, 110, 255, calc(.82 + var(--glow-str) * .14)) 18%,
+          rgba(91, 110, 255, calc(.48 + var(--glow-str) * .18)) 42%,
+          rgba(91, 110, 255, calc(.18 + var(--glow-str) * .1)) 58%,
+          rgba(91, 110, 255, 0) 72%),
+        radial-gradient(ellipse 58% 52% at 50% 110%,
+          rgba(230, 235, 255, calc(.88 + var(--glow-str) * .1)) 0%,
+          rgba(140, 155, 255, calc(.62 + var(--glow-str) * .16)) 32%,
+          rgba(91, 110, 255, 0) 68%),
+        radial-gradient(ellipse 130% 48% at 50% 100%,
+          rgba(91, 110, 255, calc(.62 + var(--glow-str) * .18)) 0%,
+          rgba(91, 110, 255, 0) 55%);
+      transform-origin: 50% 100%;
+      filter: blur(18px) brightness(calc(1.08 + var(--glow-str) * 0.36)) saturate(1.15);
+      transition: opacity .28s ease;
+      will-change: transform, filter, opacity;
+    }
+    #device.is-edge-voice .edge-voice-floor-glow {
+      opacity: 1;
+      transform: scaleY(var(--glow-scale));
+    }
+    #device.is-edge-voice.is-edge-cancel .edge-voice-floor-glow {
+      filter: blur(18px) brightness(calc(1.04 + var(--glow-str) * 0.28))
+        hue-rotate(-28deg) saturate(1.3);
+    }
+    .edge-voice-bloom {
+      position: absolute; z-index: 37; pointer-events: none;
+      left: 50%; bottom: 52px; width: 48px; height: 48px; border-radius: 50%;
+      background: #fff; opacity: 0;
+      transform: translateX(-50%) scale(0.2);
+      transform-origin: center center;
+    }
+    #device.is-edge-bloom .edge-voice-bloom {
+      opacity: 1;
+      animation: edgeVoiceBloom 420ms cubic-bezier(.2,.7,.2,1) forwards;
+    }
+    @keyframes edgeVoiceBloom {
+      0% { transform: translateX(-50%) scale(0.2); opacity: .9; }
+      70% { opacity: 1; }
+      100% { transform: translateX(-50%) scale(32); opacity: 1; }
+    }
+    .edge-voice-ui {
+      position: absolute; left: 0; right: 0; bottom: 48px; z-index: 38;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 0 20px; pointer-events: none;
+      opacity: 0; transform: translateY(6px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    #device.is-edge-voice .edge-voice-ui { opacity: 1; transform: none; }
+    /* sheet 弹出不改聆听层位置：声波/提示/辉光仍锚在底部原位，仅抬 z-index 盖住 sheet */
+    .edge-voice-hint {
+      font-size: 13px; font-weight: 500; color: #fff;
+      margin-bottom: 10px; min-height: 18px; text-align: center;
+      text-shadow: 0 1px 8px rgba(40, 60, 160, .35);
+      transition: color .12s ease;
+    }
+    .edge-voice-hint.is-cancel { color: #ffe8e8; }
+    .edge-voice-weak {
+      font-size: 13px; color: rgba(220, 230, 255, .7); margin-bottom: 8px;
+      opacity: 0; transition: opacity .2s ease; text-align: center;
+    }
+    .edge-voice-weak.show { opacity: 1; }
+    .edge-voice-cluster {
+      display: flex; align-items: center; justify-content: center;
+      height: 48px; width: 100%; max-width: 100%;
+    }
+    /* DeepSeek：单排细竖白条声波（加宽，近满宽） */
+    .edge-voice-wave {
+      height: 48px; width: 360px; max-width: 96%;
+      display: flex; align-items: center; justify-content: center; gap: 2.5px;
+    }
+    .edge-voice-wave span {
+      flex: 0 0 2px; width: 2px; height: 8px; border-radius: 1px;
+      background: #fff; opacity: .95;
+      box-shadow: none;
+      will-change: height;
+    }
+    #device.is-edge-voice .sheet { z-index: 45; }
+    #device.is-edge-voice .mask { z-index: 44; }
+    #device.is-edge-voice-agent .edge-voice-ui,
+    #device.is-edge-voice-agent .edge-voice-floor-glow { z-index: 52; }
+    #device.is-edge-voice-agent .edge-voice-dim { z-index: 43; }
+
+    /* Run-to-Figma capture */
+    html.capture-mode, html.capture-mode body {
+      background: #f7f7f7 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important;
+    }
+    html.capture-mode body > div {
+      display: block !important; max-width: none !important; margin: 0 !important; padding: 0 !important; gap: 0 !important;
+    }
+    html.capture-mode .proto-side { display: none !important; }
+    html.capture-mode #device {
+      margin: 0 !important; width: 390px !important; height: 844px !important;
+      border-radius: 0 !important; box-shadow: none !important;
+    }
+    html.capture-mode .toast { display: none !important; }
+    html.capture-mode .mask:not(.on),
+    html.capture-mode .sheet:not(.on) { display: none !important; }
+    /* 默认隐藏声波层；msg-listen 加 .capture-edge-listen 保留 */
+    html.capture-mode:not(.capture-edge-listen) .edge-voice-dim,
+    html.capture-mode:not(.capture-edge-listen) .edge-voice-floor-glow,
+    html.capture-mode:not(.capture-edge-listen) .edge-voice-bloom,
+    html.capture-mode:not(.capture-edge-listen) .edge-voice-ui { display: none !important; }
+  </style>
+</head>
+<body class="bg-[#e8e8ec] min-h-screen py-8">
+  <div class="mx-auto flex max-w-[960px] flex-col gap-6 px-3 md:flex-row md:items-start">
+    <aside class="proto-side min-w-0 flex-1 text-[13px] leading-[1.55] text-[#444]">
+      <span class="mb-2 inline-block rounded-full bg-[#111] px-2 py-0.5 text-[11px] text-white">原型 · 像素壳</span>
+      <h1 class="mb-2 text-[18px] font-medium text-[#111]">消息中心 · AI 助手</h1>
+      <p class="mb-2">视觉来自 Figma 像素页 <code class="text-[12px]">消息中心-html</code>；交互按 PRD。全产品仅 3 会话：<strong>通用助手</strong>（= 贴签 = 首页全屏 AI）· <strong>顾客接待</strong> · <strong>门店运营</strong>。</p>
+      <ul class="mb-3 list-disc pl-4">
+        <li>本页<strong>无底 Tab</strong>；消息中心由其他入口进入（如首页消息入口）</li>
+        <li>右下<strong>建议句胶囊</strong>：短建议；顶大/下滚小；过长大小态均可横向轮播；无红点</li>
+        <li>长按不动 → AI 聆听；长按后移动 → 改位置；默认距屏底约 40px</li>
+        <li>短按贴签 / 点「通用助手」→ 同一 80% sheet；点接待/运营 → 对应角色</li>
+        <li>首页底 Tab AI → <a class="text-[#2563eb]" href="./首页-通用助手-全屏.html">全屏通用助手</a>（右上关闭）</li>
+      </ul>
+      <p class="mb-1"><a class="text-[#2563eb]" href="./PRD-消息中心AI助手.md">PRD（唯一方案文档 · v1.13.1）</a></p>
+      <p class="text-[#888]"><a class="text-[#2563eb]" href="./消息中心-html/通知-壳层.html">像素壳层（无 AI）</a></p>
+    </aside>
+
+    <div class="device-frame mx-auto h-[844px] w-[390px] shrink-0 overflow-hidden rounded-[0] bg-[#f7f7f7] shadow-[0_20px_60px_rgba(0,0,0,0.18)]" id="device" data-node-id="16:6827">
+      <!-- 顶区装饰 -->
+      <div class="pointer-events-none absolute left-0 top-0 h-[200px] w-[390px] overflow-hidden" data-node-id="16:6828">
+        <img src="./消息中心-html/assets/images/header-decor.png" alt="" width="390" height="200" class="block h-[200px] w-[390px] max-w-none" />
+      </div>
+
+      <!-- 返回 · Figma 16:6831 矢量 @ 19,65；外扩热区（left/top 用内联：预编译 tw 缺部分任意值） -->
+      <button type="button" class="absolute h-[28px] w-[28px]" style="left:12px;top:56px;" aria-label="返回" onclick="toast('← 返回（示意）')">
+        <span class="absolute h-[12px] w-[6px]" style="left:7px;top:9px;">
+          <span class="absolute inset-[-8.33%_-16.67%]">
+            <img src="./消息中心-html/assets/icons/back.svg" alt="" class="block size-full max-w-none" />
+          </span>
+        </span>
+      </button>
+
+      <!-- 标题 消息 · Figma 16:6833 @ 166,59 -->
+      <div class="absolute w-[36px] text-center text-[18px] leading-normal text-[#181818]" style="left:166px;top:59px;" data-node-id="16:6833">消息</div>
+
+      <!-- 清除未读刷子 · Figma 16:6849 @ 210,63.75 -->
+      <button type="button" class="absolute h-[14.5px] w-[14px]" style="left:210px;top:63.75px;" aria-label="清除未读" data-node-id="16:6849" onclick="toast('清除未读（示意）')">
+        <span class="absolute inset-[-5.17%_-5.36%]">
+          <img src="./消息中心-html/assets/icons/clear-unread.svg" alt="" class="block size-full max-w-none" />
+        </span>
+      </button>
+
+      <button type="button" class="absolute size-[22px]" style="left:318px;top:60px;" aria-label="客服" onclick="toast('客服（现网）')">
+        <span class="absolute inset-[17.05%_13.38%]">
+          <span class="absolute inset-[-5.17%_-4.66%]">
+            <img src="./消息中心-html/assets/icons/customer-service.svg" alt="" class="block size-full max-w-none" />
+          </span>
+        </span>
+      </button>
+      <button type="button" class="absolute size-[22px]" style="left:356px;top:60px;" aria-label="设置" onclick="toast('设置（现网）')">
+        <span class="absolute inset-[17.05%_18.78%]">
+          <span class="absolute inset-[-5.17%_-5.46%]">
+            <img src="./消息中心-html/assets/icons/settings.svg" alt="" class="block size-full max-w-none" />
+          </span>
+        </span>
+      </button>
+
+      <!-- 分类（可点） -->
+      <div class="absolute left-[12px] top-[100px] h-[110px] w-[366px] rounded-[12px] bg-white" id="cats" data-node-id="16:6900">
+        <button type="button" class="cat-btn absolute left-0 top-0 h-[100px] w-[91.5px]" data-k="order">
+          <span class="cat-ring absolute left-[21.75px] top-[18px] size-[48px] overflow-hidden rounded-full drop-shadow-[0px_4px_10px_#49bf5926]">
+            <img src="./消息中心-html/assets/icons/cat-order-bg.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+            <span class="absolute bottom-1/4 left-[29.76%] right-[29.76%] top-1/4">
+              <img src="./消息中心-html/assets/icons/cat-order-doc.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+            </span>
+          </span>
+          <span class="absolute left-[45.75px] top-[78px] w-[91.5px] -translate-x-1/2 text-center text-[16px] leading-[20px] text-[#2e3036]">订单</span>
+          <span class="absolute left-[57.75px] top-[16px] flex size-[18px] items-center justify-center rounded-[9px] border-[1.5px] border-solid border-white bg-[#f61928] text-center text-[12px] font-medium leading-[14px] text-white">2</span>
+        </button>
+        <button type="button" class="cat-btn absolute left-[91.5px] top-0 h-[100px] w-[91.5px]" data-k="sys">
+          <span class="cat-ring absolute left-[21.75px] top-[18px] size-[48px] overflow-hidden rounded-full drop-shadow-[0px_4px_10px_#419df526]">
+            <img src="./消息中心-html/assets/icons/cat-sys-bg.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+            <span class="absolute bottom-1/4 left-[25.73%] right-[25.73%] top-1/4">
+              <span class="absolute inset-[-1.21%_-1.25%]">
+                <img src="./消息中心-html/assets/icons/cat-sys-gear.svg" alt="" class="block size-full max-w-none" />
+              </span>
+            </span>
+          </span>
+          <span class="absolute left-[45.75px] top-[78px] w-[91.5px] -translate-x-1/2 text-center text-[16px] leading-[20px] text-[#2e3036]">系统</span>
+          <span class="absolute left-[57.75px] top-[16px] flex size-[18px] items-center justify-center rounded-[9px] border-[1.5px] border-solid border-white bg-[#f61928] text-center text-[12px] font-medium leading-[14px] text-white">3</span>
+        </button>
+        <button type="button" class="cat-btn absolute left-[183px] top-0 h-[100px] w-[91.5px]" data-k="social">
+          <span class="cat-ring absolute left-[21.75px] top-[18px] size-[48px] overflow-hidden rounded-full drop-shadow-[0px_4px_10px_#f8b82e1a]">
+            <img src="./消息中心-html/assets/icons/cat-social-bg.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+            <span class="absolute inset-[38.29%_23.81%_23.61%_35.71%]">
+              <img src="./消息中心-html/assets/icons/cat-social-rear.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+            </span>
+            <span class="absolute inset-[26.39%_33.33%_33.13%_23.81%]">
+              <img src="./消息中心-html/assets/icons/cat-social-front.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+            </span>
+          </span>
+          <span class="absolute left-[45.75px] top-[78px] w-[91.5px] -translate-x-1/2 text-center text-[16px] leading-[20px] text-[#2e3036]">互动</span>
+          <span class="absolute left-[57.75px] top-[16px] flex h-[18px] w-[22px] items-center justify-center rounded-[9px] border-[1.5px] border-solid border-white bg-[#f61928] text-center text-[12px] font-medium leading-[14px] text-white">12</span>
+        </button>
+        <button type="button" class="cat-btn absolute left-[274.5px] top-0 h-[100px] w-[91.5px]" data-k="notice">
+          <span class="cat-ring absolute left-[21.75px] top-[18px] size-[48px] overflow-hidden rounded-full drop-shadow-[0px_4px_5px_#f23e2c26]">
+            <img src="./消息中心-html/assets/icons/cat-notice-bg.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+            <span class="absolute inset-[25.69%_27.78%_24.31%_27.78%]">
+              <img src="./消息中心-html/assets/icons/cat-notice-bell.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+            </span>
+          </span>
+          <span class="absolute left-[45.75px] top-[78px] w-[91.5px] -translate-x-1/2 text-center text-[16px] leading-[20px] text-[#2e3036]">通知</span>
+          <span class="absolute left-[57.75px] top-[16px] flex h-[18px] w-[29px] items-center justify-center rounded-[9px] border-[1.5px] border-solid border-white bg-[#f61928] text-center text-[12px] font-medium leading-[14px] text-white">99+</span>
+        </button>
+      </div>
+
+      <!-- 列表：延伸到屏底，底 Tab 悬浮其上（不截断内容）；内留白避免末行被胶囊挡住 -->
+      <div class="absolute left-[12px] flex w-[366px] flex-col overflow-hidden rounded-[12px] bg-white" style="top:222px;bottom:0;" data-node-id="16:6852">
+        <div id="msgScroll" class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain" style="-webkit-overflow-scrolling:touch;">
+          <div id="aiRows"></div>
+          <div class="px-[16px] pb-[2px] pt-[4px] text-[11px] font-medium text-[#bdbdbd]" id="listLabel">全部消息</div>
+          <div id="msgRows"></div>
+          <div style="height:56px;flex-shrink:0;" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- 贴签 · 建议句大胶囊（不缩进屏外；过长轮播） -->
+      <div class="edge is-large" id="edge">
+        <div class="edge-panel" id="edgeHit" role="button" tabindex="0" aria-label="通用助手">
+          <span class="edge-ico" aria-hidden="true">
+            <img src="./assets/ic_edge_capsule_bot.png" alt="" />
+            <span class="edge-ico__ai">AI</span>
+          </span>
+          <span class="edge-txt" id="edgeTxt">
+            <span class="edge-txt__track" id="edgeTipTrack">
+              <span class="edge-txt__line" id="edgeTipLine">要按运营优先排今天待办吗</span>
+            </span>
+          </span>
+        </div>
+      </div>
+
+      <!-- 贴签长按聆听层（无中央圆钮） -->
+      <div class="edge-voice-dim" id="edgeVoiceDim" aria-hidden="true"></div>
+      <div class="edge-voice-floor-glow" id="edgeVoiceGlow" aria-hidden="true"></div>
+      <div class="edge-voice-bloom" id="edgeVoiceBloom" aria-hidden="true"></div>
+      <div class="edge-voice-ui" id="edgeVoiceUi" aria-live="polite">
+        <div class="edge-voice-hint" id="edgeVoiceHint">松手发送，上滑取消</div>
+        <div class="edge-voice-weak" id="edgeVoiceWeak">再说具体一点</div>
+        <div class="edge-voice-cluster">
+          <div class="edge-voice-wave" id="edgeVoiceWave" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="mask" id="mask"></div>
+      <div class="sheet" id="sheet" aria-hidden="true">
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="aa-root">
+          <header class="aa-header">
+            <div class="aa-title-bar">
+              <img class="aa-title-ico" src="./assets/ic_edge_capsule_bot.png" alt="" aria-hidden="true" />
+              <span id="sheetTitle">AI助手</span>
+            </div>
+          </header>
+          <div class="aa-chat">
+            <div class="aa-chat-scroll" id="aaChatScroll">
+              <div id="aaEmpty">
+                <div class="aa-hint">
+                  <span class="aa-hint__line"></span>
+                  <span class="aa-hint__txt">下滑可查看历史会话</span>
+                  <span class="aa-hint__line"></span>
+                </div>
+                <div class="aa-suggest-card" id="aaSuggestCard">
+                  <div class="aa-suggest-card__title">您可以这么问我哟～</div>
+                </div>
+              </div>
+              <div class="aa-msg-list" id="aaMsgList" hidden></div>
+            </div>
+          </div>
+          <div class="aa-bottom" id="aaBottom">
+            <div class="aa-idle-bar" id="aaIdleBar">
+              <img class="ico" src="./assets/ic_ai_agent_keyboard.png" alt="">
+              <button type="button" class="hold" id="holdBtn">按住说话</button>
+              <button type="button" class="aa-plus" id="aaPlus" aria-label="添加">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+                  <circle cx="10.75" cy="10.75" r="10" stroke="#1A1A1A" stroke-width="1.5"/>
+                  <path d="M10.75 6.75v8M6.75 10.75h8" stroke="#1A1A1A" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script>
+const ASSET_DOT = "./消息中心-html/assets/icons/unread-dot.svg";
+const MSGS = [
+  { cat: "sys", title: "版本升级通知", preview: "版本升级通知，本次新增互动通知", time: "下午 02:15", unread: true },
+  { cat: "order", title: "预约成功通知", preview: "尾号6413取消了 2026年11月25日 15:00 ", time: "上午 09:30", unread: true },
+  { cat: "social", title: "客户评价", preview: "客户给出五星好评评价，立即回复互动", time: "昨天 18:30", unread: true },
+  { cat: "sys", title: "核销异常", preview: "核销异常通知，请查看", time: "2天前", unread: false },
+  { cat: "order", title: "预约成功通知", preview: "王小姐预约了锁色烫染 明天 14:00", time: "3天前", unread: false },
+  { cat: "order", title: "订单待确认", preview: "散客自助买单 ¥128 待店确认", time: "3天前", unread: false },
+  { cat: "sys", title: "验券失败", preview: "美团券尾号 4412 已过期，请核对", time: "4天前", unread: false },
+  { cat: "social", title: "客户评价", preview: "尾号 9901 给出四星评价，可互动致谢", time: "4天前", unread: false },
+  { cat: "notice", title: "卡券将过期", preview: "本系统满减券 ×40 将在 3 天内过期", time: "5天前", unread: false },
+  { cat: "notice", title: "班次提醒", preview: "明日晚班缺口 1 人，建议调班", time: "5天前", unread: false },
+  { cat: "order", title: "预约取消", preview: "尾号 3812 取消了周六 10:00 洗剪吹", time: "6天前", unread: false },
+  { cat: "sys", title: "到店接待", preview: "林屿森即将接待 19:00 档，请确认", time: "6天前", unread: false },
+  { cat: "notice", title: "经营摘要", preview: "本周劳动占比偏低，可查看结构建议", time: "11/09", unread: false },
+  { cat: "notice", title: "沉睡回访", preview: "近 60 天未到店顾客 Top3 已生成", time: "11/08", unread: false },
+  { cat: "social", title: "好评提醒", preview: "昨日新增 2 条五星好评待致谢", time: "11/07", unread: false },
+  { cat: "sys", title: "系统维护", preview: "今晚 02:00–03:00 短时维护，不影响收银", time: "11/06", unread: false },
+];
+
+/* 三角色：通用助手(=原总助) / 顾客接待(=原客勤) / 门店运营(=原店务+经营) */
+const AGENTS = {
+  general: {
+    title: "通用助手",
+    open: "我看到门店运营有待确认、顾客接待有剑琅美遇差评（运营优先）。你更想先处理哪一块？也可以直接问我今天店里怎么样。",
+    chips: [
+      { label: "先看门店运营", go: "ops" },
+      { label: "先看顾客接待", go: "crm" },
+      { label: "今天店里怎么样", reply: "今日概况（示意）：实收 ¥360（不含卡耗，已扣退款；含开卡/充卡与美遇自助买单）· C端待确认 3 · 预约待确认 1 · 美遇差评待回 1 · 将过期券 128（系统/美团/抖音）。" },
+    ],
+  },
+  ops: {
+    title: "门店运营",
+    open: "今天还有 3 单 C 端自助待确认，最早一单已超过 20 分钟。要不要我按时间列出来帮你处理？",
+    chips: [
+      { label: "还有哪些待确认", reply: "C端自助待确认/未付：\n1) 散客 #112 · ¥128 · 18 分钟前\n2) 王小姐 #111 · 锁色烫染 · ¥680\n3) 陈先生 #110 · 洗剪吹 · ¥98" },
+      { label: "预约冲突怎么处理", reply: "预约待确认 1 档：19:00 林屿森 · 锁色烫染（与现有档冲突）。另：今日预约 12 档，15:00–16:00 有空档。" },
+      { label: "核销异常要处理吗", reply: "核销异常 1 笔：抖音券 · 尾号 8821 · 验券失败（已过期）。渠道含本系统/美团/抖音。要打开处理还是先搁置？" },
+      { label: "哪些券快过期了", reply: "将过期券 Top3：系统满减50×40、美团剪发体验×55、抖音充值赠金×33。（经营事项已并入门店运营；本平台暂无积分）" },
+      { label: "今天实收多少", reply: "今日实收 ¥360（不含卡耗，已扣退款；含现金/扫码、开卡充卡、美遇自助买单）· 较近 7 日均值偏低（示意）。" },
+    ],
+  },
+  crm: {
+    title: "顾客接待",
+    open: "有 1 条剑琅美遇差评待回复（昨晚 18:30）。要我起草回复还是先看评价原文？",
+    chips: [
+      { label: "帮我起草差评回复", reply: "草稿：非常感谢您的反馈，关于等候时间我们已内部复核，并为您备好补偿护理体验…" },
+      { label: "先看评价原文", reply: "剑琅美遇评价原文：服务不错但等位偏久，三星。客户：尾号 3812。" },
+      { label: "要做沉睡回访吗", reply: "近 60 天未到店 Top3：尾号 3812、6413、9901。要按智能助手「无消费」规则生成回访短信吗？" },
+    ],
+  },
+};
+
+const AI_ROWS = [
+  {
+    id: "general",
+    title: "通用助手",
+    preview: "有 2 单待确认、1 条美遇差评，先处理哪块？",
+    time: "刚刚",
+    unread: true,
+    ico: "./assets/ic_ai_row_general.png",
+  },
+  {
+    id: "crm",
+    title: "顾客接待",
+    preview: "有 1 条剑琅美遇差评待回复，要我起草回复吗？",
+    time: "昨天",
+    unread: true,
+    ico: "./assets/ic_ai_row_crm.png",
+  },
+  {
+    id: "ops",
+    title: "门店运营",
+    preview: "今天还有 3 单 C 端待确认，要我按时间列出来吗？",
+    time: "刚刚",
+    unread: true,
+    ico: "./assets/ic_ai_row_ops.png",
+  },
+];
+
+let filter = "all";
+/** 贴签建议句：基于通用助手历史由模型生成（原型 mock；宜短 ~16–22 字） */
+const EDGE_SUGGEST = "要按运营优先排今天待办吗";
+const sessions = { general: [], ops: [], crm: [] };
+
+function toast(t) {
+  const el = document.getElementById("toast");
+  el.textContent = t;
+  el.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("on"), 1600);
+}
+
+function renderAiRows() {
+  const host = document.getElementById("aiRows");
+  if (!host) return;
+  host.innerHTML = AI_ROWS.map(
+    (m) => `<button type="button" class="msg-row is-ai has-ico ${m.unread ? "" : "read"}" data-id="${m.id}">
+      <span class="ai-ico" aria-hidden="true">
+        <img src="${m.ico}" alt="" />
+      </span>
+      <p class="msg-title absolute left-[16px] top-[9.75px] w-[110px] text-[16px] leading-[20px] text-[#1a1a1a]">${m.title}</p>
+      <p class="msg-preview absolute left-[16px] top-[40.5px] w-[270px] overflow-hidden text-ellipsis whitespace-nowrap text-[14px] leading-[20px] text-[#bdbdbd]">${m.preview}</p>
+      <div class="msg-line absolute left-[75.5px] top-[72.75px] h-[0.5px] w-[278.5px] bg-[#ececec]"></div>
+      <div class="ud"><img src="${ASSET_DOT}" alt="" class="absolute inset-0 size-full max-w-none" /></div>
+      <div class="absolute left-[350px] top-[21.75px] flex w-[106px] -translate-x-full -translate-y-1/2 flex-col justify-center text-right text-[13px] leading-[19.5px] text-[#bdbdbd]"><p>${m.time}</p></div>
+    </button>`
+  ).join("");
+}
+
+function renderMsgs() {
+  const host = document.getElementById("msgRows");
+  const label = document.getElementById("listLabel");
+  const map = { all: "全部消息", order: "订单消息", sys: "系统消息", social: "互动消息", notice: "通知消息" };
+  label.textContent = map[filter] || "消息";
+  const rows = MSGS.filter((m) => filter === "all" || m.cat === filter);
+  host.innerHTML = rows
+    .map(
+      (m) => `<div class="msg-row ${m.unread ? "" : "read"}">
+      <p class="msg-title absolute left-[16px] top-[9.75px] w-[110px] text-[16px] leading-[20px] text-[#1a1a1a]">${m.title}</p>
+      <p class="msg-preview absolute left-[16px] top-[40.5px] w-[270px] overflow-hidden text-ellipsis whitespace-nowrap text-[14px] leading-[20px] text-[#bdbdbd]">${m.preview}</p>
+      <div class="msg-line absolute left-[75.5px] top-[72.75px] h-[0.5px] w-[278.5px] bg-[#ececec]"></div>
+      <div class="ud"><img src="${ASSET_DOT}" alt="" class="absolute inset-0 size-full max-w-none" /></div>
+      <div class="absolute left-[350px] top-[21.75px] flex w-[106px] -translate-x-full -translate-y-1/2 flex-col justify-center text-right text-[13px] leading-[19.5px] text-[#bdbdbd]"><p>${m.time}</p></div>
+    </div>`
+    )
+    .join("");
+}
+
+function setFilter(k) {
+  filter = filter === k ? "all" : k;
+  document.querySelectorAll(".cat-btn").forEach((c) => c.classList.toggle("on", c.dataset.k === filter));
+  renderMsgs();
+}
+
+/** 建议句胶囊：顶=大 / 下滚=小；大小态同句；溢出则横向轮播。 */
+function isListAtTop() {
+  const sc = document.getElementById("msgScroll");
+  return !sc || sc.scrollTop <= 2;
+}
+function setEdgeSize(large) {
+  const edge = document.getElementById("edge");
+  if (!edge) return;
+  edge.classList.toggle("is-large", !!large);
+  edge.classList.toggle("is-small", !large);
+}
+function refreshEdgeMarquee() {
+  const tipEl = document.getElementById("edgeTipLine");
+  const track = document.getElementById("edgeTipTrack");
+  const box = document.getElementById("edgeTxt");
+  if (!tipEl || !track || !box) return;
+  track.querySelectorAll(".edge-txt__line--dup").forEach((n) => n.remove());
+  box.classList.remove("is-marquee");
+  box.style.removeProperty("--marquee-ms");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const need = tipEl.scrollWidth > box.clientWidth + 1;
+      if (!need) return;
+      const dup = tipEl.cloneNode(true);
+      dup.classList.add("edge-txt__line--dup");
+      dup.removeAttribute("id");
+      track.appendChild(dup);
+      const ms = Math.max(8, Math.round(tipEl.scrollWidth / 28)) * 1000;
+      box.style.setProperty("--marquee-ms", ms + "ms");
+      box.classList.add("is-marquee");
+    });
+  });
+}
+function setEdgeSuggest(text) {
+  const tipEl = document.getElementById("edgeTipLine");
+  if (!tipEl) return;
+  tipEl.textContent = String(text || EDGE_SUGGEST).trim() || EDGE_SUGGEST;
+  refreshEdgeMarquee();
+}
+function syncEdgeSize() {
+  setEdgeSize(isListAtTop());
+  setEdgeSuggest(EDGE_SUGGEST);
+}
+function bindMsgScroll() {
+  const sc = document.getElementById("msgScroll");
+  if (!sc) return;
+  sc.addEventListener(
+    "scroll",
+    () => {
+      setEdgeSize(isListAtTop());
+      refreshEdgeMarquee();
+    },
+    { passive: true }
+  );
+}
+
+const AA_ASSET = "./assets/";
+let aaThinkTimer = null;
+
+function setAaBottomDeferred(on) {
+  const bar = document.getElementById("aaBottom");
+  if (!bar) return;
+  bar.classList.toggle("is-deferred", !!on);
+}
+function revealAaBottom(onDone) {
+  const bar = document.getElementById("aaBottom");
+  if (!bar) {
+    if (onDone) onDone();
+    return;
+  }
+  bar.classList.add("is-deferred");
+  void bar.offsetWidth;
+  requestAnimationFrame(() => {
+    bar.classList.remove("is-deferred");
+    setTimeout(() => {
+      if (onDone) onDone();
+    }, 280);
+  });
+}
+function setAaListening(on) {
+  const bar = document.getElementById("aaIdleBar");
+  const hold = document.getElementById("holdBtn");
+  if (bar) bar.classList.toggle("is-listening", !!on);
+  if (hold) hold.textContent = on ? "聆听中，可继续说…" : "按住说话";
+}
+function clearAaThinking() {
+  clearTimeout(aaThinkTimer);
+  aaThinkTimer = null;
+  const el = document.getElementById("aaThinking");
+  if (el) el.remove();
+}
+function scrollAaChat() {
+  const scroll = document.getElementById("aaChatScroll");
+  if (scroll) scroll.scrollTop = scroll.scrollHeight;
+}
+function aaMsgHost() {
+  return document.getElementById("aaMsgList");
+}
+function appendAaAssistant(text) {
+  const host = aaMsgHost();
+  if (!host || !text) return null;
+  const asst = document.createElement("div");
+  asst.className = "aa-assistant";
+  asst.textContent = text;
+  host.appendChild(asst);
+  scrollAaChat();
+  return asst;
+}
+function appendAaUser(text) {
+  const host = aaMsgHost();
+  if (!host || !text) return null;
+  const el = document.createElement("div");
+  el.className = "aa-user";
+  el.textContent = text;
+  host.appendChild(el);
+  scrollAaChat();
+  return el;
+}
+function showAaThinking(onDone) {
+  clearAaThinking();
+  const host = aaMsgHost();
+  if (!host) {
+    if (onDone) onDone();
+    return;
+  }
+  const row = document.createElement("div");
+  row.className = "aa-thinking";
+  row.id = "aaThinking";
+  row.innerHTML =
+    `<img class="aa-thinking__bot" src="${AA_ASSET}ic_ai_thinking_bot_hop.gif?v=5" width="28" height="28" alt="" style="animation:none" />` +
+    '<span class="aa-thinking__lab">思考中</span>';
+  host.appendChild(row);
+  scrollAaChat();
+  const lab = row.querySelector(".aa-thinking__lab");
+  const steps = ["思考中", "搜索中", "处理中"];
+  let i = 0;
+  const tick = () => {
+    i += 1;
+    if (i < steps.length) {
+      if (lab) lab.textContent = steps[i];
+      aaThinkTimer = setTimeout(tick, 1000);
+    } else if (onDone) {
+      aaThinkTimer = setTimeout(() => {
+        clearAaThinking();
+        onDone();
+      }, 400);
+    }
+  };
+  aaThinkTimer = setTimeout(tick, 1000);
+}
+const AA_CHIP_GO =
+  '<span class="aa-chip__go" aria-hidden="true">' +
+  '<svg width="14" height="14" viewBox="0 0 14 14" fill="none">' +
+  '<path d="M3.5 10.5L10.5 3.5M10.5 3.5H5.2M10.5 3.5V8.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+  "</svg></span>";
+function aaTaskCardHtml(label) {
+  return `<span class="aa-chip__lab">${label}</span>${AA_CHIP_GO}`;
+}
+function appendAaChips(agentId) {
+  const host = aaMsgHost();
+  const conf = AGENTS[agentId];
+  if (!host || !conf) return;
+  const wrap = document.createElement("div");
+  wrap.className = "aa-chips";
+  conf.chips.forEach((c, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "aa-chip";
+    btn.innerHTML = aaTaskCardHtml(c.label);
+    btn.onclick = () => onChip(agentId, i);
+    wrap.appendChild(btn);
+  });
+  host.appendChild(wrap);
+  scrollAaChat();
+}
+function fillAaEmptySuggest(agentId) {
+  const card = document.getElementById("aaSuggestCard");
+  if (!card) return;
+  const conf = AGENTS[agentId] || AGENTS.general;
+  card.innerHTML = `<div class="aa-suggest-card__title">您可以这么问我哟～</div>`;
+  conf.chips.forEach((c, i) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "aa-guess-row";
+    row.innerHTML = aaTaskCardHtml(c.label);
+    row.onclick = () => onChip(agentId, i);
+    card.appendChild(row);
+  });
+}
+function renderAaEmpty(agentId) {
+  const empty = document.getElementById("aaEmpty");
+  const list = document.getElementById("aaMsgList");
+  if (!empty || !list) return;
+  empty.hidden = false;
+  list.hidden = true;
+  list.innerHTML = "";
+  clearAaThinking();
+  fillAaEmptySuggest(agentId || "general");
+}
+function openSheet(agentId, opts) {
+  const conf = AGENTS[agentId];
+  if (!conf) return;
+  const sheet = document.getElementById("sheet");
+  document.getElementById("sheetTitle").textContent = conf.title;
+  document.getElementById("mask").classList.add("on");
+  sheet.classList.add("on");
+  sheet.setAttribute("aria-hidden", "false");
+  window.__agent = agentId;
+  const card = document.querySelector(`#aiRows .msg-row[data-id="${agentId}"]`);
+  if (card) {
+    card.classList.add("read");
+    const row = AI_ROWS.find((r) => r.id === agentId);
+    if (row) row.unread = false;
+  }
+  syncEdgeSize();
+
+  const hideComposer = !!(opts && opts.hideComposer);
+  const skipOpen = !!(opts && opts.skipOpen);
+  const streamText = opts && opts.streamText ? String(opts.streamText) : "";
+
+  setAaBottomDeferred(hideComposer);
+  setAaListening(!!streamText && hideComposer);
+  clearAaThinking();
+
+  const empty = document.getElementById("aaEmpty");
+  const list = document.getElementById("aaMsgList");
+  if (streamText) {
+    empty.hidden = true;
+    list.hidden = false;
+    list.innerHTML = `<div class="aa-user is-streaming" id="aaUserBubble">${streamText}</div>`;
+    scrollAaChat();
+    return;
+  }
+
+  if (skipOpen) {
+    empty.hidden = true;
+    list.hidden = false;
+    list.innerHTML = "";
+    sessions[agentId].forEach((m) => {
+      if (m.role === "me") appendAaUser(m.text);
+      else appendAaAssistant(m.text);
+    });
+    return;
+  }
+
+  /* 常规进角色：开场 + chip；有历史则一并展示 */
+  empty.hidden = true;
+  list.hidden = false;
+  list.innerHTML = "";
+  appendAaAssistant(conf.open);
+  appendAaChips(agentId);
+  sessions[agentId].forEach((m) => {
+    if (m.role === "me") appendAaUser(m.text);
+    else appendAaAssistant(m.text);
+  });
+}
+
+function closeSheet() {
+  if (typeof edgeVoiceMode !== "undefined" && edgeVoiceMode !== "idle") resetEdgeVoiceIdle();
+  const sheet = document.getElementById("sheet");
+  sheet.classList.remove("on");
+  document.getElementById("mask").classList.remove("on");
+  sheet.setAttribute("aria-hidden", "true");
+  setAaBottomDeferred(false);
+  setAaListening(false);
+  clearAaThinking();
+  syncEdgeSize();
+}
+
+function revealComposer(cb) {
+  revealAaBottom(cb);
+}
+
+function onChip(agentId, i) {
+  const c = AGENTS[agentId].chips[i];
+  if (c.go) {
+    openSheet(c.go);
+    return;
+  }
+  const empty = document.getElementById("aaEmpty");
+  const list = document.getElementById("aaMsgList");
+  if (empty && !empty.hidden) {
+    empty.hidden = true;
+    list.hidden = false;
+    list.innerHTML = "";
+  }
+  sessions[agentId].push({ role: "me", text: c.label });
+  appendAaUser(c.label);
+  showAaThinking(() => {
+    sessions[agentId].push({ role: "bot", text: c.reply });
+    appendAaAssistant(c.reply);
+  });
+}
+
+document.getElementById("cats").addEventListener("click", (e) => {
+  const btn = e.target.closest(".cat-btn");
+  if (!btn) return;
+  setFilter(btn.dataset.k);
+});
+document.getElementById("aiRows").addEventListener("click", (e) => {
+  const card = e.target.closest(".msg-row.is-ai");
+  if (!card) return;
+  openSheet(card.dataset.id);
+});
+document.getElementById("mask").onclick = closeSheet;
+document.getElementById("holdBtn").onclick = () => toast("按住说话（示意，复用现网 Agent）");
+document.getElementById("aaPlus").onclick = () => toast("更多（示意）");
+const aaKb = document.querySelector(".aa-idle-bar .ico");
+if (aaKb) aaKb.addEventListener("click", () => toast("键盘输入（示意）"));
+
+/* —— 贴签：位置 / 长按分流（armed→聆听|拖动）/ 聆听 —— */
+const EDGE_LAYOUT = {
+  /* 消息中心无底 Tab：贴签相对屏底安全区 */
+  BOTTOM_SAFE: 16,
+  GAP_DEFAULT: 24,
+  GAP_MIN: 8,
+  TOP_SAFE: 96,
+  PRE_ARM_SLOP: 10,
+  DRAG_SLOP: 12,
+  ARM_MS: 300,
+  LISTEN_STILL_MS: 100,
+  STORAGE_KEY: "msg-center-edge-bottom",
+};
+const EDGE_VOICE = {
+  LONG_MS: EDGE_LAYOUT.ARM_MS,
+  EXEC_MS: 1000,
+  BARS: 56,
+  MOCK_OK: "先帮我看看待确认订单怎么处理",
+  MOCK_MORE: "，按时间排一下",
+  HINT_LISTEN: "松手发送，上滑取消",
+  HINT_CANCEL: "松开取消",
+};
+let edgeVoiceMode = "idle"; /* idle | listening | transit | agentListening */
+let edgeGesture = "idle"; /* idle | pending | armed | dragging */
+let edgeLongTimer = null;
+let edgeListenCommitTimer = null;
+let edgeExecTimer = null;
+let edgeAgentEndTimer = null;
+let edgeListenStartedAt = 0;
+let edgePointerId = null;
+let edgeCancelZone = false;
+let edgeSuppressClick = false;
+let edgePtrStartY = 0;
+let edgeStartBottom = 90;
+let edgeStreamText = "";
+let edgeAgentEnded = false;
+let waveBars = [];
+let waveGen = 0;
+let glowSmooth = 0.35;
+let glowRaf = 0;
+let glowBreathT0 = 0;
+
+const deviceEl = document.getElementById("device");
+const edgeEl = document.getElementById("edge");
+const edgeHit = document.getElementById("edgeHit");
+const edgeVoiceHint = document.getElementById("edgeVoiceHint");
+const edgeVoiceWeak = document.getElementById("edgeVoiceWeak");
+const edgeVoiceGlow = document.getElementById("edgeVoiceGlow");
+const edgeVoiceWave = document.getElementById("edgeVoiceWave");
+
+function defaultEdgeBottom() {
+  return EDGE_LAYOUT.BOTTOM_SAFE + EDGE_LAYOUT.GAP_DEFAULT;
+}
+function edgeBottomBounds() {
+  const h = deviceEl.clientHeight || 844;
+  const edgeH = edgeEl.offsetHeight || 42;
+  const minB = EDGE_LAYOUT.BOTTOM_SAFE + EDGE_LAYOUT.GAP_MIN;
+  const maxB = Math.max(minB, h - EDGE_LAYOUT.TOP_SAFE - edgeH);
+  return { minB, maxB };
+}
+function getEdgeBottom() {
+  const v = parseFloat(getComputedStyle(edgeEl).getPropertyValue("--edge-bottom"));
+  return Number.isFinite(v) ? v : defaultEdgeBottom();
+}
+function setEdgeBottom(px, persist) {
+  const { minB, maxB } = edgeBottomBounds();
+  const next = Math.round(Math.max(minB, Math.min(maxB, px)));
+  edgeEl.style.setProperty("--edge-bottom", next + "px");
+  if (persist) {
+    try {
+      localStorage.setItem(EDGE_LAYOUT.STORAGE_KEY, String(next));
+    } catch (_) {}
+  }
+  return next;
+}
+function restoreEdgeBottom() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(EDGE_LAYOUT.STORAGE_KEY);
+  } catch (_) {}
+  const n = saved != null ? parseFloat(saved) : defaultEdgeBottom();
+  setEdgeBottom(Number.isFinite(n) ? n : defaultEdgeBottom(), false);
+}
+function clearEdgeArmedUi() {
+  edgeEl.classList.remove("is-armed", "is-dragging");
+}
+function setEdgeArmedUi(on) {
+  edgeEl.classList.toggle("is-armed", !!on);
+  if (!on) edgeEl.classList.remove("is-dragging");
+}
+
+/** DeepSeek：细竖条，中央略高的包络 */
+function waveEnvelopeBar(i, n) {
+  const t = n <= 1 ? 0.5 : i / (n - 1);
+  const nearCenter = 1 - Math.abs(t - 0.5) * 2;
+  const opacity = 0.55 + nearCenter * 0.45;
+  const minH = 5 + nearCenter * 6;
+  const maxH = 14 + nearCenter * 30;
+  return { opacity, minH, maxH };
+}
+function buildEdgeVoiceWave() {
+  const host = edgeVoiceWave;
+  if (!host) {
+    waveBars = [];
+    return;
+  }
+  host.innerHTML = "";
+  const bars = [];
+  for (let i = 0; i < EDGE_VOICE.BARS; i++) {
+    const env = waveEnvelopeBar(i, EDGE_VOICE.BARS);
+    const el = document.createElement("span");
+    el.style.background = "#fff";
+    el.style.opacity = String(env.opacity);
+    el.style.height = Math.round(env.minH) + "px";
+    host.appendChild(el);
+    bars.push({ el, env });
+  }
+  waveBars = bars;
+}
+function applyEdgeGlowEnergy(str) {
+  if (!edgeVoiceGlow) return;
+  const s = Math.max(0, Math.min(1, str));
+  /* 起伏幅度加大：弱音压低、强音拱起，跟声波同步 */
+  edgeVoiceGlow.style.setProperty("--glow-str", s.toFixed(3));
+  edgeVoiceGlow.style.setProperty("--glow-scale", (0.72 + s * 0.48).toFixed(4));
+}
+function sampleWaveVolume() {
+  if (!waveBars.length) return 0.35;
+  let sum = 0;
+  let wsum = 0;
+  waveBars.forEach(({ el, env }) => {
+    const h = parseFloat(el.style.height) || env.minH;
+    const span = Math.max(1, env.maxH - env.minH);
+    const n = (h - env.minH) / span;
+    const w = 0.4 + (env.maxH / 50) * 0.6;
+    sum += Math.max(0, Math.min(1, n)) * w;
+    wsum += w;
+  });
+  return wsum ? sum / wsum : 0.35;
+}
+function stopEdgeGlowEnergy() {
+  if (glowRaf) cancelAnimationFrame(glowRaf);
+  glowRaf = 0;
+  glowSmooth = 0.35;
+  applyEdgeGlowEnergy(0.28);
+}
+function startEdgeGlowEnergy() {
+  stopEdgeGlowEnergy();
+  glowBreathT0 = performance.now();
+  glowSmooth = 0.45;
+  applyEdgeGlowEnergy(glowSmooth);
+  const tick = (now) => {
+    if (edgeVoiceMode !== "listening" && edgeVoiceMode !== "transit" && edgeVoiceMode !== "agentListening") return;
+    const raw = sampleWaveVolume();
+    /* 抬起更快、落下稍慢，上下起伏更可读 */
+    const a = raw > glowSmooth ? 0.32 : 0.14;
+    glowSmooth += (raw - glowSmooth) * a;
+    const breath = 0.05 * Math.sin((now - glowBreathT0) / 520);
+    applyEdgeGlowEnergy(Math.max(0.12, Math.min(1, glowSmooth * 0.88 + breath + raw * 0.18)));
+    glowRaf = requestAnimationFrame(tick);
+  };
+  glowRaf = requestAnimationFrame(tick);
+}
+function stopEdgeVoiceWave() {
+  waveGen += 1;
+  if (window.gsap && waveBars.length) gsap.killTweensOf(waveBars.map((b) => b.el));
+  stopEdgeGlowEnergy();
+}
+function startEdgeVoiceWave() {
+  stopEdgeVoiceWave();
+  if (!waveBars.length) buildEdgeVoiceWave();
+  const gen = waveGen;
+  startEdgeGlowEnergy();
+  waveBars.forEach(({ el, env }) => {
+    if (!window.gsap) {
+      el.style.height = env.maxH * 0.5 + "px";
+      return;
+    }
+    gsap.set(el, { height: env.minH });
+    const pulse = () => {
+      if (gen !== waveGen) return;
+      const target = env.minH + Math.random() * Math.max(1, env.maxH - env.minH);
+      gsap.to(el, {
+        height: target,
+        duration: 0.1 + Math.random() * 0.2,
+        ease: "sine.inOut",
+        onComplete: pulse,
+      });
+    };
+    gsap.delayedCall(Math.random() * 0.15, () => {
+      if (gen === waveGen) pulse();
+    });
+  });
+}
+buildEdgeVoiceWave();
+
+function clearEdgeVoiceTimers() {
+  clearTimeout(edgeLongTimer);
+  edgeLongTimer = null;
+  clearTimeout(edgeListenCommitTimer);
+  edgeListenCommitTimer = null;
+  clearTimeout(edgeExecTimer);
+  edgeExecTimer = null;
+}
+function setEdgeCancelHint(on) {
+  edgeCancelZone = !!on;
+  if (deviceEl) deviceEl.classList.toggle("is-edge-cancel", !!on);
+  if (!edgeVoiceHint) return;
+  edgeVoiceHint.textContent = on ? EDGE_VOICE.HINT_CANCEL : EDGE_VOICE.HINT_LISTEN;
+  edgeVoiceHint.classList.toggle("is-cancel", on);
+}
+function resetEdgeVoiceIdle() {
+  clearEdgeVoiceTimers();
+  clearTimeout(edgeAgentEndTimer);
+  edgeAgentEndTimer = null;
+  stopEdgeVoiceWave();
+  edgeVoiceMode = "idle";
+  edgeGesture = "idle";
+  edgePointerId = null;
+  edgeCancelZone = false;
+  edgeStreamText = "";
+  edgeAgentEnded = false;
+  clearEdgeArmedUi();
+  if (deviceEl) {
+    deviceEl.classList.remove(
+      "is-edge-voice",
+      "is-edge-listening",
+      "is-edge-bloom",
+      "is-edge-voice-agent",
+      "is-edge-cancel"
+    );
+  }
+  if (edgeVoiceWeak) edgeVoiceWeak.classList.remove("show");
+  stopEdgeGlowEnergy();
+  setEdgeCancelHint(false);
+  setAaBottomDeferred(false);
+  setAaListening(false);
+  buildEdgeVoiceWave();
+}
+function enterEdgeArmed() {
+  if (edgeGesture !== "pending") return;
+  edgeGesture = "armed";
+  edgeSuppressClick = true;
+  setEdgeArmedUi(true);
+  clearTimeout(edgeListenCommitTimer);
+  edgeListenCommitTimer = setTimeout(() => {
+    if (edgeGesture === "armed" && edgeVoiceMode === "idle") enterEdgeListening();
+  }, EDGE_LAYOUT.LISTEN_STILL_MS);
+}
+function beginEdgeDrag() {
+  if (edgeGesture === "dragging") return;
+  clearTimeout(edgeListenCommitTimer);
+  edgeListenCommitTimer = null;
+  edgeGesture = "dragging";
+  edgeSuppressClick = true;
+  edgeEl.classList.add("is-dragging");
+  edgeEl.classList.remove("is-armed");
+}
+function enterEdgeListening() {
+  if (edgeGesture === "dragging") return;
+  edgeGesture = "idle";
+  clearEdgeArmedUi();
+  edgeVoiceMode = "listening";
+  edgeListenStartedAt = Date.now();
+  edgeSuppressClick = true;
+  edgeStreamText = "";
+  edgeAgentEnded = false;
+  clearTimeout(edgeAgentEndTimer);
+  edgeAgentEndTimer = null;
+  /* 聆听前强制收起 sheet，避免盖住声波层 */
+  document.getElementById("sheet").classList.remove("on");
+  document.getElementById("mask").classList.remove("on");
+  document.getElementById("sheet").setAttribute("aria-hidden", "true");
+  setAaBottomDeferred(false);
+  setAaListening(false);
+  if (deviceEl) {
+    deviceEl.classList.add("is-edge-voice", "is-edge-listening");
+    deviceEl.classList.remove("is-edge-bloom", "is-edge-voice-agent");
+  }
+  setEdgeCancelHint(false);
+  startEdgeVoiceWave();
+  clearTimeout(edgeExecTimer);
+  edgeExecTimer = setTimeout(() => {
+    if (edgeVoiceMode === "listening" && !edgeCancelZone) startEdgeTransit(EDGE_VOICE.MOCK_OK);
+  }, EDGE_VOICE.EXEC_MS);
+}
+function endEdgeVoiceListening(opts) {
+  if (edgeAgentEnded && !(opts && opts.force)) return;
+  if (edgeVoiceMode !== "agentListening" && edgeVoiceMode !== "transit" && !(opts && opts.silent)) {
+    if (edgeVoiceMode === "listening") {
+      resetEdgeVoiceIdle();
+      return;
+    }
+  }
+  edgeAgentEnded = true;
+  clearTimeout(edgeAgentEndTimer);
+  edgeAgentEndTimer = null;
+  clearEdgeVoiceTimers();
+  stopEdgeVoiceWave();
+  const reply =
+    (opts && opts.reply) ||
+    "已按时间排好待确认：散客 #112、王小姐锁色烫染、陈先生洗剪吹。要打开第一单吗？";
+  const wasAgent = edgeVoiceMode === "agentListening" || edgeVoiceMode === "transit";
+  edgeVoiceMode = "idle";
+  edgePointerId = null;
+  edgeCancelZone = false;
+  if (deviceEl) {
+    deviceEl.classList.remove("is-edge-voice", "is-edge-listening", "is-edge-bloom", "is-edge-voice-agent");
+  }
+  setEdgeCancelHint(false);
+  if (opts && opts.silent) {
+    setAaBottomDeferred(false);
+    setAaListening(false);
+    return;
+  }
+  if (wasAgent) {
+    const meText = edgeStreamText || EDGE_VOICE.MOCK_OK + EDGE_VOICE.MOCK_MORE;
+    sessions.general.push({ role: "me", text: meText });
+    sessions.general.push({ role: "bot", text: reply });
+    const bub = document.getElementById("aaUserBubble");
+    if (bub) bub.classList.remove("is-streaming");
+    setAaListening(false);
+    revealAaBottom(() => {
+      showAaThinking(() => appendAaAssistant(reply));
+      edgeStreamText = "";
+    });
+  }
+}
+function startEdgeTransit(text) {
+  if (edgeVoiceMode !== "listening") return;
+  clearEdgeVoiceTimers();
+  edgeVoiceMode = "transit";
+  edgeStreamText = text;
+  edgeAgentEnded = false;
+  if (deviceEl) {
+    deviceEl.classList.add("is-edge-bloom", "is-edge-voice");
+    deviceEl.classList.remove("is-edge-listening");
+  }
+  setTimeout(() => {
+    if (edgeVoiceMode !== "transit") return;
+    if (deviceEl) {
+      deviceEl.classList.remove("is-edge-bloom");
+      deviceEl.classList.add("is-edge-voice-agent", "is-edge-voice");
+    }
+    edgeVoiceMode = "agentListening";
+    openSheet("general", {
+      hideComposer: true,
+      skipOpen: true,
+      streamText: text,
+    });
+    setTimeout(() => {
+      if (edgeVoiceMode !== "agentListening" || edgeAgentEnded) return;
+      edgeStreamText = text + EDGE_VOICE.MOCK_MORE;
+      const bub = document.getElementById("aaUserBubble");
+      if (bub) bub.textContent = edgeStreamText;
+      else appendAaUser(edgeStreamText);
+      scrollAaChat();
+    }, 900);
+    clearTimeout(edgeAgentEndTimer);
+    edgeAgentEndTimer = setTimeout(() => {
+      endEdgeVoiceListening({});
+    }, 2200);
+  }, 420);
+}
+function cancelEdgeVoice() {
+  const wasAgent = edgeVoiceMode === "agentListening" || edgeVoiceMode === "transit";
+  resetEdgeVoiceIdle();
+  if (wasAgent) closeSheet();
+  else toast("已取消");
+}
+function releaseEdgeListeningWithoutExec() {
+  resetEdgeVoiceIdle();
+  toast("已取消");
+}
+
+function bindEdgeVoice() {
+  edgeHit.addEventListener("click", (e) => {
+    if (edgeSuppressClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      edgeSuppressClick = false;
+      return;
+    }
+    if (edgeVoiceMode !== "idle" || edgeGesture !== "idle") return;
+    openSheet("general");
+  });
+
+  const onDown = (e) => {
+    if (edgeVoiceMode !== "idle") return;
+    if (e.type === "mousedown" && e.button !== 0) return;
+    edgeSuppressClick = false;
+    edgeGesture = "pending";
+    edgePointerId = e.pointerId != null ? e.pointerId : "mouse";
+    edgePtrStartY = e.clientY;
+    edgeStartBottom = getEdgeBottom();
+    clearEdgeArmedUi();
+    try {
+      if (edgeHit.setPointerCapture && e.pointerId != null) edgeHit.setPointerCapture(e.pointerId);
+    } catch (_) {}
+    clearEdgeVoiceTimers();
+    edgeLongTimer = setTimeout(() => {
+      if (edgeGesture === "pending" && edgeVoiceMode === "idle") enterEdgeArmed();
+    }, EDGE_LAYOUT.ARM_MS);
+  };
+  const onMove = (e) => {
+    if (edgePointerId != null && e.pointerId != null && e.pointerId !== edgePointerId) return;
+    const deltaY = e.clientY - edgePtrStartY;
+
+    if (edgeGesture === "pending") {
+      if (Math.abs(deltaY) > EDGE_LAYOUT.PRE_ARM_SLOP) {
+        clearTimeout(edgeLongTimer);
+        edgeLongTimer = null;
+        edgeGesture = "idle";
+      }
+      return;
+    }
+
+    if (edgeGesture === "armed") {
+      if (Math.abs(deltaY) > EDGE_LAYOUT.DRAG_SLOP) beginEdgeDrag();
+      else return;
+    }
+
+    if (edgeGesture === "dragging") {
+      const rect = deviceEl.getBoundingClientRect();
+      const edgeH = edgeEl.offsetHeight || 42;
+      /* 手指对准贴签中部：bottom = 设备底到贴签底 */
+      const nextBottom = rect.bottom - e.clientY - edgeH / 2;
+      setEdgeBottom(nextBottom, false);
+      return;
+    }
+
+    if (edgeVoiceMode !== "listening" && edgeVoiceMode !== "transit" && edgeVoiceMode !== "agentListening") return;
+    const dy = edgePtrStartY - e.clientY;
+    const rect = deviceEl.getBoundingClientRect();
+    const inUpper = e.clientY < rect.top + rect.height * 0.45;
+    const cancel = dy > 48 || inUpper;
+    if (cancel !== edgeCancelZone) setEdgeCancelHint(cancel);
+  };
+  const onUp = (e) => {
+    if (edgePointerId != null && e.pointerId != null && e.pointerId !== edgePointerId) return;
+
+    if (edgeGesture === "dragging") {
+      setEdgeBottom(getEdgeBottom(), true);
+      clearEdgeArmedUi();
+      edgeGesture = "idle";
+      edgePointerId = null;
+      edgeSuppressClick = true;
+      return;
+    }
+
+    if (edgeGesture === "armed") {
+      /* 抬手时尚未拖动：若仍 armed 则立刻进聆听，或已在 commit 途中 */
+      clearTimeout(edgeListenCommitTimer);
+      edgeListenCommitTimer = null;
+      if (edgeVoiceMode === "idle") enterEdgeListening();
+      edgePointerId = null;
+      return;
+    }
+
+    if (edgeGesture === "pending" || edgeGesture === "idle") {
+      clearEdgeVoiceTimers();
+      edgeGesture = "idle";
+      clearEdgeArmedUi();
+    }
+
+    if (edgeVoiceMode === "idle") {
+      edgePointerId = null;
+      return;
+    }
+    if (edgeVoiceMode === "listening") {
+      if (edgeCancelZone) cancelEdgeVoice();
+      else if (Date.now() - edgeListenStartedAt >= EDGE_VOICE.EXEC_MS) {
+        if (edgeVoiceMode === "listening") startEdgeTransit(EDGE_VOICE.MOCK_OK);
+        else if (edgeVoiceMode === "transit" || edgeVoiceMode === "agentListening") {
+          const waitEnd = () => {
+            if (edgeVoiceMode === "agentListening") endEdgeVoiceListening({});
+            else if (edgeVoiceMode === "transit") setTimeout(waitEnd, 50);
+          };
+          waitEnd();
+        }
+      } else {
+        releaseEdgeListeningWithoutExec();
+      }
+    } else if (edgeVoiceMode === "transit" || edgeVoiceMode === "agentListening") {
+      if (edgeCancelZone) cancelEdgeVoice();
+      else endEdgeVoiceListening({});
+    }
+    edgePointerId = null;
+  };
+  const onCancel = () => {
+    if (edgeGesture === "dragging") {
+      setEdgeBottom(getEdgeBottom(), true);
+      clearEdgeArmedUi();
+      edgeGesture = "idle";
+      edgePointerId = null;
+      return;
+    }
+    if (edgeVoiceMode === "listening") {
+      clearEdgeVoiceTimers();
+      cancelEdgeVoice();
+    } else if (edgeVoiceMode === "transit" || edgeVoiceMode === "agentListening") {
+      if (!edgeAgentEnded) endEdgeVoiceListening({});
+    } else {
+      clearEdgeVoiceTimers();
+      clearEdgeArmedUi();
+      edgeGesture = "idle";
+    }
+    edgePointerId = null;
+  };
+
+  edgeHit.addEventListener("pointerdown", onDown);
+  edgeHit.addEventListener("pointermove", onMove);
+  edgeHit.addEventListener("pointerup", onUp);
+  edgeHit.addEventListener("pointercancel", onCancel);
+  edgeHit.addEventListener("lostpointercapture", onCancel);
+}
+
+bindEdgeVoice();
+bindMsgScroll();
+restoreEdgeBottom();
+renderAiRows();
+renderMsgs();
+syncEdgeSize();
+
+(function applyCapture() {
+  const cap = new URLSearchParams(location.search).get("capture");
+  if (!cap) return;
+  document.documentElement.classList.add("capture-mode");
+  if (cap === "msg-home") {
+    closeSheet();
+    const sc = document.getElementById("msgScroll");
+    if (sc) sc.scrollTop = 0;
+    syncEdgeSize(); /* 顶 · 大胶囊 */
+    return;
+  }
+  if (cap === "msg-peek") {
+    closeSheet();
+    const sc = document.getElementById("msgScroll");
+    if (sc) sc.scrollTop = 220;
+    syncEdgeSize(); /* 下滚 · 小胶囊 */
+    return;
+  }
+  if (cap === "msg-agent") {
+    setTimeout(() => openSheet("general"), 200);
+    return;
+  }
+  if (cap === "msg-listen") {
+    document.documentElement.classList.add("capture-edge-listen");
+    closeSheet();
+    enterEdgeListening();
+    clearTimeout(edgeExecTimer); /* 定格聆听声波，不自动进 sheet */
+    edgeExecTimer = null;
+    return;
+  }
+  if (cap === "msg-think") {
+    setTimeout(() => {
+      openSheet("general");
+      setTimeout(() => {
+        const empty = document.getElementById("aaEmpty");
+        const list = document.getElementById("aaMsgList");
+        if (empty) empty.hidden = true;
+        if (list) {
+          list.hidden = false;
+          list.innerHTML = "";
+        }
+        clearAaThinking();
+        const host = document.getElementById("aaMsgList");
+        if (!host) return;
+        const row = document.createElement("div");
+        row.className = "aa-thinking";
+        row.id = "aaThinking";
+        row.innerHTML =
+          '<img class="aa-thinking__bot" src="./assets/ic_ai_thinking_bot_hop.gif?v=5" width="28" height="28" alt="" style="animation:none" />' +
+          '<span class="aa-thinking__lab">思考中</span>';
+        host.appendChild(row);
+      }, 450);
+    }, 200);
+    return;
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 38 38" fill="none">
+  <!-- 源码 rts/.../drawable/icon_new_home_yeji.xml 真源导出 -->
+  <defs>
+    <linearGradient id="y1" x1="7.786" y1="19" x2="7.786" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFAE93"/>
+      <stop offset="0.702" stop-color="#FF8353"/>
+      <stop offset="1" stop-color="#FF6326" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="y2" x1="29.75" y1="22.214" x2="29.75" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FF93C9"/>
+      <stop offset="0.736" stop-color="#FF8EA7"/>
+      <stop offset="1" stop-color="#FF6485" stop-opacity="0.79"/>
+    </linearGradient>
+    <linearGradient id="y3" x1="19.036" y1="4" x2="19.036" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE96E"/>
+      <stop offset="0.615" stop-color="#FFA837"/>
+      <stop offset="1" stop-color="#FF8122" stop-opacity="0.69"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#y1)" d="M4.243,19L11.329,19A1.279,1.279 0,0 1,12.607 20.279L12.607,32.721A1.279,1.279 0,0 1,11.329 34L4.243,34A1.279,1.279 0,0 1,2.964 32.721L2.964,20.279A1.279,1.279 0,0 1,4.243 19z"/>
+  <path fill="url(#y2)" d="M26.999,22.214L32.502,22.214A1.534,1.534 0,0 1,34.036 23.748L34.036,32.465A1.534,1.534 0,0 1,32.502 34L26.999,34A1.534,1.534 0,0 1,25.464 32.465L25.464,23.748A1.534,1.534 0,0 1,26.999 22.214z"/>
+  <path fill="url(#y3)" fill-opacity="0.98" d="M15.213,4L22.859,4A1.534,1.534 0,0 1,24.393 5.534L24.393,32.466A1.534,1.534 0,0 1,22.859 34L15.213,34A1.534,1.534 0,0 1,13.679 32.466L13.679,5.534A1.534,1.534 0,0 1,15.213 4z"/>
+</svg>

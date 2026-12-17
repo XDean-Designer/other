@@ -1,0 +1,14 @@
+{
+  "fileKey": "WLP2Zb4D69j7d81QDv84uI",
+  "nodeId": "0:1",
+  "port": 8765,
+  "basePath": "/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html",
+  "selector": "#device",
+  "frameWidth": 390,
+  "gap": 80,
+  "screens": [
+    { "capture": "stats", "name": "08-统计", "captureId": "b99fad65-907f-4a0b-9e0c-ecad76552225", "delay": 2800 },
+    { "capture": "rank-all", "name": "10-全部排行", "captureId": "4ab5f679-1a09-4159-b7e9-75d515278b96", "delay": 1500 },
+    { "capture": "rank-cat", "name": "11-分类流水", "captureId": "de68dbbd-9ab7-4d65-b5cc-afb042dec724", "delay": 1500 }
+  ]
+}

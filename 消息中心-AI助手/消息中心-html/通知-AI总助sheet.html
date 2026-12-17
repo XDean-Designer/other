@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>消息 · AI 总助 sheet</title>
+  <link rel="stylesheet" href="css/tailwind.css" />
+</head>
+<body class="bg-[#e8e8ec] min-h-screen py-8">
+  <!-- 静态定格：消息中心 + 80% Agent sheet（总助） -->
+  <div class="mx-auto relative h-[844px] w-[390px] overflow-hidden bg-[#f7f7f7] shadow-[0_20px_60px_rgba(0,0,0,0.18)]">
+    <p class="absolute left-1/2 top-[120px] w-[280px] -translate-x-1/2 text-center text-[13px] leading-[20px] text-[#888]">底图见「通知.html」；本页定格 80% 总助 sheet</p>
+    <div class="absolute inset-0 bg-black/40"></div>
+    <div class="absolute bottom-0 left-0 right-0 flex h-[80%] flex-col rounded-t-[16px] bg-white shadow-[0_-8px_32px_rgba(0,0,0,0.18)]">
+      <div class="relative flex h-[52px] shrink-0 items-center justify-center border-b border-[#ececec]">
+        <div class="absolute left-1/2 top-[8px] h-[4px] w-[36px] -translate-x-1/2 rounded-full bg-[#ddd]"></div>
+        <h3 class="text-[16px] font-medium text-[#1a1a1a]">AI 助手</h3>
+        <span class="absolute right-[12px] top-1/2 flex size-[28px] -translate-y-1/2 items-center justify-center rounded-full bg-[#f2f2f7] text-[16px] text-[#555]">×</span>
+      </div>
+      <div class="flex-1 overflow-auto bg-[#f7f7f8] px-[14px] py-[14px]">
+        <div class="mb-[10px] max-w-[86%] rounded-[14px] rounded-bl-[4px] border border-[#eee] bg-white px-[12px] py-[10px] text-[14px] leading-[1.45] text-[#1a1a1a]">
+          我看到店务有待确认、客勤有差评。你更想先处理哪一块？也可以直接问我今天店里怎么样。
+        </div>
+        <div class="mb-[12px] flex flex-wrap gap-[8px]">
+          <span class="rounded-full border border-[#d0d0d5] bg-white px-[12px] py-[7px] text-[12px] text-[#333]">先店务</span>
+          <span class="rounded-full border border-[#d0d0d5] bg-white px-[12px] py-[7px] text-[12px] text-[#333]">先客勤</span>
+          <span class="rounded-full border border-[#d0d0d5] bg-white px-[12px] py-[7px] text-[12px] text-[#333]">今日概况</span>
+        </div>
+      </div>
+      <div class="flex shrink-0 items-center gap-[8px] border-t border-[#ececec] bg-white px-[12px] py-[8px]">
+        <span class="flex size-[36px] items-center justify-center rounded-full border border-[#e5e5ea] bg-white text-[14px]">键</span>
+        <span class="flex h-[40px] flex-1 items-center justify-center rounded-[20px] bg-[#f2f2f7] text-[14px] text-[#666]">按住说话</span>
+        <span class="flex size-[36px] items-center justify-center rounded-full border border-[#e5e5ea] bg-white text-[16px]">＋</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

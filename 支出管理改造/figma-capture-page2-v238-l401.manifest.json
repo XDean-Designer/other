@@ -1,0 +1,20 @@
+{
+  "fileKey": "WLP2Zb4D69j7d81QDv84uI",
+  "nodeId": "169:7",
+  "port": 8791,
+  "basePath": "/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html",
+  "selector": "#device",
+  "frameWidth": 390,
+  "gap": 80,
+  "fontFamily": "Noto Sans SC",
+  "bitmapPlaceholder": "#E8E8E8",
+  "promptId": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+  "screens": [
+    {
+      "capture": "stats-kit",
+      "name": "L4-01 统计（含估算标识）",
+      "captureId": "8b8681be-5883-4d59-b35b-ff9d14579685",
+      "delay": 3500
+    }
+  ]
+}

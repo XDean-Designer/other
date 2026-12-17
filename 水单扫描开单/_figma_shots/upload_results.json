@@ -1,0 +1,90 @@
+[
+  {
+    "file": "01_home.png",
+    "success": true,
+    "imageHash": "2f2863c84724e1505f177929be1cf5f1d9fb6315",
+    "sizeBytes": 82304,
+    "contentType": "image/png",
+    "placedOnNodeId": "4:2"
+  },
+  {
+    "file": "02_cam.png",
+    "success": true,
+    "imageHash": "7841739cc4be6f880bc126b4c7a3eb6c3327b208",
+    "sizeBytes": 151227,
+    "contentType": "image/png",
+    "placedOnNodeId": "4:3"
+  },
+  {
+    "file": "03_unknown.png",
+    "success": true,
+    "imageHash": "8a2c4ce46af545623b3f71c7b2ee933771b3a368",
+    "sizeBytes": 97849,
+    "contentType": "image/png",
+    "placedOnNodeId": "4:4"
+  },
+  {
+    "file": "04_verify.png",
+    "success": true,
+    "imageHash": "2458975e3952e99fbd0c6816856330bb96ddeb6a",
+    "sizeBytes": 44351,
+    "contentType": "image/png",
+    "placedOnNodeId": "4:5"
+  },
+  {
+    "file": "05_recog.png",
+    "success": true,
+    "imageHash": "a9f2bc268d2cf9f55ea64f4f3c032c1ef0ff4617",
+    "sizeBytes": 60584,
+    "contentType": "image/png",
+    "placedOnNodeId": "4:6"
+  },
+  {
+    "file": "06_confirm.png",
+    "success": true,
+    "imageHash": "4de9a30b039b12c81500c4965c7344c530fc7cfe",
+    "sizeBytes": 43085,
+    "contentType": "image/png",
+    "placedOnNodeId": "4:7"
+  },
+  {
+    "file": "07_station_dlg.png",
+    "success": true,
+    "imageHash": "ff115698adf3d02f967b7869ecc76736446a4f61",
+    "sizeBytes": 107011,
+    "contentType": "image/png",
+    "placedOnNodeId": "4:8"
+  },
+  {
+    "file": "08_pick_cust.png",
+    "success": true,
+    "imageHash": "58a24b3bb51b8f12b5649a1896fe081bfb2c13ba",
+    "sizeBytes": 60381,
+    "contentType": "image/png",
+    "placedOnNodeId": "4:9"
+  },
+  {
+    "file": "09_staff_sheet.png",
+    "success": true,
+    "imageHash": "35c12c843ce0132bbae14df40c6b887b92c9ef6d",
+    "sizeBytes": 56724,
+    "contentType": "image/png",
+    "placedOnNodeId": "4:10"
+  },
+  {
+    "file": "10_pay_sheet.png",
+    "success": true,
+    "imageHash": "44e0290e3cba00a12a3ba9ed19366153a25085c9",
+    "sizeBytes": 41676,
+    "contentType": "image/png",
+    "placedOnNodeId": "4:11"
+  },
+  {
+    "file": "11_bill2.png",
+    "success": true,
+    "imageHash": "f92ac82e8f74b19176ca5b461485d2e2527a71da",
+    "sizeBytes": 44203,
+    "contentType": "image/png",
+    "placedOnNodeId": "4:12"
+  }
+]

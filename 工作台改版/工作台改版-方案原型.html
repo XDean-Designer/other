@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* 剑琅联盟 · 全局强制 UI Token（v1.12） */
+    :root {
+      --bg-page: #ffffff;
+      --bg-container: #ffffff;
+      --brand: #f32f41;
+      --brand-soft: #fff2f2;
+      --brand-aid: #ffd5d9;
+      --text-title: #333333;
+      --text-secondary: #929292;
+      --border: #d7d7d5;
+      --divider: #ededed;
+      --disabled: #ededed;
+      --rtp-dark: #2a2a2e;
+      --rtp-stats: #3a3a40;
+      --king-tile: #f2f2f4;
+      --space-page-x: 16px;
+      --space-module: 16px;
+      --space-card: 16px;
+      --space-icon-text: 8px;
+      --radius-card: 12px;
+      --radius-tag: 4px;
+      --radius-sm: 8px;
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --status-h: 53px;
+      --nav-h: 44px;
+      --safe-bottom: 34px;
+      --btn-h: 48px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: #ececec;
+      font-family: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans SC", sans-serif;
+      color: var(--text-title);
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font-family: inherit; }
+    .desk {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 20px;
+      padding: 28px 20px 40px;
+      min-height: 100vh;
+    }
+
+    /* 画布外：状态切换（非交付稿） */
+    .rail {
+      width: 148px;
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+    .rail h2 {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin: 0 0 8px 4px;
+    }
+    .rail button {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 400;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .rail button.on {
+      background: var(--bg-container);
+      border-color: var(--border);
+      color: var(--text-title);
+      font-weight: 500;
+    }
+    .rail button small {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    /* 390 直角画板 · 无圆角外壳 · 无投影 */
+    .phone {
+      width: 390px;
+      min-height: 844px;
+      background: var(--bg-page);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 状态栏白块 390×53 · 不绘制系统 UI */
+    .status-bar {
+      height: var(--status-h);
+      background: var(--bg-container);
+      flex-shrink: 0;
+    }
+
+    /* PageTitleBar：白底 44 · 无描边 */
+    .page-title-bar {
+      height: var(--nav-h);
+      background: var(--bg-container);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .page-title-bar h1 {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text-title);
+      line-height: 24px;
+    }
+
+    .scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0 var(--space-page-x) 24px;
+      scrollbar-width: none;
+    }
+    .scroll::-webkit-scrollbar { display: none; }
+
+    .stack { padding-top: var(--space-module); }
+
+    /* RTP · 深色经营卡（参考顶卡结构） */
+    .rtp {
+      background: var(--rtp-dark);
+      border-radius: 20px;
+      padding: 16px 16px 14px;
+      overflow: hidden;
+      color: #fff;
+      box-shadow: var(--shadow-card);
+    }
+    .rtp-kicker {
+      font-size: 15px;
+      font-weight: 500;
+      color: #fff;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+    }
+    .rtp-hero { margin-top: 14px; }
+    .rtp-amount-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+    .rtp-hero-row {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .rtp-amount {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+    }
+    .rtp-amount em {
+      font-style: normal;
+      font-size: 14px;
+      font-weight: 500;
+      margin-right: 2px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .rtp-delta {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .rtp-delta svg {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+    .rtp-pay {
+      flex-shrink: 0;
+      height: 40px;
+      min-width: 96px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      align-self: center;
+    }
+    .rtp-stats {
+      margin-top: 16px;
+      background: var(--rtp-stats);
+      border-radius: 14px;
+      padding: 14px 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .rtp-stats .cell {
+      text-align: center;
+      position: relative;
+    }
+    .rtp-stats .cell + .cell::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 4px;
+      bottom: 4px;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .rtp-stats .n {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .rtp-stats .l {
+      margin-top: 4px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.45);
+    }
+    /* 未开通 · HOME 三步横排（对齐 PaymentCollectionOpenActivity） */
+    .rtp-locked {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .rtp-locked-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rtp-locked-top strong {
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+    }
+    .rtp-progress-pill {
+      flex-shrink: 0;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(31, 117, 81, 0.28);
+      color: #6ee7b0;
+      font-size: 11px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+    }
+    /* Ant Design Mobile Steps · 横向 · 深色卡适配 */
+    .rtp-adm-steps {
+      --adm-color-primary: var(--brand);
+      --adm-color-success: #22c55e;
+      --adm-color-border: rgba(255, 255, 255, 0.22);
+      --adm-color-weak: rgba(255, 255, 255, 0.45);
+      --adm-color-text: #fff;
+      --adm-steps-bg: var(--rtp-dark);
+      --title-font-size: 12px;
+      --description-font-size: 11px;
+      --indicator-margin-right: 0;
+      --icon-size: 22px;
+      width: 100%;
+      box-sizing: border-box;
+      display: flex;
+      justify-content: space-around;
+      padding: 4px 0 2px;
+    }
+    .rtp-adm-steps .adm-step {
+      --line-to-next-color: var(--adm-color-border);
+      --icon-color: var(--adm-color-border);
+      position: relative;
+      z-index: 0;
+      flex: 1;
+      min-width: 0;
+    }
+    .rtp-adm-steps .adm-step-indicator {
+      position: relative;
+      width: 100%;
+      height: 28px;
+    }
+    .rtp-adm-steps .adm-step-indicator::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      left: 50%;
+      top: 50%;
+      height: 1px;
+      width: 100%;
+      transform: translateY(-50%);
+      background-color: var(--line-to-next-color);
+    }
+    .rtp-adm-steps .adm-step:last-child .adm-step-indicator::after {
+      display: none;
+    }
+    .rtp-adm-steps .adm-step-icon-container {
+      position: absolute;
+      z-index: 1;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: var(--icon-size);
+      height: var(--icon-size);
+      font-size: var(--icon-size);
+      color: var(--icon-color);
+      background: var(--adm-steps-bg);
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+    }
+    .rtp-adm-steps .adm-step-icon-container svg {
+      width: var(--icon-size);
+      height: var(--icon-size);
+      display: block;
+    }
+    .rtp-adm-steps .adm-step-content {
+      text-align: center;
+      padding: 6px 6px 0;
+    }
+    .rtp-adm-steps .adm-step-title {
+      font-size: var(--title-font-size);
+      font-weight: 400;
+      line-height: 1.4;
+      color: var(--adm-color-weak);
+    }
+    .rtp-adm-steps .adm-step-status-wait {
+      --icon-color: var(--adm-color-border);
+    }
+    .rtp-adm-steps .adm-step-status-wait .adm-step-title {
+      color: var(--adm-color-weak);
+    }
+    .rtp-adm-steps .adm-step-status-process {
+      --icon-color: var(--adm-color-primary);
+    }
+    .rtp-adm-steps .adm-step-status-process .adm-step-title {
+      color: #fff;
+      font-weight: 500;
+    }
+    .rtp-adm-steps .adm-step-status-finish {
+      --line-to-next-color: var(--adm-color-success);
+      --icon-color: var(--adm-color-success);
+    }
+    .rtp-adm-steps .adm-step-status-finish .adm-step-title {
+      color: rgba(255, 255, 255, 0.78);
+    }
+    .rtp-adm-steps .adm-step-icon-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      display: block;
+    }
+    .rtp-adm-steps .adm-step-icon-process {
+      width: var(--icon-size);
+      height: var(--icon-size);
+      border-radius: 50%;
+      background: var(--adm-color-primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 0 0 3px rgba(243, 47, 65, 0.22);
+    }
+    .rtp-adm-steps .adm-step-icon-wait {
+      width: var(--icon-size);
+      height: var(--icon-size);
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      color: rgba(255, 255, 255, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      box-sizing: border-box;
+    }
+    .rtp-locked-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .rtp-locked-foot p {
+      margin: 0;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      line-height: 1.4;
+      flex: 1;
+      min-width: 0;
+    }
+    .rtp-cta {
+      flex-shrink: 0;
+      height: 40px;
+      min-width: 96px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* RTL · 轮播顶满卡片上沿 */
+    .rtl {
+      margin-top: var(--space-module);
+      background: var(--bg-container);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .rtl-carousel {
+      position: relative;
+    }
+    .rtl-overlay {
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      pointer-events: none;
+    }
+    .rtl-overlay h3,
+    .rtl-overlay .more {
+      pointer-events: auto;
+    }
+    .rtl-overlay h3 {
+      font-size: 15px;
+      font-weight: 500;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+    }
+    .rtl-overlay .more {
+      border: 0;
+      background: rgba(255,255,255,0.92);
+      color: var(--text-title);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+    .rtl-track {
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 0;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .rtl-track::-webkit-scrollbar { display: none; }
+    .rtl-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      height: 148px;
+      border-radius: 0;
+      border: 0;
+      cursor: pointer;
+      text-align: left;
+      color: #fff;
+      padding: 56px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+      overflow: hidden;
+      background-color: #333;
+    }
+    .rtl-slide .rtl-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .rtl-slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.22) 42%, rgba(0,0,0,0.58) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .rtl-slide > *:not(.rtl-cover) { position: relative; z-index: 2; }
+    .rtl-slide .name {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.35);
+    }
+    .rtl-slide .meta {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+    .rtl-dots {
+      position: absolute;
+      left: 0; right: 0;
+      bottom: 10px;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .rtl-dots i {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.45);
+      display: block;
+    }
+    .rtl-dots i.on {
+      width: 12px;
+      border-radius: 999px;
+      background: #fff;
+    }
+    .rtl-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 14px 8px 16px;
+    }
+    .rtl-actions button {
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-icon-text);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-title);
+      cursor: pointer;
+    }
+    .rtl-actions .ico,
+    .grid .ico {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+    }
+    .rtl-actions img,
+    .grid img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      display: block;
+    }
+    /* 金刚位 · 参考图灰圆角方卡 · 一行 3 */
+    .king {
+      margin-top: var(--space-module);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: transparent;
+      padding: 0;
+      box-shadow: none;
+    }
+    .king button {
+      border: 0;
+      background: var(--king-tile);
+      border-radius: 18px;
+      min-height: 108px;
+      padding: 14px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--text-title);
+      text-align: left;
+    }
+    .king .ico {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .king img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      display: block;
+    }
+    .king .label {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--text-title);
+    }
+
+    /* 分类 · 去卡片，直铺白底；标题加粗加深 */
+    .section { margin-top: 22px; }
+    .section h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-title);
+      margin: 0 0 14px;
+      padding: 0 4px;
+      letter-spacing: 0.02em;
+    }
+    .grid {
+      background: transparent;
+      border-radius: 0;
+      padding: 0 4px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      row-gap: 20px;
+      column-gap: 0;
+    }
+    .grid button {
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-icon-text);
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-title);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(8px);
+      background: rgba(51, 51, 51, 0.92);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 400;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 20;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 560px) {
+      .desk { flex-direction: column; align-items: center; padding: 12px; }
+      .rail {
+        width: min(390px, 100%);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .rail h2 { width: 100%; }
+      .rail button { width: auto; flex: 1; min-width: 40%; }
+    }
+
+    /* Run to Figma · capture mode */
+    html.capture-mode,
+    html.capture-mode body {
+      background: #fff !important;
+      min-height: 0 !important;
+    }
+    html.capture-mode .desk {
+      padding: 0 !important;
+      gap: 0 !important;
+      min-height: 0 !important;
+      justify-content: flex-start !important;
+    }
+    html.capture-mode .rail,
+    html.capture-mode .toast { display: none !important; }
+    html.capture-mode .phone {
+      box-shadow: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="desk">
+    <aside class="rail" aria-label="状态">
+      <h2>状态</h2>
+      <button type="button" class="on" data-state="opened">
+        已开通
+        <small>经营数据可见</small>
+      </button>
+      <button type="button" data-state="locked">
+        未开通
+        <small>开通收款引导</small>
+      </button>
+    </aside>
+
+    <div class="phone" id="app">
+      <div class="status-bar" aria-hidden="true"></div>
+      <header class="page-title-bar">
+        <h1>工作台</h1>
+      </header>
+
+      <div class="scroll">
+        <div class="stack">
+          <section class="rtp" id="rtpCard" data-go="线上小店">
+            <div class="rtp-kicker">线上小店</div>
+
+            <div id="rtpBodyOpen">
+              <div class="rtp-hero">
+                <div class="rtp-amount-label">成交额</div>
+                <div class="rtp-hero-row">
+                  <div class="rtp-amount"><em>¥</em>12,860</div>
+                  <button type="button" class="rtp-pay" id="rtpCta" data-go="线上小店">进入小店</button>
+                </div>
+                <div class="rtp-delta" id="rtpDelta">
+                  <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M6 9.5V2.5M6 2.5L2.5 6M6 2.5L9.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  较上周 +12%
+                </div>
+              </div>
+              <div class="rtp-stats" id="rtpStats">
+                <div class="cell"><div class="n">186</div><div class="l">订单笔数</div></div>
+                <div class="cell"><div class="n">12</div><div class="l">待发货</div></div>
+                <div class="cell"><div class="n">3</div><div class="l">待售后</div></div>
+              </div>
+            </div>
+
+            <div id="rtpBodyLocked" hidden>
+              <div class="rtp-locked">
+                <div class="rtp-locked-top">
+                  <strong>开通收款</strong>
+                  <span class="rtp-progress-pill">已完成 1/3</span>
+                </div>
+                <div class="adm-steps adm-steps-horizontal rtp-adm-steps" aria-label="开通步骤">
+                  <div class="adm-step adm-step-status-finish">
+                    <div class="adm-step-indicator">
+                      <div class="adm-step-icon-container" aria-hidden="true">
+                        <svg viewBox="0 0 22 22" fill="none">
+                          <circle cx="11" cy="11" r="11" fill="currentColor"/>
+                          <path d="M6.2 11.2l3.1 3.1 6.5-6.5" stroke="#1a1a1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                      </div>
+                    </div>
+                    <div class="adm-step-content">
+                      <div class="adm-step-title">填写门店收款资料</div>
+                    </div>
+                  </div>
+                  <div class="adm-step adm-step-status-process">
+                    <div class="adm-step-indicator">
+                      <div class="adm-step-icon-container" aria-hidden="true">
+                        <span class="adm-step-icon-process">2</span>
+                      </div>
+                    </div>
+                    <div class="adm-step-content">
+                      <div class="adm-step-title">开通收款服务</div>
+                    </div>
+                  </div>
+                  <div class="adm-step adm-step-status-wait">
+                    <div class="adm-step-indicator">
+                      <div class="adm-step-icon-container" aria-hidden="true">
+                        <span class="adm-step-icon-wait">3</span>
+                      </div>
+                    </div>
+                    <div class="adm-step-content">
+                      <div class="adm-step-title">确认收款方式</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="rtp-locked-foot">
+                  <p>完成后即可查看小店成交与经营数据</p>
+                  <button type="button" class="rtp-cta" id="rtpCtaLock" data-go="开通收款">去开通</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <nav class="king" aria-label="常用">
+            <button type="button" data-go="开单记账"><span class="ico"><img src="./assets/icons/icon_billing.svg" alt="" /></span><span class="label">开单记账</span></button>
+            <button type="button" data-go="订单流水"><span class="ico"><img src="./assets/icons/icon_orders.svg" alt="" /></span><span class="label">订单流水</span></button>
+            <button type="button" data-go="预约管理"><span class="ico"><img src="./assets/icons/icon_appoint.svg" alt="" /></span><span class="label">预约管理</span></button>
+            <button type="button" data-go="挂单"><span class="ico"><img src="./assets/icons/icon_hold.svg" alt="" /></span><span class="label">挂单</span></button>
+            <button type="button" data-go="AI图库"><span class="ico"><img src="./assets/icons/icon_ai_gallery.svg" alt="" /></span><span class="label">AI图库</span></button>
+          </nav>
+
+          <section class="rtl">
+            <div class="rtl-carousel">
+              <div class="rtl-overlay">
+                <h3>学习中心</h3>
+                <button type="button" class="more" data-go="学习培训">全部</button>
+              </div>
+              <div class="rtl-track" id="rtlTrack">
+                <button type="button" class="rtl-slide s1" data-go="课程详情">
+                  <img class="rtl-cover" src="./assets/rtl/slide1-cover@3x.png" width="1170" height="444" alt="" />
+                  <span class="name">美业门店业绩增长特训营</span>
+                  <span class="meta">12 课时</span>
+                </button>
+                <button type="button" class="rtl-slide s2" data-go="课程详情">
+                  <img class="rtl-cover" src="./assets/rtl/slide2-cover@3x.png" width="1170" height="444" alt="" />
+                  <span class="name">收银与开单提效</span>
+                  <span class="meta">8 课时</span>
+                </button>
+                <button type="button" class="rtl-slide s3" data-go="课程详情">
+                  <img class="rtl-cover" src="./assets/rtl/slide3-cover@3x.png" width="1170" height="444" alt="" />
+                  <span class="name">会员复购与卡项设计</span>
+                  <span class="meta">10 课时</span>
+                </button>
+                <button type="button" class="rtl-slide s4" data-go="课程详情">
+                  <img class="rtl-cover" src="./assets/rtl/slide4-cover@3x.png" width="1170" height="444" alt="" />
+                  <span class="name">从门店到讲师入门</span>
+                  <span class="meta">6 课时</span>
+                </button>
+              </div>
+              <div class="rtl-dots" id="rtlDots" aria-hidden="true"></div>
+            </div>
+            <div class="rtl-actions">
+              <button type="button" data-go="学习培训"><span class="ico"><img src="./assets/icons/icon_study.svg" alt="" /></span>学习培训</button>
+              <button type="button" data-go="课程广场"><span class="ico"><img src="./assets/icons/icon_plaza.svg" alt="" /></span>课程广场</button>
+              <button type="button" data-go="我的报名"><span class="ico"><img src="./assets/icons/icon_enroll.svg" alt="" /></span>我的报名</button>
+              <button type="button" data-go="讲师入驻"><span class="ico"><img src="./assets/icons/icon_teacher.svg" alt="" /></span>讲师入驻</button>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>经营管理</h2>
+            <div class="grid">
+              <button type="button" data-go="价目表"><span class="ico"><img src="./assets/icons/icon_price.svg" alt="" /></span>价目表</button>
+              <button type="button" data-go="卡管理"><span class="ico"><img src="./assets/icons/icon_card.svg" alt="" /></span>卡管理</button>
+              <button type="button" data-go="经营分析"><span class="ico"><img src="./assets/icons/icon_analysis.svg" alt="" /></span>经营分析</button>
+              <button type="button" data-go="支出管理"><span class="ico"><img src="./assets/icons/icon_expense.svg" alt="" /></span>支出管理</button>
+              <button type="button" data-go="自助收银"><span class="ico"><img src="./assets/icons/icon_selfpay.svg" alt="" /></span>自助收银</button>
+              <button type="button" data-go="客户管理"><span class="ico"><img src="./assets/icons/icon_ph_customer.svg" alt="" /></span>客户管理</button>
+              <button type="button" data-go="历史订单"><span class="ico"><img src="./assets/icons/icon_ph_history.svg" alt="" /></span>历史订单</button>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>营销获客</h2>
+            <div class="grid">
+              <button type="button" data-go="海报工坊"><span class="ico"><img src="./assets/icons/icon_poster.svg" alt="" /></span>海报工坊</button>
+              <button type="button" data-go="优惠券"><span class="ico"><img src="./assets/icons/icon_coupon.svg" alt="" /></span>优惠券</button>
+              <button type="button" data-go="团购设置"><span class="ico"><img src="./assets/icons/icon_ph_groupbuy.svg" alt="" /></span>团购设置</button>
+              <button type="button" data-go="短信中心"><span class="ico"><img src="./assets/icons/icon_ph_sms.svg" alt="" /></span>短信中心</button>
+              <button type="button" data-go="项目销售"><span class="ico"><img src="./assets/icons/icon_ph_project.svg" alt="" /></span>项目销售</button>
+              <button type="button" data-go="作品管理"><span class="ico"><img src="./assets/icons/icon_ph_works.svg" alt="" /></span>作品管理</button>
+              <button type="button" data-go="店铺口碑"><span class="ico"><img src="./assets/icons/icon_ph_reputation.svg" alt="" /></span>店铺口碑</button>
+              <button type="button" data-go="公域入驻"><span class="ico"><img src="./assets/icons/icon_ph_public.svg" alt="" /></span>公域入驻</button>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>店铺管理</h2>
+            <div class="grid">
+              <button type="button" data-go="门店耗材"><span class="ico"><img src="./assets/icons/icon_ph_consumable.svg" alt="" /></span>门店耗材</button>
+              <button type="button" data-go="店铺信息"><span class="ico"><img src="./assets/icons/icon_ph_storeinfo.svg" alt="" /></span>店铺信息</button>
+              <button type="button" data-go="电子合同"><span class="ico"><img src="./assets/icons/icon_ph_contract.svg" alt="" /></span>电子合同</button>
+              <button type="button" data-go="库存管理"><span class="ico"><img src="./assets/icons/icon_ph_inventory.svg" alt="" /></span>库存管理</button>
+              <button type="button" data-go="设备管理"><span class="ico"><img src="./assets/icons/icon_ph_device.svg" alt="" /></span>设备管理</button>
+              <button type="button" data-go="店铺装修"><span class="ico"><img src="./assets/icons/icon_ph_decorate.svg" alt="" /></span>店铺装修</button>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>员工管理</h2>
+            <div class="grid">
+              <button type="button" data-go="员工管理"><span class="ico"><img src="./assets/icons/icon_staff.svg" alt="" /></span>员工管理</button>
+              <button type="button" data-go="员工薪资"><span class="ico"><img src="./assets/icons/icon_ph_salary.svg" alt="" /></span>员工薪资</button>
+              <button type="button" data-go="提成设置"><span class="ico"><img src="./assets/icons/icon_ph_commission.svg" alt="" /></span>提成设置</button>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2>皮肤检测</h2>
+            <div class="grid">
+              <button type="button" data-go="皮肤检测"><span class="ico"><img src="./assets/icons/icon_ph_skin.svg" alt="" /></span>皮肤检测</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <script>
+    const app = document.getElementById("app");
+    const toastEl = document.getElementById("toast");
+    const track = document.getElementById("rtlTrack");
+    const dotsWrap = document.getElementById("rtlDots");
+    const slides = Array.from(track.querySelectorAll(".rtl-slide"));
+    const railBtns = Array.from(document.querySelectorAll(".rail [data-state]"));
+    let toastTimer, slideIdx = 0, autoTimer, resumeTimer;
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1200);
+    }
+
+    function setState(state) {
+      const opened = state === "opened";
+      railBtns.forEach((b) => b.classList.toggle("on", b.dataset.state === state));
+      document.getElementById("rtpBodyOpen").hidden = !opened;
+      document.getElementById("rtpBodyLocked").hidden = opened;
+      document.getElementById("rtpCard").dataset.go = opened ? "线上小店" : "开通收款";
+    }
+
+    function buildDots() {
+      dotsWrap.innerHTML = slides.map((_, i) => `<i class="${i === 0 ? "on" : ""}"></i>`).join("");
+    }
+
+    function goSlide(i) {
+      slideIdx = (i + slides.length) % slides.length;
+      const el = slides[slideIdx];
+      track.scrollTo({ left: el.offsetLeft, behavior: "smooth" });
+      Array.from(dotsWrap.children).forEach((d, di) => d.classList.toggle("on", di === slideIdx));
+    }
+
+    function syncFromScroll() {
+      const x = track.scrollLeft;
+      let best = 0, bestDist = Infinity;
+      slides.forEach((s, i) => {
+        const d = Math.abs(s.offsetLeft - x);
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      slideIdx = best;
+      Array.from(dotsWrap.children).forEach((d, di) => d.classList.toggle("on", di === slideIdx));
+    }
+
+    function startAuto() {
+      clearInterval(autoTimer);
+      autoTimer = setInterval(() => goSlide(slideIdx + 1), 3200);
+    }
+    function pauseAuto() {
+      clearInterval(autoTimer);
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(startAuto, 5000);
+    }
+
+    railBtns.forEach((b) => b.addEventListener("click", () => setState(b.dataset.state)));
+    track.addEventListener("scroll", syncFromScroll, { passive: true });
+    track.addEventListener("touchstart", pauseAuto, { passive: true });
+    track.addEventListener("pointerdown", pauseAuto);
+
+    app.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-go]");
+      if (!btn) return;
+      e.stopPropagation();
+      toast(btn.dataset.go);
+    });
+
+    buildDots();
+
+    (function captureBoot() {
+      var cap = new URLSearchParams(location.search).get("capture");
+      if (!cap) {
+        setState("opened");
+        startAuto();
+        return;
+      }
+      document.documentElement.classList.add("capture-mode");
+      clearInterval(autoTimer);
+      if (cap === "wb-locked") {
+        setState("locked");
+      } else {
+        setState("opened");
+      }
+      if (track) track.scrollLeft = 0;
+      slideIdx = 0;
+      Array.from(dotsWrap.children).forEach(function (d, di) {
+        d.classList.toggle("on", di === 0);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>开单结账 · 水单预填（现网结算页结构）</title>
+<link rel="stylesheet" href="bill2-extract.css?v=20260304d" />
+</head>
+<body>
+<div id="frame">
+  <div class="screen active cust-guest" id="s6" data-name="开单结算">
+    <div class="status-bar">
+      <div class="time">9:41</div>
+      <div class="icons">
+        <img src="billing-assets/ic_cellular.svg" height="13" alt="" />
+        <img src="billing-assets/ic_wifi.svg" height="13" alt="" />
+        <img src="billing-assets/ic_battery.svg" height="13" alt="" />
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button type="button" class="btn-back" id="btnBack" aria-label="返回"><img src="billing-assets/ic_back.svg" alt="" /></button>
+      <div class="title">开单结账</div>
+      <div class="nav-date" id="billDate">12.03</div>
+      <button type="button" class="nav-more" aria-label="更多">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+      </button>
+    </div>
+
+    <div class="scroll">
+      <div class="page">
+        <div class="guest-card gcard co-gcard" id="billGuest" data-g="default">
+          <div class="avatars avatars-default">
+            <img src="billing-assets/avatar_default.svg" alt="散客" />
+          </div>
+          <div class="avatars avatars-gender">
+            <img src="billing-assets/avatar_male2.png" alt="" />
+            <img src="billing-assets/avatar_card_female.png" alt="" />
+          </div>
+          <div class="nm" id="billGuestName">散客</div>
+          <button type="button" class="btn">选择顾客</button>
+        </div>
+
+        <div class="member-card mcard co-mcard" id="billMember">
+          <div class="row1">
+            <div class="avatar"><img id="billAvatar" src="billing-assets/avatar_female3.png" alt="" /></div>
+            <div class="info">
+              <div class="nm-line">
+                <span class="nm" id="billName">陈女士</span>
+                <span class="vip" id="billVip">◆VIP</span>
+              </div>
+              <div class="last" id="billSub">上次到店2026-08-15</div>
+            </div>
+            <div class="ops">
+              <button type="button" class="btn b2">更换顾客</button>
+            </div>
+          </div>
+          <div class="cards">
+            <span class="lbl">会员卡</span><span class="num" id="billCardNum">1</span><span class="unit">张</span>
+            <button type="button" class="fold-btn" id="billFoldBtn">
+              <span class="t">展开所有卡项</span>
+              <span class="dot"><svg viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="co-items" id="coItems">
+          <div class="co-item" id="billItem0">
+            <div class="co-top">
+              <div class="co-thumb"><span class="co-thumb-ph">项</span></div>
+              <div class="co-info">
+                <div class="co-nm-line">
+                  <span class="co-tag proj">项</span>
+                  <span class="co-name" id="billItemName">洗剪吹</span>
+                </div>
+                <div class="co-price" id="billItemPrice">¥68.00</div>
+              </div>
+              <button type="button" class="co-del" aria-label="删除">
+                <img src="billing-assets/ic_trash_figma.svg" width="18" height="18" alt="" />
+              </button>
+            </div>
+            <div class="co-row co-staff-row" data-staff-edit="1">
+              <div class="lbl">服务员工</div>
+              <div class="val" id="billStaff">张伟</div>
+              <span class="co-arr"><svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#c7c7cc" stroke-width="2" stroke-linecap="round"/></svg></span>
+            </div>
+            <div class="co-row">
+              <div class="lbl">权益<span class="help">?</span></div>
+              <div class="val gray">无卡权益</div>
+              <span class="co-arr"><svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="#c7c7cc" stroke-width="2" stroke-linecap="round"/></svg></span>
+            </div>
+            <div class="co-sum-row pay" data-price-edit="1">
+              <span class="l">应付</span>
+              <span class="r"><span class="amt"><span class="yen">¥</span><span class="num" id="billLinePay">68.00</span></span>
+              <span class="co-pen"><svg viewBox="0 0 24 24" fill="none"><path d="M4 16.5V20h3.5L19 8.5 15.5 5 4 16.5z" stroke="#929292" stroke-width="1.6"/></svg></span></span>
+            </div>
+          </div>
+
+          <div class="pay-row">
+            <span>支付方式</span>
+            <span class="amt" id="billPayWay" style="color:#929292">请选择</span>
+          </div>
+          <div class="anchor-hint" id="billAnchorHint" hidden>整单按纸单合计/收银</div>
+          <div class="pay-row">
+            <span>手工单号</span>
+            <span class="amt plain" id="billManual">0017357</span>
+          </div>
+          <div class="remark-card"><span class="lab">备注</span><span id="billRemark">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="co-bar">
+      <div class="pay" id="coPayBox">
+        <span class="l">应付 ¥</span><span class="v" id="coPay">68.00</span>
+      </div>
+      <div class="btns">
+        <button type="button" class="btn-g" id="btnHang">挂单</button>
+        <button type="button" class="btn-c" id="btnPay">结账</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function notify(type, extra) {
+    try { parent.postMessage(Object.assign({ type: type }, extra || {}), "*"); } catch (e) {}
+  }
+  document.getElementById("btnBack").onclick = function () { notify("water-bill2-back"); };
+  document.getElementById("btnHang").onclick = function () { notify("water-bill2-hang"); };
+  document.getElementById("btnPay").onclick = function () { notify("water-bill2-paid"); };
+</script>
+</body>
+</html>

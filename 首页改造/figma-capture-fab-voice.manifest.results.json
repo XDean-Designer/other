@@ -1,0 +1,35 @@
+{
+  "finishedAt": "2026-12-08T06:00:12.478Z",
+  "results": [
+    {
+      "capture": "fab-voice-listen",
+      "name": "开单语音-1-聆听中",
+      "captureId": "244dd8c9-ec86-4e37-9a05-b9e3d434b3e0",
+      "pageUrl": "http://127.0.0.1:8766/%E9%A6%96%E9%A1%B5%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=fab-voice-listen",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 14877
+    },
+    {
+      "capture": "fab-voice-preview",
+      "name": "开单语音-2-预览-有文案",
+      "captureId": "bbf39396-2179-4524-9485-2f84b4323b86",
+      "pageUrl": "http://127.0.0.1:8766/%E9%A6%96%E9%A1%B5%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=fab-voice-preview",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 11461
+    },
+    {
+      "capture": "fab-voice-agent",
+      "name": "开单语音-3-Agent已发送",
+      "captureId": "cdb5463b-d0bc-48b7-9480-8166e9a88c64",
+      "pageUrl": "http://127.0.0.1:8766/%E9%A6%96%E9%A1%B5%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=fab-voice-agent",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 11979
+    }
+  ]
+}

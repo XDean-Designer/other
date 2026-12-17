@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="342" height="57" viewBox="0 0 342 57" fill="none">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7FA8BC" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#7FA8BC" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <line x1="0" y1="0" x2="342" y2="0" stroke="#A8B8C2" stroke-opacity="0.32" stroke-width="1"/>
+  <line x1="0" y1="19" x2="342" y2="19" stroke="#A8B8C2" stroke-opacity="0.32" stroke-width="1"/>
+  <line x1="0" y1="38" x2="342" y2="38" stroke="#A8B8C2" stroke-opacity="0.32" stroke-width="1"/>
+  <line x1="0" y1="57" x2="342" y2="57" stroke="#A8B8C2" stroke-opacity="0.32" stroke-width="1"/>
+  <line x1="68.4" y1="0" x2="68.4" y2="57" stroke="#A8B8C2" stroke-opacity="0.32" stroke-width="1"/>
+  <line x1="136.8" y1="0" x2="136.8" y2="57" stroke="#A8B8C2" stroke-opacity="0.32" stroke-width="1"/>
+  <line x1="205.2" y1="0" x2="205.2" y2="57" stroke="#A8B8C2" stroke-opacity="0.32" stroke-width="1"/>
+  <line x1="273.6" y1="0" x2="273.6" y2="57" stroke="#A8B8C2" stroke-opacity="0.32" stroke-width="1"/>
+  <line x1="342" y1="0" x2="342" y2="57" stroke="#A8B8C2" stroke-opacity="0.32" stroke-width="1"/>
+  <path class="fill0" d="M0.000 40.965 C3.508 40.213, 14.031 38.125, 21.046 36.455 C28.062 34.785, 35.077 31.527, 42.092 30.943 C49.108 30.358, 56.123 33.699, 63.138 32.947 C70.154 32.196, 77.169 30.024, 84.185 26.433 C91.200 22.842, 98.215 10.899, 105.231 11.400 C112.246 11.901, 122.769 26.433, 126.277 29.440 L126.277 57.000 L0.000 57.000 Z" fill="url(#g)"/>
+<path class="line0" d="M0.000 40.965 C3.508 40.213, 14.031 38.125, 21.046 36.455 C28.062 34.785, 35.077 31.527, 42.092 30.943 C49.108 30.358, 56.123 33.699, 63.138 32.947 C70.154 32.196, 77.169 30.024, 84.185 26.433 C91.200 22.842, 98.215 10.899, 105.231 11.400 C112.246 11.901, 122.769 26.433, 126.277 29.440" fill="none" stroke="#7FA8BC" stroke-width="1.8" stroke-linecap="round"/>
+<path class="fill1" d="M168.369 20.921 C171.877 21.255, 182.400 21.840, 189.415 22.925 C196.431 24.011, 203.446 28.521, 210.462 27.435 C217.477 26.349, 224.492 17.831, 231.508 16.411 C238.523 14.991, 245.538 19.301, 252.554 18.916 C259.569 18.532, 270.092 14.908, 273.600 14.106 L273.600 57.000 L168.369 57.000 Z" fill="url(#g)"/>
+<path class="line1" d="M168.369 20.921 C171.877 21.255, 182.400 21.840, 189.415 22.925 C196.431 24.011, 203.446 28.521, 210.462 27.435 C217.477 26.349, 224.492 17.831, 231.508 16.411 C238.523 14.991, 245.538 19.301, 252.554 18.916 C259.569 18.532, 270.092 14.908, 273.600 14.106" fill="none" stroke="#7FA8BC" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="273.6" y1="0" x2="273.6" y2="14.105934065934065" stroke="#9BB8C8" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+</svg>

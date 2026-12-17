@@ -1,0 +1,30 @@
+{
+  "fileKey": "EyskwvwV3xs0JoqWT70hKD",
+  "nodeId": "0:1",
+  "port": 8772,
+  "promptId": "a7c3e91f-2b4d-4e8a-9f01-6d5c8b2a4e14",
+  "basePath": "/%E6%B6%88%E6%81%AF%E4%B8%AD%E5%BF%83-AI%E5%8A%A9%E6%89%8B-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html",
+  "selector": "#device",
+  "frameWidth": 390,
+  "gap": 80,
+  "deviceScaleFactor": 3,
+  "fontFamily": "Noto Sans SC",
+  "bitmapPlaceholder": null,
+  "iconsMustBeSvg": false,
+  "sliceBitmapsOnlyWhenUserAsks": false,
+  "keepBitmaps": true,
+  "screens": [
+    { "capture": "msg-home", "name": "消息中心-大胶囊", "captureId": "f6e8bed1-fa44-4e0c-8bbe-3bddc30637e8", "delay": 2500 },
+    { "capture": "msg-peek", "name": "消息中心-小胶囊", "captureId": "9b7cba1e-e21c-4ce6-976d-c914fef023f4", "delay": 2500 },
+    { "capture": "msg-agent", "name": "消息中心-通用助手Sheet", "captureId": "ee29a2ea-b1f6-47ba-8f57-e2b942f5c26e", "delay": 3500 },
+    { "capture": "msg-listen", "name": "消息中心-贴签聆听", "captureId": "d046f188-b818-4c53-8e2e-4e40a320d15c", "delay": 3000 },
+    { "capture": "msg-think", "name": "消息中心-机器人思考", "captureId": "eec26a74-a148-47cc-a971-e820e9924ace", "delay": 4000 },
+    {
+      "capture": "home-full",
+      "name": "首页-通用助手-全屏",
+      "captureId": "68a40a33-d534-4550-95df-22560635470a",
+      "delay": 2500,
+      "basePath": "/%E9%A6%96%E9%A1%B5-%E9%80%9A%E7%94%A8%E5%8A%A9%E6%89%8B-%E5%85%A8%E5%B1%8F.html"
+    }
+  ]
+}

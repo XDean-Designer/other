@@ -1,0 +1,21 @@
+{
+  "fileKey": "EyskwvwV3xs0JoqWT70hKD",
+  "nodeId": "20:2",
+  "port": 8766,
+  "basePath": "/%E9%A6%96%E9%A1%B5%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html",
+  "selector": ".device",
+  "frameWidth": 390,
+  "gap": 80,
+  "fontFamily": "Noto Sans SC",
+  "keepRealBitmaps": true,
+  "promptId": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+  "screens": [
+    {
+      "capture": "fab-voice-cancel",
+      "name": "开单语音-1b-松开取消",
+      "captureId": "ca3a225d-9edc-418c-86b8-c05786627a64",
+      "delay": 2200,
+      "selector": ".device"
+    }
+  ]
+}

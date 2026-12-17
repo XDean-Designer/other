@@ -1,0 +1,27 @@
+{
+  "fileKey": "WLP2Zb4D69j7d81QDv84uI",
+  "nodeId": "277:2",
+  "port": 8765,
+  "basePath": "/会员标签库管理-prototype.html",
+  "selector": "#device",
+  "frameWidth": 390,
+  "gap": 80,
+  "fontFamily": "Noto Sans SC",
+  "bitmapPlaceholder": "#E8E8E8",
+  "iconsMustBeSvg": true,
+  "sliceBitmapsOnlyWhenUserAsks": true,
+  "screens": [
+    { "capture": "sel", "name": "01 选择标签·AI预选", "captureId": "a8d200c2-d239-44ae-9faf-693bddfab535", "delay": 2500 },
+    { "capture": "sel-single", "name": "02 选择标签·独立标签", "captureId": "da46f409-3b68-4ab8-a7c5-a908c5e7a4ca", "delay": 2500 },
+    { "capture": "sel-loading", "name": "03 选择标签·AI分析中", "captureId": "9fa6671b-1d82-4d6c-935b-d77ccff664eb", "delay": 2500 },
+    { "capture": "sel-off", "name": "04 选择标签·AI辅助关闭", "captureId": "37d5d065-4787-4f91-a02f-7aecce009ee2", "delay": 2500 },
+    { "capture": "mg-group", "name": "05 标签管理·分组", "captureId": "20c62fe9-f694-4971-9078-dee7c63b1c8e", "delay": 2500 },
+    { "capture": "mg-single", "name": "06 标签管理·独立", "captureId": "b2ea6861-405b-4c2c-a77b-23790d3074b1", "delay": 2500 },
+    { "capture": "starter", "name": "07 空库·AI起步标签库", "captureId": "c06c495c-06a8-443e-8240-89d08d9ddad1", "delay": 2500 },
+    { "capture": "sheet-create", "name": "08 新建标签", "captureId": "0b5c7582-acb0-4152-b6ca-30103176e9fb", "delay": 3500 },
+    { "capture": "sheet-aicreate", "name": "09 AI预填新建", "captureId": "ed198bc8-4e86-4d6e-89c9-c601add923dc", "delay": 3500 },
+    { "capture": "sheet-edit", "name": "10 编辑分组标签", "captureId": "93623b3f-91cf-4a7c-a448-6f8ed1a28a72", "delay": 3500 },
+    { "capture": "alert-disable", "name": "11 禁用确认", "captureId": "a6128c77-0c03-4dc1-b345-8b9aa5f5e214", "delay": 3500 },
+    { "capture": "alert-merge", "name": "12 合并确认", "captureId": "40f36cd4-a56a-4b81-a527-ba55f9e2fd07", "delay": 3500 }
+  ]
+}

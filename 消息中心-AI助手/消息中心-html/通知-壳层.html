@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>消息 · 壳层（无 AI）</title>
+  <link rel="stylesheet" href="css/tailwind.css" />
+</head>
+<body class="bg-[#e8e8ec] min-h-screen py-8">
+  <!-- Figma 16:6827 通知 · 390×844 · 叠 AI 置顶三卡 + 右侧贴签（纯静态） -->
+  <div class="mx-auto relative h-[844px] w-[390px] overflow-hidden bg-[#f7f7f7] shadow-[0_20px_60px_rgba(0,0,0,0.18)]" data-node-id="16:6827" data-name="通知">
+    <!-- 顶区装饰切图 -->
+    <div class="absolute left-0 top-0 h-[200px] w-[390px] overflow-hidden pointer-events-none" data-node-id="16:6828">
+      <img src="assets/images/header-decor.png" alt="" width="390" height="200" class="block h-[200px] w-[390px] max-w-none" />
+    </div>
+
+    <!-- 返回 -->
+    <div class="absolute left-[19px] top-[65px] h-[12px] w-[6px]" data-node-id="16:6831">
+      <div class="absolute inset-[-8.33%_-16.67%]">
+        <img src="assets/icons/back.svg" alt="" class="block size-full max-w-none" />
+      </div>
+    </div>
+
+    <!-- 标题 消息 -->
+    <div class="absolute left-1/2 top-[59px] -translate-x-1/2 text-center text-[18px] leading-normal text-[#181818]" data-node-id="16:6833">消息</div>
+
+    <!-- 清除未读 -->
+    <div class="absolute left-[calc(50%+22px)] top-[63.75px] h-[14.5px] w-[14px] -translate-x-1/2" data-node-id="16:6849">
+      <div class="absolute inset-[-5.17%_-5.36%]">
+        <img src="assets/icons/clear-unread.svg" alt="" class="block size-full max-w-none" />
+      </div>
+    </div>
+
+    <!-- 客服 -->
+    <div class="absolute left-[318px] top-[60px] size-[22px]" data-node-id="16:6836">
+      <div class="absolute inset-[17.05%_13.38%]">
+        <div class="absolute inset-[-5.17%_-4.66%]">
+          <img src="assets/icons/customer-service.svg" alt="" class="block size-full max-w-none" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置 -->
+    <div class="absolute left-[356px] top-[60px] size-[22px]" data-node-id="16:6842">
+      <div class="absolute inset-[17.05%_18.78%]">
+        <div class="absolute inset-[-5.17%_-5.46%]">
+          <img src="assets/icons/settings.svg" alt="" class="block size-full max-w-none" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 分类卡 -->
+    <div class="absolute left-[12px] top-[100px] h-[110px] w-[366px] rounded-[12px] bg-white" data-node-id="16:6900">
+      <!-- 订单 -->
+      <div class="absolute left-0 top-0 h-[100px] w-[91.5px]" data-node-id="16:6901">
+        <div class="absolute left-[21.75px] top-[18px] size-[48px] overflow-hidden rounded-full drop-shadow-[0px_4px_10px_#49bf5926]" data-node-id="16:6902">
+          <img src="assets/icons/cat-order-bg.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+          <div class="absolute bottom-1/4 left-[29.76%] right-[29.76%] top-1/4">
+            <img src="assets/icons/cat-order-doc.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+          </div>
+        </div>
+        <p class="absolute left-[45.75px] top-[78px] w-[91.5px] -translate-x-1/2 text-center text-[16px] leading-[20px] text-[#2e3036]">订单</p>
+        <div class="absolute left-[57.75px] top-[16px] size-[18px] rounded-[9px] border-[1.5px] border-solid border-white bg-[#f61928]">
+          <p class="absolute left-[9px] top-[2px] w-[18px] -translate-x-1/2 text-center text-[12px] font-medium leading-[14px] text-white">2</p>
+        </div>
+      </div>
+      <!-- 系统 -->
+      <div class="absolute left-[91.5px] top-0 h-[100px] w-[91.5px]" data-node-id="16:6913">
+        <div class="absolute left-[21.75px] top-[18px] size-[48px] overflow-hidden rounded-full drop-shadow-[0px_4px_10px_#419df526]">
+          <img src="assets/icons/cat-sys-bg.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+          <div class="absolute bottom-1/4 left-[25.73%] right-[25.73%] top-1/4">
+            <div class="absolute inset-[-1.21%_-1.25%]">
+              <img src="assets/icons/cat-sys-gear.svg" alt="" class="block size-full max-w-none" />
+            </div>
+          </div>
+        </div>
+        <p class="absolute left-[45.75px] top-[78px] w-[91.5px] -translate-x-1/2 text-center text-[16px] leading-[20px] text-[#2e3036]">系统</p>
+        <div class="absolute left-[57.75px] top-[16px] size-[18px] rounded-[9px] border-[1.5px] border-solid border-white bg-[#f61928]">
+          <p class="absolute left-[9px] top-[2px] w-[18px] -translate-x-1/2 text-center text-[12px] font-medium leading-[14px] text-white">3</p>
+        </div>
+      </div>
+      <!-- 互动 -->
+      <div class="absolute left-[183px] top-0 h-[100px] w-[91.5px]" data-node-id="16:6923">
+        <div class="absolute left-[21.75px] top-[18px] size-[48px] overflow-hidden rounded-full drop-shadow-[0px_4px_10px_#f8b82e1a]">
+          <img src="assets/icons/cat-social-bg.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+          <div class="absolute inset-[38.29%_23.81%_23.61%_35.71%]">
+            <img src="assets/icons/cat-social-rear.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+          </div>
+          <div class="absolute inset-[26.39%_33.33%_33.13%_23.81%]">
+            <img src="assets/icons/cat-social-front.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+          </div>
+        </div>
+        <p class="absolute left-[45.75px] top-[78px] w-[91.5px] -translate-x-1/2 text-center text-[16px] leading-[20px] text-[#2e3036]">互动</p>
+        <div class="absolute left-[57.75px] top-[16px] h-[18px] w-[22px] rounded-[9px] border-[1.5px] border-solid border-white bg-[#f61928]">
+          <p class="absolute left-[11px] top-[2px] w-[22px] -translate-x-1/2 text-center text-[12px] font-medium leading-[14px] text-white">12</p>
+        </div>
+      </div>
+      <!-- 通知 -->
+      <div class="absolute left-[274.5px] top-0 h-[100px] w-[91.5px]" data-node-id="16:6939">
+        <div class="absolute left-[21.75px] top-[18px] size-[48px] overflow-hidden rounded-full drop-shadow-[0px_4px_5px_#f23e2c26]">
+          <img src="assets/icons/cat-notice-bg.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+          <div class="absolute inset-[25.69%_27.78%_24.31%_27.78%]">
+            <img src="assets/icons/cat-notice-bell.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+          </div>
+        </div>
+        <p class="absolute left-[45.75px] top-[78px] w-[91.5px] -translate-x-1/2 text-center text-[16px] leading-[20px] text-[#2e3036]">通知</p>
+        <div class="absolute left-[57.75px] top-[16px] h-[18px] w-[29px] rounded-[9px] border-[1.5px] border-solid border-white bg-[#f61928]">
+          <p class="absolute left-[14.5px] top-[2px] w-[29px] -translate-x-1/2 text-center text-[12px] font-medium leading-[14px] text-white">99+</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 消息列表 · 稿面原位 222 / 667（无 AI，供像素对照） -->
+    <div class="absolute left-[12px] top-[222px] h-[667px] w-[366px] overflow-hidden rounded-[12px] bg-white" data-node-id="16:6852">
+      <div class="relative h-full overflow-hidden">
+        <!-- 版本升级 -->
+        <div class="absolute left-0 top-[12px] h-[73.25px] w-[366px]" data-node-id="16:6861">
+          <p class="absolute left-[16px] top-[9.75px] w-[110px] text-[16px] leading-[20px] text-[#1a1a1a]">版本升级通知</p>
+          <p class="absolute left-[16px] top-[40.5px] w-[270px] text-[14px] leading-[20px] text-[#bdbdbd]">版本升级通知，本次新增互动通知</p>
+          <div class="absolute left-[75.5px] top-[72.75px] h-[0.5px] w-[278.5px] bg-[#ececec]"></div>
+          <div class="absolute left-[340px] top-[45.75px] size-[10px]">
+            <img src="assets/icons/unread-dot.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+          </div>
+          <div class="absolute left-[350px] top-[21.75px] flex w-[106px] -translate-x-full -translate-y-1/2 flex-col justify-center text-right text-[13px] leading-[19.5px] text-[#bdbdbd]">
+            <p>下午 02:15</p>
+          </div>
+        </div>
+        <!-- 预约成功 -->
+        <div class="absolute left-0 top-[91.25px] h-[73.25px] w-[366px]" data-node-id="16:6854">
+          <p class="absolute left-[16px] top-[9.75px] w-[110px] text-[16px] leading-[20px] text-[#1a1a1a]">预约成功通知</p>
+          <p class="absolute left-[16px] top-[40.5px] w-[270px] text-[14px] leading-[20px] text-[#bdbdbd]">尾号6413取消了 2026年11月25日 15:00 </p>
+          <div class="absolute left-[75.5px] top-[72.75px] h-[0.5px] w-[278.5px] bg-[#ececec]"></div>
+          <div class="absolute left-[340px] top-[45.75px] size-[10px]">
+            <img src="assets/icons/unread-dot.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+          </div>
+          <div class="absolute left-[350px] top-[21.75px] flex w-[106px] -translate-x-full -translate-y-1/2 flex-col justify-center text-right text-[13px] leading-[19.5px] text-[#bdbdbd]">
+            <p>上午 09:30</p>
+          </div>
+        </div>
+        <!-- 客户评价 -->
+        <div class="absolute left-0 top-[170.5px] h-[73.25px] w-[366px]" data-node-id="16:6868">
+          <p class="absolute left-[16px] top-[10px] w-[110px] text-[16px] leading-[20px] text-[#1a1a1a]">客户评价</p>
+          <p class="absolute left-[16px] top-[40.5px] w-[270px] text-[14px] leading-[20px] text-[#bdbdbd]">客户给出五星好评评价，立即回复互动</p>
+          <div class="absolute left-[75.5px] top-[72.75px] h-[0.5px] w-[278.5px] bg-[#ececec]"></div>
+          <div class="absolute left-[340px] top-[45.5px] size-[10px]">
+            <img src="assets/icons/unread-dot.svg" alt="" class="absolute inset-0 size-full max-w-none" />
+          </div>
+          <div class="absolute left-[350px] top-[22.5px] flex w-[106px] -translate-x-full -translate-y-1/2 flex-col justify-center text-right text-[13px] leading-[19.5px] text-[#bdbdbd]">
+            <p>昨天 18:30</p>
+          </div>
+        </div>
+        <!-- 核销异常 -->
+        <div class="absolute left-0 top-[249.75px] h-[73.25px] w-[366px]" data-node-id="16:6875">
+          <p class="absolute left-[16px] top-[10px] w-[110px] text-[16px] leading-[20px] text-[#1a1a1a]">核销异常</p>
+          <p class="absolute left-[16px] top-[41.25px] w-[270px] text-[14px] leading-[20px] text-[#bdbdbd]">核销异常通知，请查看</p>
+          <div class="absolute left-[75.5px] top-[72.75px] h-[0.5px] w-[278.5px] bg-[#ececec]"></div>
+          <div class="absolute left-[350px] top-[22px] flex w-[106px] -translate-x-full -translate-y-1/2 flex-col justify-center text-right text-[13px] leading-[19.5px] text-[#bdbdbd]">
+            <p>2天前</p>
+          </div>
+        </div>
+        <!-- 预约成功 暂无 -->
+        <div class="absolute left-0 top-[329px] h-[73.25px] w-[366px]" data-node-id="16:6880">
+          <p class="absolute left-[16px] top-[10px] w-[110px] text-[16px] leading-[20px] text-[#1a1a1a]">预约成功通知</p>
+          <p class="absolute left-[16px] top-[41px] w-[270px] text-[14px] leading-[20px] text-[#bdbdbd]">暂无消息</p>
+          <div class="absolute left-[75.5px] top-[72.75px] h-[0.5px] w-[278.5px] bg-[#ececec]"></div>
+          <div class="absolute left-[350px] top-[22px] flex w-[106px] -translate-x-full -translate-y-1/2 flex-col justify-center text-right text-[13px] leading-[19.5px] text-[#bdbdbd]">
+            <p>3天前</p>
+          </div>
+        </div>
+        <!-- 重要通知 ×3 -->
+        <div class="absolute left-0 top-[408.25px] h-[73.25px] w-[366px]" data-node-id="16:6885">
+          <p class="absolute left-[16px] top-[10px] w-[110px] text-[16px] leading-[20px] text-[#1a1a1a]">重要通知</p>
+          <p class="absolute left-[16px] top-[40.75px] h-[20px] w-[270px] overflow-hidden text-ellipsis whitespace-nowrap text-[14px] leading-[20px] text-[#bdbdbd]">您的账户中有30积分将在2026年12月01</p>
+          <div class="absolute left-[75.5px] top-[72.75px] h-[0.5px] w-[278.5px] bg-[#ececec]"></div>
+          <div class="absolute left-[350px] top-[22px] flex w-[106px] -translate-x-full -translate-y-1/2 flex-col justify-center text-right text-[13px] leading-[19.5px] text-[#bdbdbd]">
+            <p>4天前</p>
+          </div>
+        </div>
+        <div class="absolute left-0 top-[487.5px] h-[73.25px] w-[366px]" data-node-id="16:6890">
+          <p class="absolute left-[16px] top-[10px] w-[110px] text-[16px] leading-[20px] text-[#1a1a1a]">重要通知</p>
+          <p class="absolute left-[16px] top-[40.75px] h-[20px] w-[270px] overflow-hidden text-ellipsis whitespace-nowrap text-[14px] leading-[20px] text-[#bdbdbd]">您的账户中有30积分将在2026年12月01</p>
+          <div class="absolute left-[75.5px] top-[72.75px] h-[0.5px] w-[278.5px] bg-[#ececec]"></div>
+          <div class="absolute left-[350px] top-[22px] flex w-[106px] -translate-x-full -translate-y-1/2 flex-col justify-center text-right text-[13px] leading-[19.5px] text-[#bdbdbd]">
+            <p>11/09</p>
+          </div>
+        </div>
+        <div class="absolute left-0 top-[566.75px] h-[73.25px] w-[366px]" data-node-id="16:6895">
+          <p class="absolute left-[16px] top-[10px] w-[110px] text-[16px] leading-[20px] text-[#1a1a1a]">重要通知</p>
+          <p class="absolute left-[16px] top-[40.75px] h-[20px] w-[270px] overflow-hidden text-ellipsis whitespace-nowrap text-[14px] leading-[20px] text-[#bdbdbd]">您的账户中有30积分将在2026年12月01</p>
+          <div class="absolute left-[75.5px] top-[72.75px] h-[0.5px] w-[278.5px] bg-[#ececec]"></div>
+          <div class="absolute left-[350px] top-[22px] flex w-[106px] -translate-x-full -translate-y-1/2 flex-col justify-center text-right text-[13px] leading-[19.5px] text-[#bdbdbd]">
+            <p>25/11/09</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

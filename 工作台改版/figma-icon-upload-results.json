@@ -1,0 +1,444 @@
+[
+  {
+    "i": 0,
+    "label": "开单记账",
+    "file": "icon_billing.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "970f1a7239d9f4b2e1a7725a0e51072e4880920b",
+      "sizeBytes": 7232,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:20"
+    }
+  },
+  {
+    "i": 1,
+    "label": "订单流水",
+    "file": "icon_orders.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "d580d1e5b7eac529548da0f229b958fbb2a1f0c1",
+      "sizeBytes": 7807,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:59"
+    }
+  },
+  {
+    "i": 2,
+    "label": "预约管理",
+    "file": "icon_appoint.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "8906c03baaea5a2e99609207d62f18cd2a6e5d69",
+      "sizeBytes": 8352,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:112"
+    }
+  },
+  {
+    "i": 3,
+    "label": "挂单",
+    "file": "icon_hold.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "adbe5956b3356770e0a80e4639eb8a325e0c4cd8",
+      "sizeBytes": 13551,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:169"
+    }
+  },
+  {
+    "i": 4,
+    "label": "AI图库",
+    "file": "icon_ai_gallery.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "f79fc6ba4a7310109cf3fbda97b25542726f3d28",
+      "sizeBytes": 837,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:209"
+    }
+  },
+  {
+    "i": 5,
+    "label": "学习培训",
+    "file": "icon_study.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "3adea84343a76c8e5fdf7bc7ec7af658e47ba7d9",
+      "sizeBytes": 8434,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:222"
+    }
+  },
+  {
+    "i": 6,
+    "label": "课程广场",
+    "file": "icon_plaza.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "cc447c32a3b4de70bed7f65f6ad103102a23fcd7",
+      "sizeBytes": 11698,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:280"
+    }
+  },
+  {
+    "i": 7,
+    "label": "我的报名",
+    "file": "icon_enroll.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "d304a7b54dbe692c30f71b373085fc1bd9eb27d0",
+      "sizeBytes": 617,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:330"
+    }
+  },
+  {
+    "i": 8,
+    "label": "讲师入驻",
+    "file": "icon_teacher.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "3ed99935199bd24e5a022d0c31ddb0c6b0e997ce",
+      "sizeBytes": 6008,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:339"
+    }
+  },
+  {
+    "i": 9,
+    "label": "价目表",
+    "file": "icon_price.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "67a7db2ff185720719a9a9753c4bea5185a90105",
+      "sizeBytes": 7205,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:387"
+    }
+  },
+  {
+    "i": 10,
+    "label": "卡管理",
+    "file": "icon_card.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "1d291dde51aa8d121c92189665ba5f0a3bffb09b",
+      "sizeBytes": 7205,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:418"
+    }
+  },
+  {
+    "i": 11,
+    "label": "经营分析",
+    "file": "icon_analysis.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "017f1916c3f3143e3a27ca6e0bcb23550a07d1e1",
+      "sizeBytes": 2267,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:451"
+    }
+  },
+  {
+    "i": 12,
+    "label": "支出管理",
+    "file": "icon_expense.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "a982ec6b12a449b399671c45429f67300ad06f12",
+      "sizeBytes": 5001,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:462"
+    }
+  },
+  {
+    "i": 13,
+    "label": "自助收银",
+    "file": "icon_selfpay.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "c1c596a4cb6bf4f1d1783ad654e86eaf6cf7f330",
+      "sizeBytes": 8711,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:480"
+    }
+  },
+  {
+    "i": 14,
+    "label": "客户管理",
+    "file": "icon_ph_customer.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "4d041f811f07fdc75814b1f43cdfd651dff593a0",
+      "sizeBytes": 674,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:495"
+    }
+  },
+  {
+    "i": 15,
+    "label": "历史订单",
+    "file": "icon_ph_history.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "85a7c1c624db20f7b61af03954c829df16eb7847",
+      "sizeBytes": 617,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:498"
+    }
+  },
+  {
+    "i": 16,
+    "label": "海报工坊",
+    "file": "icon_poster.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "3e5b418b665b1c924e5c20e31d237061e8296909",
+      "sizeBytes": 5740,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:505"
+    }
+  },
+  {
+    "i": 17,
+    "label": "优惠券",
+    "file": "icon_coupon.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "e124ada5533faa34c34d404ec8dc5a52cf42b1aa",
+      "sizeBytes": 5880,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:534"
+    }
+  },
+  {
+    "i": 18,
+    "label": "团购设置",
+    "file": "icon_ph_groupbuy.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "0f831ab04c1282803676b9f0b030824162124c1e",
+      "sizeBytes": 316,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:554"
+    }
+  },
+  {
+    "i": 19,
+    "label": "短信中心",
+    "file": "icon_ph_sms.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "b13dd5bdfbde6e264540cf3508705f6da03c32ed",
+      "sizeBytes": 316,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:557"
+    }
+  },
+  {
+    "i": 20,
+    "label": "项目销售",
+    "file": "icon_ph_project.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "8193b4f95cbe878863cb8aca3e81772d00035f99",
+      "sizeBytes": 316,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:560"
+    }
+  },
+  {
+    "i": 21,
+    "label": "作品管理",
+    "file": "icon_ph_works.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "843a4db0925d06b461abfda9c34190ea12e06d42",
+      "sizeBytes": 316,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:563"
+    }
+  },
+  {
+    "i": 22,
+    "label": "店铺口碑",
+    "file": "icon_ph_reputation.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "da63caa3ac02feb6164d06893ceb5aeee7af33e1",
+      "sizeBytes": 316,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:566"
+    }
+  },
+  {
+    "i": 23,
+    "label": "公域入驻",
+    "file": "icon_ph_public.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "e30bca9207266dd9d88e870e03eede9e4de099f4",
+      "sizeBytes": 316,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:569"
+    }
+  },
+  {
+    "i": 24,
+    "label": "门店耗材",
+    "file": "icon_ph_consumable.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "099dbd77a221347b9ff12fac8a590316acc7729a",
+      "sizeBytes": 617,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:572"
+    }
+  },
+  {
+    "i": 25,
+    "label": "店铺信息",
+    "file": "icon_ph_storeinfo.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "288e89cf1c7a682713c19f383aefbd4c52fbc892",
+      "sizeBytes": 617,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:575"
+    }
+  },
+  {
+    "i": 26,
+    "label": "电子合同",
+    "file": "icon_ph_contract.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "044b2de221d89c137f2a3c5db606dc32a28dbead",
+      "sizeBytes": 617,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:578"
+    }
+  },
+  {
+    "i": 27,
+    "label": "库存管理",
+    "file": "icon_ph_inventory.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "68a5c12b0f9369f50f453419d5d7556992da61a7",
+      "sizeBytes": 617,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:581"
+    }
+  },
+  {
+    "i": 28,
+    "label": "设备管理",
+    "file": "icon_ph_device.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "cbc571f72fc0e4704d8ecae094e67fa79b76ca5b",
+      "sizeBytes": 617,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:584"
+    }
+  },
+  {
+    "i": 29,
+    "label": "店铺装修",
+    "file": "icon_ph_decorate.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "15b617fb29a5538b33f1288667c472ac4f0d78c0",
+      "sizeBytes": 316,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:587"
+    }
+  },
+  {
+    "i": 30,
+    "label": "员工管理",
+    "file": "icon_staff.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "bbd4c2f9ac1324dd137f1a1394330e54f52afec7",
+      "sizeBytes": 6220,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:594"
+    }
+  },
+  {
+    "i": 31,
+    "label": "员工薪资",
+    "file": "icon_ph_salary.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "2079da2faffaf9c5e961ac42dd15c501843b0c0d",
+      "sizeBytes": 822,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:620"
+    }
+  },
+  {
+    "i": 32,
+    "label": "提成设置",
+    "file": "icon_ph_commission.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "9e72ceb58d2b65434f2e202812a2eda680118d04",
+      "sizeBytes": 822,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:623"
+    }
+  },
+  {
+    "i": 33,
+    "label": "皮肤检测",
+    "file": "icon_ph_skin.svg",
+    "status": 200,
+    "body": {
+      "success": true,
+      "imageHash": "f940f308d191c53a12bfd50f40f27d7c9a9b894a",
+      "sizeBytes": 311,
+      "contentType": "image/svg+xml",
+      "placedOnNodeId": "424:626"
+    }
+  }
+]

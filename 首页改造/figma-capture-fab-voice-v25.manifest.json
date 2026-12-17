@@ -1,0 +1,70 @@
+{
+  "fileKey": "EyskwvwV3xs0JoqWT70hKD",
+  "nodeId": "20:2",
+  "port": 8766,
+  "basePath": "/%E9%A6%96%E9%A1%B5%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html",
+  "selector": ".device",
+  "frameWidth": 390,
+  "gap": 80,
+  "fontFamily": "Noto Sans SC",
+  "keepRealBitmaps": true,
+  "promptId": "a8f3c2e1-4b5d-6789-abcd-ef0123456789",
+  "screens": [
+    {
+      "capture": "fab-idle-capsule",
+      "name": "开单语音-0-日常胶囊",
+      "captureId": "27373d83-ea0e-445e-88f2-f875145af1a1",
+      "delay": 1600,
+      "selector": ".device",
+      "figmaNodeId": "243:2"
+    },
+    {
+      "capture": "fab-ai-tip",
+      "name": "开单语音-1-回顶AI提示",
+      "captureId": "ecdaabc1-0b38-42eb-bba3-c6ed1029cf25",
+      "delay": 1800,
+      "selector": ".device",
+      "figmaNodeId": "233:2"
+    },
+    {
+      "capture": "fab-voice-listen",
+      "name": "开单语音-2-聆听中",
+      "captureId": "ed4e030f-5491-4cb6-929a-5c34f0926ae5",
+      "delay": 2200,
+      "selector": ".device",
+      "figmaNodeId": "234:2"
+    },
+    {
+      "capture": "fab-voice-cancel",
+      "name": "开单语音-3-松开取消",
+      "captureId": "e179465a-704b-4ae1-b695-21a0bd6ce6ef",
+      "delay": 2200,
+      "selector": ".device",
+      "figmaNodeId": "235:2"
+    },
+    {
+      "capture": "fab-voice-preview",
+      "name": "开单语音-4-白圆进页",
+      "captureId": "53b66b7a-61a3-4ec6-b87f-b61d70ed1dce",
+      "delay": 2200,
+      "selector": ".device",
+      "figmaNodeId": "236:2"
+    },
+    {
+      "capture": "fab-voice-thinking",
+      "name": "开单语音-5-Agent思考态",
+      "captureId": "d1883e37-6d6c-4e42-bc39-7537f9107e2b",
+      "delay": 2500,
+      "selector": ".device",
+      "figmaNodeId": "237:2"
+    },
+    {
+      "capture": "fab-voice-agent",
+      "name": "开单语音-6-Agent反馈",
+      "captureId": "b90044e1-4859-42f1-90ac-255af72bf0e0",
+      "delay": 2200,
+      "selector": ".device",
+      "figmaNodeId": "240:2"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "st0",
+    "name": "顾清扬",
+    "short": "顾",
+    "role": "店主",
+    "avatar": "_live/billing-assets/emp-avatars/man-e.jpg"
+  },
+  {
+    "id": "st1",
+    "name": "林屿森",
+    "short": "森",
+    "role": "美容师",
+    "avatar": "_live/billing-assets/emp-avatars/man-a.jpg"
+  },
+  {
+    "id": "st2",
+    "name": "何苏叶",
+    "short": "叶",
+    "role": "店长",
+    "avatar": "_live/billing-assets/emp-avatars/woman-a.jpg"
+  },
+  {
+    "id": "st3",
+    "name": "阿Ken",
+    "short": "Ken",
+    "role": "美容师",
+    "avatar": "_live/billing-assets/emp-avatars/man-b.jpg"
+  },
+  {
+    "id": "st4",
+    "name": "Lisa",
+    "short": "Lisa",
+    "role": "美甲师",
+    "avatar": "_live/billing-assets/emp-avatars/woman-b.jpg"
+  }
+]

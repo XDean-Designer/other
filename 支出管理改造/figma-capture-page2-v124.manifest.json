@@ -1,0 +1,32 @@
+{
+  "fileKey": "WLP2Zb4D69j7d81QDv84uI",
+  "nodeId": "169:7",
+  "port": 8791,
+  "basePath": "/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html",
+  "selector": "#device",
+  "frameWidth": 390,
+  "gap": 80,
+  "fontFamily": "Noto Sans SC",
+  "bitmapPlaceholder": "#E8E8E8",
+  "promptId": "3fde2035-5400-4217-9f21-62df1843daed",
+  "screens": [
+    { "capture": "kit-home", "name": "L1-01 待确认首页（独立卡片）", "captureId": "8018ff06-5d54-4e0d-94e8-76cc67546534", "delay": 1800 },
+    { "capture": "msg-center", "name": "L1-02 消息中心·支出待确认", "captureId": "e13b6e14-6374-44e0-9b76-8b7489f78731", "delay": 1800 },
+    { "capture": "msg-enter", "name": "L1-03 进入支出管理确认弹层", "captureId": "f76848ad-dad2-4818-b332-f6be484b153c", "delay": 2800 },
+    { "capture": "book", "name": "L2-01 记一笔", "captureId": "92076740-0c9f-4016-a7a0-f02358ceb803", "delay": 2500 },
+    { "capture": "type", "name": "L2-02 选择类型", "captureId": "0bdb199d-6a7e-409a-a531-f37e36774dca", "delay": 2500 },
+    { "capture": "date", "name": "L2-03 日期选择", "captureId": "a9718242-e5a9-424b-8036-c0387c780a0e", "delay": 3500 },
+    { "capture": "remark", "name": "L2-04 备注", "captureId": "5922cdf3-7c20-4b6e-8fb3-55007b6ed949", "delay": 3500 },
+    { "capture": "detail", "name": "L3-01 支出详情", "captureId": "ab9e3a74-e798-4cef-9efc-62a624cfa412", "delay": 1800 },
+    { "capture": "del", "name": "L3-02 删除确认", "captureId": "155aa6ff-e402-436a-b40b-69a672810f55", "delay": 2500 },
+    { "capture": "stats", "name": "L4-01 统计", "captureId": "02b5fea6-3961-45a9-b970-eeeb9da9f3a3", "delay": 3500 },
+    { "capture": "day", "name": "L4-02 当日明细", "captureId": "14ff9758-3c97-479d-abf7-b131a4abf663", "delay": 3500 },
+    { "capture": "rank-all", "name": "L4-03 全部排行", "captureId": "18c8eb3f-a9b5-4a16-9f51-9c395a91ec4b", "delay": 1800 },
+    { "capture": "rank-cat", "name": "L4-04 分类流水", "captureId": "ef2f5723-605c-49a2-b83c-2a928a4a879b", "delay": 1800 },
+    { "capture": "sort", "name": "L5-01 分类管理", "captureId": "23d155d8-9345-4ea7-bedc-aa0dd0fbf00d", "delay": 1800 },
+    { "capture": "sort-edit", "name": "L5-02 编辑分类", "captureId": "0d4c4868-b56e-4d67-82c1-2a021ecc59a9", "delay": 2500 },
+    { "capture": "sort-add", "name": "L5-03 新增分类", "captureId": "4e2930a3-37f4-4e1d-957c-28c4d9356347", "delay": 2500 },
+    { "capture": "agent-ops", "name": "L6-01 Agent·门店运营写草稿", "captureId": "31e3d8b9-b1d7-4a92-bab0-2a52b5b5f431", "delay": 2800 },
+    { "capture": "agent-gen", "name": "L6-02 Agent·通用助手深链", "captureId": "afcf61b7-ffaa-45ce-9292-0f397fb9bff8", "delay": 1800 }
+  ]
+}

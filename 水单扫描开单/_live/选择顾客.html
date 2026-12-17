@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>选择顾客 · 现网 s4</title>
+<style>
+
+:root {
+  --brand: #F32F41;
+  --bg-page: #F7F7F7;
+  --text: #1a1a1a;
+  --text-sec: #929292;
+  --safe-bottom: 34px;
+  --statusbar-h: 53px;
+  --nav-h: 44px;
+  --chrome-top: calc(var(--statusbar-h) + var(--nav-h));
+  --font-text: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-data: var(--font-text);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+html, body {
+  width: 390px; height: 844px; overflow: hidden;
+  font-family: var(--font-text); background: #fff; color: var(--text);
+}
+#frame { width: 390px; height: 844px; position: relative; overflow: hidden; background: #fff; }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
+.status-bar {
+  height: var(--statusbar-h); padding: 14px 20px 0; display: flex; justify-content: space-between;
+  align-items: flex-start; font-size: 12px; font-weight: 600; flex: none;
+}
+.status-bar .icons { display: flex; gap: 6px; align-items: center; }
+.nav-bar {
+  height: var(--nav-h); display: flex; align-items: center; justify-content: center;
+  position: relative; flex: none; background: #fff;
+}
+.nav-bar .title { font-size: 17px; font-weight: 500; }
+.nav-bar .btn-back {
+  position: absolute; left: 8px; top: 0; bottom: 0; width: 40px;
+  border: 0; background: transparent; display: grid; place-items: center; cursor: pointer;
+}
+.nav-bar .btn-back img { width: 20px; height: 20px; }
+.nav-hold {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  display: flex; align-items: center; gap: 4px; border: 0; background: transparent;
+  font-size: 12px; color: #1a1a1a; font-family: inherit; cursor: pointer;
+}
+.nav-hold .ic-gd { width: 16px; height: 16px; }
+
+  /* ===== 选择顾客页 ===== */
+  .pick-search {
+    position:absolute; top:var(--chrome-top); left:0; width:390px; height:50px;
+    background:#fff; display:flex; align-items:center; gap:12px; padding:0 12px; z-index:20;
+  }
+  .pick-search .box {
+    flex:1; height:32px; background:#f5f5f5; border-radius:16px;
+    display:flex; align-items:center; gap:8px; padding:0 12px;
+  }
+  .pick-search .box img,
+  .pick-search .box > span[aria-hidden] {
+    width:16px; height:16px; flex:none; display:block;
+    aspect-ratio:1 / 1; object-fit:contain;
+  }
+  .pick-search .box > span[aria-hidden] svg {
+    width:16px; height:16px; display:block;
+  }
+  .pick-search .box > span:not([aria-hidden]) { flex:1; font-size:14px; color:#878787; white-space:nowrap; overflow:hidden; }
+  /* 真输入框：占满胶囊剩余宽度，去掉浏览器默认外观 */
+  .pick-search .pick-inp {
+    flex:1; min-width:0; height:100%;
+    border:0; background:transparent; padding:0; margin:0;
+    font-family:inherit; font-size:14px; color:#1a1a1a; outline:none;
+    -webkit-appearance:none; appearance:none;
+  }
+  .pick-search .pick-inp::-webkit-search-cancel-button,
+  .pick-search .pick-inp::-webkit-search-decoration { -webkit-appearance:none; display:none; }
+  .pick-search .pick-inp::placeholder { color:#878787; opacity:1; }
+  .pick-search .cancel { font-size:15px; font-weight:500; color:#878787; border:none; background:none; cursor:pointer; white-space:nowrap; padding:0; }
+
+  /* 搜索态：平铺结果 —— 隐藏字母分组头 / 散客组 / 添加会员行（A-Z 索引条由 v2.css 处理） */
+  #s4 .pick-list.is-searching .pick-group-h { display:none; }
+  #s4 .pick-list.is-searching .pick-row-wrap[data-kind="guest"] { display:none; }
+  #s4 .pick-list.is-searching .pick-add-wrap { display:none; }
+  /* 无结果空状态 */
+  .pick-empty {
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    padding:88px 32px 0; text-align:center;
+  }
+  #s4 .pick-list.is-searching .pick-empty.show { display:flex; }
+  .pick-empty .ic {
+    width:64px; height:64px; border-radius:50%; background:#F5F5F5;
+    display:flex; align-items:center; justify-content:center; margin-bottom:16px;
+  }
+  .pick-empty .ic svg { width:28px; height:28px; display:block; color:#C4C4C4; }
+  .pick-empty .t { font-size:15px; font-weight:500; color:#1a1a1a; }
+  .pick-empty .s { font-size:13px; color:#929292; margin-top:6px; }
+
+  /* 底部安全区 34：列表可视区让出 band，避免最后一行被 Home 指示条遮挡 */
+  .pick-list { position:absolute; top:calc(var(--statusbar-h) + 50px); left:0; width:390px; bottom:var(--safe-bottom); overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; scrollbar-width:none; background:#fff; }
+  .pick-list::-webkit-scrollbar { width:0; height:0; }
+  .pick-group-h {
+    width:390px; height:28px; background:#f9f9f9;
+    display:flex; align-items:center; padding:0 12px;
+    font-size:15px; font-weight:700; color:#111;
+  }
+  .pick-row {
+    width:390px; height:74px; display:flex; align-items:center; gap:10px;
+    padding:14px 28px 14px 12px; cursor:default;
+  }
+  .pick-row .avatar { width:44px; height:44px; border-radius:50%; overflow:hidden; flex:none; }
+  .pick-row .avatar img { width:44px; height:44px; object-fit:cover; display:block; }
+  .pick-row .info { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .pick-row .info .line1 { display:flex; align-items:center; gap:6px; min-width:0; }
+  .pick-row .info .line1 .nm {
+    font-size:16px; font-weight:700; color:#111; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  .pick-row .info .line1 .vip {
+    font-size:10px; padding:2px 5px; border-radius:2px; background:#333; color:#fff; font-weight:700; letter-spacing:.1px;
+  }
+  .pick-row .info .line1 .vip.grad { background:#333; font-weight:400; }
+  .pick-row .info .line1 .vip.grad b {
+    background-image:linear-gradient(to right,#ffe6ce,#ffba75);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent;
+    font-weight:400;
+  }
+  .pick-row .info .line1 .cnt { font-size:13px; color:#111; white-space:nowrap; }
+  /* R16：手机号移到姓名下一行（「最近消费」整行删除） */
+  .pick-row .info .line2 { display:flex; min-width:0; }
+  .pick-row .info .line2 .phone {
+    font-size:13px; line-height:18px; color:#929292; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; font-family:var(--font-data);
+  }
+  /* 「添加会员」入口行（设计稿 968:371）：图标 36×36（#FF8956 实心图形）+ 灰色标题
+     外层保持 44×44，使图标与其它行的 44 头像同中轴、行高一致 */
+  .pick-add-av {
+    width:44px; height:44px; border-radius:50%; flex:none; background:#fff;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .pick-add-av svg { width:36px; height:36px; display:block; }
+  .pick-row .info .line1 .nm.is-add { color:#929292; }
+
+  /* 「添加会员」行下展：快捷添加会员表单（姓名* / 手机号 / 性别*） */
+  .pick-add-wrap { background:#fff; border-bottom:1px solid #f5f5f5; }
+  .pick-add-wrap .pick-row { border-bottom:0; }
+  .pick-add-panel { display:none; padding:0 16px 14px; }
+  .pick-add-wrap.is-open .pick-add-panel { display:block; }
+  .pa-field { display:flex; align-items:flex-start; gap:10px; padding:8px 0; }
+  .pa-lbl { width:56px; flex:none; font-size:14px; font-weight:500; color:#1a1a1a; line-height:40px; }
+  .pa-lbl .req { color:#F32F41; font-style:normal; margin-left:2px; }
+  .pa-ctl { flex:1; min-width:0; }
+  .pa-input {
+    width:100%; height:40px; box-sizing:border-box; border:1px solid transparent; border-radius:8px;
+    background:#F7F7F7; padding:0 12px; font-family:inherit; font-size:14px; color:#1a1a1a; outline:none;
+  }
+  .pa-input::placeholder { color:#B5B5B5; }
+  .pa-input:focus { border-color:#C2C4CC; background:#fff; }
+  .pa-input.is-err { border-color:#F32F41; background:#FFF7F7; }
+  .pa-err { display:none; margin-top:6px; font-size:12px; line-height:16px; color:#F32F41; }
+  .pa-err.show { display:block; }
+  .pa-gender { display:flex; gap:10px; }
+  .pa-g {
+    min-width:72px; height:40px; padding:0 16px; border-radius:8px; box-sizing:border-box;
+    border:1px solid #E5E5E5; background:#fff; font-family:inherit; font-size:14px; color:#1a1a1a;
+    cursor:pointer; -webkit-tap-highlight-color:transparent;
+  }
+  .pa-g.on { border-color:#F32F41; background:#FFF2F2; color:#F32F41; font-weight:500; }
+  .pa-foot { display:flex; justify-content:flex-end; gap:10px; padding-top:12px; }
+  .pa-btn {
+    height:36px; min-width:84px; padding:0 16px; border:0; border-radius:8px;
+    font-family:inherit; font-size:14px; font-weight:500; cursor:pointer;
+  }
+  .pa-btn.cancel { background:#F2F2F2; color: #929292; }
+  .pa-btn.ok { background:#F32F41; color:#fff; }
+  .index-bar {
+    position:absolute; left:370px; top:calc(var(--chrome-top) + 55px); bottom:12px; width:18px;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-size:10px; font-weight:700; color:#ffcc9d; line-height:14px;
+    z-index:25; pointer-events:none;
+  }
+  /* 顶部弹性留白（原 padding-top:80px）：画布变矮时先压缩这段，字母索引不被截断。
+     77 + 列间距 3 = 80，与原 padding-top 视觉一致 */
+  .index-bar__gap { display:block; flex:0 1 77px; min-height:0; }
+  .index-bar span { display:block; }
+
+
+/* embedded in phone: absolute chrome for pick-search/list */
+.pick-search { top: var(--chrome-top); }
+.pick-list { top: calc(var(--statusbar-h) + var(--nav-h) + 50px); }
+.index-bar { top: calc(var(--chrome-top) + 55px); }
+</style>
+</head>
+<body>
+<div id="frame">
+  <div class="screen" id="s4" data-name="选择顾客">
+    <div class="status-bar">
+      <div class="time">9:41</div>
+      <div class="icons">
+        <img src="billing-assets/ic_cellular.svg" height="13">
+        <img src="billing-assets/ic_wifi.svg" height="13">
+        <img src="billing-assets/ic_battery.svg" height="13">
+      </div>
+    </div>
+    <div class="nav-bar">
+      <button class="btn-back" onclick="waterPickBack()"><img src="billing-assets/ic_back.svg"></button>
+      <div class="title">选择顾客</div>
+      <button class="nav-hold" type="button" data-hold-entry onclick="void 0">
+        <img class="ic-gd" src="billing-assets/ic_hold_take_nav.svg" alt="">
+        <span>挂单（<span class="n" data-hold-count>3</span>）</span>
+      </button>
+    </div>
+    <div class="pick-search">
+      <div class="box">
+        <input class="pick-inp" type="search" data-pick-search autocomplete="off"
+               enterkeyhint="search" placeholder="输入顾客姓名/手机号/编号/备注">
+        <img src="billing-assets/ic_search.svg" alt="">
+      </div>
+      <button class="cancel" type="button" data-pick-search-cancel>取消</button>
+    </div>
+    <div class="pick-list">
+      <div class="pick-group-h">散客</div>
+      <div class="pick-row" data-s4-guest onclick="waterPickGuest('male')">
+        <div class="avatar"><img src="billing-assets/avatar_male2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">男散客</span>
+          </div>
+        </div>
+      </div>
+      <div class="pick-row" data-s4-guest onclick="waterPickGuest('female')">
+        <div class="avatar"><img src="billing-assets/avatar_card_female.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">女散客</span>
+          </div>
+        </div>
+      </div>
+      <div class="pick-add-wrap" data-add-wrap>
+        <div class="pick-row" data-add-member>
+          <div class="pick-add-av">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <path d="M185.47 160.61C184.426 161.622 183.036 162.2 181.581 162.226H166.954V175.88C166.947 178.781 164.418 181.147 161.314 181.154H161.307C158.203 181.148 155.674 178.781 155.674 175.879V162.226H141.087C139.61 162.234 138.185 161.683 137.097 160.684C136.581 160.208 136.168 159.631 135.884 158.989C135.6 158.347 135.451 157.653 135.447 156.951C135.447 154.043 137.976 151.676 141.08 151.676H155.674V138.023C155.674 135.115 158.203 132.748 161.307 132.748C164.418 132.748 166.954 135.115 166.954 138.023V151.676H181.493C184.557 151.764 186.985 154.036 187.045 156.843C187.06 157.546 186.928 158.244 186.656 158.893C186.385 159.542 185.981 160.126 185.47 160.61ZM147.248 121.184C145.818 121.195 144.434 120.68 143.359 119.737L143.075 119.507C129.839 110.146 114.012 105.149 97.7998 105.211C56.3181 105.211 22.5663 136.792 22.5663 175.616C22.5526 178.537 20.0099 180.904 16.8923 180.904C13.7748 180.904 11.2254 178.53 11.2186 175.602C11.2254 158.892 16.6353 142.864 26.8469 129.245C36.8352 115.936 50.6579 105.833 66.8408 100.024L72.0276 98.1573L67.8078 94.7692C57.5556 86.539 51.6723 74.6032 51.6723 62.018C51.6723 38.2139 72.3657 18.8525 97.7998 18.8525C123.241 18.8525 143.934 38.2139 143.934 62.018C143.934 74.6032 138.05 86.5392 127.792 94.7692L123.572 98.1639L128.766 100.024C136.001 102.614 142.886 106.151 149.236 110.533L150.778 111.716C151.437 112.192 151.974 112.817 152.347 113.539C152.719 114.262 152.916 115.062 152.921 115.875C152.921 118.797 150.379 121.177 147.248 121.184ZM132.586 62.018C132.586 44.0703 116.978 29.4698 97.7998 29.4698C78.6278 29.4698 63.0198 44.0703 63.0198 62.018C63.0198 79.9657 78.6278 94.5596 97.7998 94.5596C116.978 94.5596 132.586 79.9659 132.586 62.018Z" fill="#FF8956"></path>
+            </svg>
+          </div>
+          <div class="info">
+            <div class="line1">
+              <span class="nm is-add">添加会员</span>
+            </div>
+          </div>
+        </div>
+        <!-- 行下展：快捷添加会员（姓名* / 手机号 / 性别*） -->
+        <div class="pick-add-panel" data-add-panel>
+          <div class="pa-field">
+            <div class="pa-lbl">姓名<i class="req">*</i></div>
+            <div class="pa-ctl">
+              <input class="pa-input" data-am-name type="text" maxlength="20" placeholder="请输入姓名">
+            </div>
+          </div>
+          <div class="pa-field">
+            <div class="pa-lbl">手机号</div>
+            <div class="pa-ctl">
+              <input class="pa-input" data-am-phone type="tel" inputmode="numeric" maxlength="11" placeholder="请输入手机号（选填）">
+              <div class="pa-err" data-am-phone-err>手机号格式不正确</div>
+            </div>
+          </div>
+          <div class="pa-field">
+            <div class="pa-lbl">性别<i class="req">*</i></div>
+            <div class="pa-ctl">
+              <div class="pa-gender">
+                <button type="button" class="pa-g" data-am-gender="male">男</button>
+                <button type="button" class="pa-g" data-am-gender="female">女</button>
+              </div>
+            </div>
+          </div>
+          <div class="pa-foot">
+            <button type="button" class="pa-btn cancel" data-am-cancel>取消</button>
+            <button type="button" class="pa-btn ok" data-am-confirm>确认添加</button>
+          </div>
+        </div>
+      </div>
+      <div class="pick-group-h">C</div>
+      <div class="pick-row" onclick="waterPickMember('陈女士','25','19900000255',true)">
+        <div class="avatar"><img src="billing-assets/avatar_female2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">陈女士</span>
+            <span class="vip grad"><b>VIP</b></span>
+            <span class="cnt">(3)</span>
+          </div>
+          <div class="line2"><span class="phone">19900000255</span></div>
+        </div>
+      </div>
+      <div class="pick-row" onclick="waterPickMember('陈昕然','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_male2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">陈昕然</span>
+          </div>
+          <div class="line2"><span class="phone">19900000256</span></div>
+        </div>
+      </div>
+      <div class="pick-row" onclick="waterPickMember('蔡雅婷','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_female2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">蔡雅婷</span>
+          </div>
+          <div class="line2"><span class="phone">13500008899</span></div>
+        </div>
+      </div>
+      <div class="pick-group-h">D</div>
+      <div class="pick-row" onclick="waterPickMember('邓伟','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_male2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">邓伟</span>
+          </div>
+          <div class="line2"><span class="phone">13700001234</span></div>
+        </div>
+      </div>
+      <div class="pick-group-h">G</div>
+      <div class="pick-row" onclick="waterPickMember('高海泉','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_male2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">高海泉</span>
+          </div>
+          <div class="line2"><span class="phone">13800001122</span></div>
+        </div>
+      </div>
+      <div class="pick-group-h">H</div>
+      <div class="pick-row" onclick="waterPickMember('何静','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_female2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">何静</span>
+            <span class="vip grad"><b>VIP</b></span>
+            <span class="cnt">(2)</span>
+          </div>
+          <div class="line2"><span class="phone">13800005566</span></div>
+        </div>
+      </div>
+      <div class="pick-row" onclick="waterPickMember('黄浩然','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_male2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">黄浩然</span>
+          </div>
+          <div class="line2"><span class="phone">13900007788</span></div>
+        </div>
+      </div>
+      <div class="pick-group-h">L</div>
+      <div class="pick-row" onclick="waterPickMember('李女士','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_female2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">李女士</span>
+            <span class="vip grad"><b>VIP</b></span>
+            <span class="cnt">(2)</span>
+          </div>
+          <div class="line2"><span class="phone">18600003344</span></div>
+        </div>
+      </div>
+      <div class="pick-row" onclick="waterPickMember('林嘉怡','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_female2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">林嘉怡</span>
+          </div>
+          <div class="line2"><span class="phone">18600009900</span></div>
+        </div>
+      </div>
+      <div class="pick-group-h">M</div>
+      <div class="pick-row" onclick="waterPickMember('马婷','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_female2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">马婷</span>
+          </div>
+          <div class="line2"><span class="phone">13600006677</span></div>
+        </div>
+      </div>
+      <div class="pick-group-h">S</div>
+      <div class="pick-row" onclick="waterPickMember('苏晓萌','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_female2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">苏晓萌</span>
+          </div>
+          <div class="line2"><span class="phone">13000002233</span></div>
+        </div>
+      </div>
+      <div class="pick-group-h">W</div>
+      <div class="pick-row" onclick="waterPickMember('王先生','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_male2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">王先生</span>
+            <span class="vip grad"><b>VIP</b></span>
+            <span class="cnt">(1)</span>
+          </div>
+          <div class="line2"><span class="phone">13300004455</span></div>
+        </div>
+      </div>
+      <div class="pick-row" onclick="waterPickMember('吴思远','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_male2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">吴思远</span>
+          </div>
+          <div class="line2"><span class="phone">13300006677</span></div>
+        </div>
+      </div>
+      <div class="pick-group-h">Z</div>
+      <div class="pick-row" onclick="waterPickMember('张一鸣','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_male2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">张一鸣</span>
+          </div>
+          <div class="line2"><span class="phone">13100008899</span></div>
+        </div>
+      </div>
+      <div class="pick-row" onclick="waterPickMember('周雨欣','','',false)">
+        <div class="avatar"><img src="billing-assets/avatar_female2.png"></div>
+        <div class="info">
+          <div class="line1">
+            <span class="nm">周雨欣</span>
+            <span class="vip grad"><b>VIP</b></span>
+            <span class="cnt">(2)</span>
+          </div>
+          <div class="line2"><span class="phone">13100001122</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="index-bar">
+      <i class="index-bar__gap" aria-hidden="true"></i>
+      <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span><span>#</span>
+    </div>
+  </div>
+
+
+</div>
+<script>
+function notify(type, payload) {
+  try {
+    if (typeof window.waterOnCustPick === "function") {
+      window.waterOnCustPick(type, payload || {});
+      return;
+    }
+    parent.postMessage(Object.assign({ type: type }, payload || {}), "*");
+  } catch (e) {}
+}
+function waterPickBack() { notify("water-cust-back"); }
+function waterPickGuest(g) {
+  notify("water-cust-pick", { kind: "guest", gender: g, name: g === "male" ? "男散客" : "女散客" });
+}
+function waterPickMember(name, card, phone, vip) {
+  notify("water-cust-pick", { kind: "member", name: name, card: card || "", phone: phone || "", vip: !!vip });
+}
+(function bindSearch() {
+  var inp = document.querySelector("[data-pick-search]");
+  var list = document.querySelector(".pick-list");
+  var cancel = document.querySelector("[data-pick-search-cancel]");
+  if (!inp || !list) return;
+  function apply() {
+    var q = (inp.value || "").trim();
+    list.classList.toggle("is-searching", !!q);
+    list.querySelectorAll(".pick-row").forEach(function (row) {
+      if (row.closest("[data-add-wrap]") || row.getAttribute("data-s4-guest") != null) return;
+      var t = row.textContent || "";
+      row.style.display = !q || t.indexOf(q) >= 0 ? "" : "none";
+    });
+  }
+  inp.addEventListener("input", apply);
+  if (cancel) cancel.onclick = function () { inp.value = ""; apply(); inp.blur(); };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "finishedAt": "2026-12-14T03:44:46.775Z",
+  "results": [
+    {
+      "capture": "wb-opened",
+      "name": "工作台-已开通",
+      "captureId": "87bdf1c9-aa9a-4f27-8531-c9b844aa21ac",
+      "pageUrl": "http://127.0.0.1:8765/%E5%B7%A5%E4%BD%9C%E5%8F%B0%E6%94%B9%E7%89%88-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=wb-opened&capture=wb-opened",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 16367
+    },
+    {
+      "capture": "wb-locked",
+      "name": "工作台-未开通",
+      "captureId": "f325f687-81bc-43be-bb12-df4d8b712980",
+      "pageUrl": "http://127.0.0.1:8765/%E5%B7%A5%E4%BD%9C%E5%8F%B0%E6%94%B9%E7%89%88-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=wb-locked&capture=wb-locked",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 13132
+    }
+  ]
+}

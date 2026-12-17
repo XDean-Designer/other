@@ -1,0 +1,15 @@
+{
+  "finishedAt": "2026-12-10T03:40:27.154Z",
+  "results": [
+    {
+      "capture": "detail-refund",
+      "name": "退单-订单详情",
+      "captureId": "76c02169-467d-4cd1-aecc-d96cbbe92a1b",
+      "pageUrl": "http://127.0.0.1:8772/%E8%AE%A2%E5%8D%95%E6%B5%81%E6%94%B9%E9%80%A0/%E8%AE%A2%E5%8D%95%E8%AF%A6%E6%83%85-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=detail-refund",
+      "ok": false,
+      "status": "pending",
+      "ms": 122162,
+      "error": "Timed out after waiting 120000ms"
+    }
+  ]
+}

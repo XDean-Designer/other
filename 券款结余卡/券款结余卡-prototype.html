@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>券款结余卡 · 现网页面改造原型</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   本原型按现网源码逐页翻译：rpx ÷ 2 = px，class 名与现网对应，
+   图片用现网 OSS 真图。改造点 = 红框标注（可开关）。
+   ============================================================ */
+:root{
+  --brand:#F32F41;
+  --blue:#4A7BF4;           /* 已过期：沿用 flow-receipt 里「已退款」的完成式蓝 */
+  --blue-soft:rgba(74,123,244,.10);
+  --text:#1a1a1a; --text-2:#333; --text-3:#666; --text-4:#999;
+  --line:#EDEDED; --bg:#F7F7F7;
+  --font:"Source Han Sans SC","Source Han Sans CN","Noto Sans SC",-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--font);background:#e8e8e8;color:var(--text);
+  -webkit-font-smoothing:antialiased;display:flex;justify-content:center;
+  align-items:flex-start;gap:18px;padding:22px 22px 40px;min-height:100vh;
+}
+
+/* ---------------- 左侧导航 ---------------- */
+.nav{width:196px;flex-shrink:0;margin-top:18px;background:#fff;border-radius:12px;
+  padding:12px 10px 14px;box-shadow:0 8px 28px rgba(0,0,0,.08);max-height:calc(100vh - 44px);overflow-y:auto;}
+.nav .group{font-size:10px;font-weight:600;color:#8a8a8a;letter-spacing:.06em;margin:2px 6px 7px;}
+.nav .mode{display:flex;gap:6px;margin:0 4px 12px;}
+.nav .mode button{flex:1;height:30px;border-radius:8px;border:1px solid #E4E4E4;background:#fff;
+  font-family:inherit;font-size:12px;color:#555;cursor:pointer;}
+.nav .mode button.on{background:#1a1a1a;border-color:#1a1a1a;color:#fff;font-weight:600;}
+.nav .toggle{display:flex;align-items:center;gap:6px;margin:0 4px 12px;font-size:11px;color:#666;cursor:pointer;}
+.nav .toggle input{accent-color:var(--brand);}
+.nav button.pg{width:100%;text-align:left;border:0;background:transparent;padding:8px;border-radius:8px;
+  font-family:inherit;font-size:12px;color:#333;cursor:pointer;margin-bottom:2px;line-height:1.35;}
+.nav button.pg:hover{background:#F7F7F7;}
+.nav button.pg.on{background:#FFF2F2;color:var(--brand);font-weight:600;}
+.nav .sub{display:block;font-size:10px;color:#A0A0A0;margin-top:2px;font-weight:400;}
+.nav button.pg.on .sub{color:#E8848D;}
+.nav .hint{font-size:10px;color:#B0B0B0;line-height:1.6;margin:10px 6px 0;}
+
+/* ---------------- 设备 ---------------- */
+.device{width:390px;height:844px;position:relative;flex-shrink:0;background:#F2F2F2;
+  overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.12);}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg);}
+.screen.active{display:flex;}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;}
+.scroll::-webkit-scrollbar{width:0;}
+
+/* 状态栏 / 导航栏（小程序原生） */
+.statusbar{height:44px;flex-shrink:0;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 16px 8px;background:#fff;font-size:12px;font-weight:600;color:#111;}
+.statusbar .r{display:flex;gap:4px;align-items:center;}
+.statusbar .r i{width:15px;height:9px;border:1px solid #111;border-radius:2px;display:block;}
+.navbar{height:44px;flex-shrink:0;background:#fff;display:flex;align-items:center;justify-content:center;
+  position:relative;font-size:16px;font-weight:600;box-shadow:0 .5px 0 var(--line);}
+.navbar .back{position:absolute;left:8px;top:0;height:44px;width:40px;display:flex;
+  align-items:center;justify-content:center;cursor:pointer;}
+
+/* 改造点标注：边框用内阴影画在元素内侧、标签右缩进，
+   彻底避免被滚动容器 / 设备边缘裁切 */
+body.annotate .after-only:not(.no-anno){
+  position:relative;
+  box-shadow:inset 0 0 0 1.5px rgba(243,47,65,.55);
+  overflow:visible;
+}
+body.annotate .after-only:not(.no-anno)::after{
+  content:"改造"; position:absolute; top:-9px; right:2px;
+  background:var(--brand); color:#fff; font-size:8px; line-height:1;
+  padding:2px 4px; border-radius:3px; z-index:99; white-space:nowrap;
+  pointer-events:none;
+}
+/* 全屏遮罩类改造元素（弹窗 / 固定底栏）：必须保持绝对定位，
+   否则会被改成相对定位挤进正常流、顶开页面。
+   描边与标注改挂到内部卡片上 */
+body.annotate .after-only.center-dlg{
+  position:absolute; inset:0; box-shadow:none;
+}
+body.annotate .after-only.center-dlg::after{display:none;}
+body.annotate .after-only.center-dlg .dlg-card{
+  position:relative; overflow:visible;
+  box-shadow:inset 0 0 0 1.5px rgba(243,47,65,.55);
+}
+body.annotate .after-only.center-dlg .dlg-card::after{
+  content:"改造"; position:absolute; top:-9px; right:10px;
+  background:var(--brand); color:#fff; font-size:8px; line-height:1;
+  padding:2px 4px; border-radius:3px; z-index:99; white-space:nowrap;
+  pointer-events:none;
+}
+body.annotate .after-only.tc-footer{
+  position:absolute; left:0; right:0; bottom:0;
+}
+
+/* 给滚动区留出顶部空间，保证首屏元素的标签完整可见（仅改造后模式） */
+body.annotate.mode-after .scroll{padding-top:12px;}
+/* 顶部大字状态标签：把改造标注再抬高，避免压住字形 */
+body.annotate .badge-up::after{top:-18px !important;}
+
+/* ============================================================
+   P1  券订单详情  ⇢ pages/payment/orderDetail
+   ============================================================ */
+.couponStatus{height:60px;background:#fff;line-height:60px;font-size:18px;font-weight:500;
+  color:#E02020;text-align:center;flex-shrink:0;}
+.couponStatus.is-done{color:var(--blue);}
+
+.service-container{background:#fff;display:flex;justify-content:space-between;align-items:center;
+  margin-top:6px;padding:20px 24px 0 20px;}
+.service-text{display:flex;align-items:center;font-size:14px;color:#333;}
+.service-icon{width:19px;height:18px;margin-right:5px;}
+
+.coupon-warpper{display:flex;background:#fff;padding:20px 24px 20px 20px;}
+.card_body{display:flex;align-items:center;width:100%;height:90px;border-bottom:.5px dashed #D8D8D8;position:relative;}
+.card_image{width:90px;height:90px;border-radius:8px;overflow:hidden;background:#F0F1F4;
+  display:flex;align-items:center;justify-content:center;color:#C0C4CC;font-size:11px;flex-shrink:0;position:relative;}
+.card_image .tag-img{position:absolute;left:-3px;top:8px;height:19px;padding:0 6px;border-radius:3px;
+  background:#6A1930;color:#fff;font-size:9px;line-height:19px;font-weight:600;}
+.card_body_right{padding-left:10px;display:flex;flex-direction:column;justify-content:center;height:90px;min-width:0;}
+.card_coupon_name{font-size:14px;line-height:20px;color:#333;margin-bottom:8px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.card_prices{display:flex;align-items:flex-end;}
+.card_prices .now{font-size:16px;color:#333;}
+.card_prices .old{font-size:10px;color:#999;text-decoration:line-through;padding-left:10px;}
+
+.item-wrapper{background:#fff;padding:0 0 24px 20px;position:relative;}
+.item-wrapper .title-text{font-size:14px;font-weight:600;color:#333;margin-bottom:6px;}
+.couponTime{font-size:12px;color:#666;line-height:17px;padding-bottom:20px;}
+.couponTime b{color:#ff3a47;font-weight:600;}
+.couponTime .btn-refund{display:inline-block;margin-left:10px;margin-top:0;font-size:13px;font-weight:500;
+  color:#000;background:#999;opacity:.24;line-height:17px;padding:4px 8px;border-radius:2px;}
+.couponTime .doc-link{color:var(--blue);margin-left:6px;text-decoration:underline;cursor:pointer;}
+
+/* 券码区（待核销才有） */
+.mycode{margin-left:-20px;padding:0 20px 20px;}
+.qrcode-box{text-align:center;}
+.qrcode-title{font-size:14px;font-weight:600;color:#333;line-height:44px;border-bottom:.5px dashed #D8D8D8;}
+.qrcode{width:180px;height:180px;margin:20px auto 0;background:#fff;border:1px solid #EFEFEF;
+  border-radius:6px;display:flex;align-items:center;justify-content:center;color:#CFCFCF;font-size:11px;}
+.qrcode-code{font-size:14px;font-weight:600;color:#333;line-height:24px;margin-top:12px;}
+.qrcode-code .expire{font-size:12px;font-weight:400;color:#666;}
+.qrcode-code .doc{font-size:12px;color:#999;margin-top:4px;}
+
+/* 到账卡片（改造新增） */
+.credit{background:#fff;margin-top:6px;padding:18px 20px;}
+.credit-hd{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#333;}
+.credit-hd .dot{width:5px;height:5px;border-radius:50%;background:var(--blue);}
+.credit-amt{font-size:24px;font-weight:600;color:var(--blue);margin-top:10px;letter-spacing:-.3px;}
+.credit-amt small{font-size:13px;font-weight:500;margin-right:1px;}
+.credit-desc{font-size:12px;color:#666;line-height:19px;margin-top:6px;}
+.credit-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.credit-tag{font-size:10px;color:#4a6b9c;background:#F3F6FC;border-radius:3px;padding:3px 6px;}
+.credit-link{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--blue);
+  margin-top:12px;cursor:pointer;}
+
+.info-item{margin-top:6px;background:#fff;padding:24px 14px 16px 20px;font-size:14px;
+  color:rgba(66,66,66,1);line-height:20px;}
+.info-item .title{font-size:16px;font-weight:600;color:#333;margin-bottom:8px;}
+.addr-box{display:flex;align-items:flex-start;gap:8px;}
+.addr-box .ic{width:16px;height:16px;flex-shrink:0;margin-top:3px;}
+.addr-box .txt{flex:1;font-size:14px;color:#333;line-height:21px;}
+.addr-box .dist{font-size:11px;color:#999;margin-top:2px;}
+.orderDetail .item{display:flex;gap:8px;margin-bottom:10px;font-size:14px;}
+.orderDetail .item:last-child{margin-bottom:0;}
+.orderDetail .label{color:#999;width:70px;flex-shrink:0;}
+.orderDetail .copy{color:#f50000;margin-left:8px;}
+.orderQuick .item{display:flex;align-items:baseline;margin-bottom:9px;font-size:13px;}
+.orderQuick .item .label{flex:1;color:#333;}
+.orderQuick .item .money{font-weight:600;}
+
+/* 底部按钮 */
+.bottom-bar{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:8px 16px 26px;
+  display:flex;gap:10px;box-shadow:0 -.5px 0 var(--line);}
+.btn{flex:1;height:42px;border-radius:21px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:500;cursor:pointer;border:0;font-family:inherit;}
+.btn-ghost{background:#fff;border:1px solid #D7D7D5;color:#333;}
+.btn-primary{background:var(--brand);color:#fff;font-weight:600;}
+.btn-blue{background:var(--blue);color:#fff;font-weight:600;}
+
+/* 弹层 */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:30;}
+.scrim.show{display:flex;}
+.sheet{width:100%;background:#fff;border-radius:10px 10px 0 0;padding:18px 15px 26px;
+  animation:up .24s ease;}
+@keyframes up{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.sheet-title{font-size:14px;font-weight:600;color:#333;margin-bottom:10px;}
+.sheet p{font-size:14px;line-height:20px;color:#666;margin:0 0 10px;}
+.sheet .close{margin-top:6px;height:42px;border-radius:21px;background:#F5F5F5;color:#333;
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;cursor:pointer;}
+
+/* ============================================================
+   P2  项目订单列表  ⇢ pages/tabbar/order + rub-project-order-card
+   ============================================================ */
+.header{background:#fff;flex-shrink:0;}
+.first_tabs{display:flex;align-items:center;justify-content:space-evenly;height:49px;
+  font-size:16px;background:#fff;}
+.first_tab{height:49px;line-height:49px;color:#6c7279;position:relative;}
+.first_tab.active{color:#1a1a1a;font-weight:500;}
+.first_tab.active::after{content:"";position:absolute;left:50%;bottom:4px;transform:translateX(-50%);
+  width:27px;height:3px;border-radius:4px 0 4px 0;background:var(--brand);}
+.tabs_scroll{height:52px;background:#f7f7f7;display:flex;align-items:center;padding:0 12px;gap:8px;}
+.tab{padding:0 8px;height:26px;display:inline-flex;align-items:center;border-radius:8px;
+  background:#fff;font-size:13px;color:#333;cursor:pointer;}
+.tab.active{background:#fff1f3;color:var(--brand);font-weight:500;border:.5px solid var(--brand);}
+.service_list{padding:12px 12px 24px;}
+
+.poc{width:100%;background:#fff;border-radius:12px;margin-bottom:12px;position:relative;
+  box-shadow:0 4px 14px rgba(0,0,0,.03);}
+.poc__head{display:flex;align-items:center;justify-content:space-between;padding:16px 12px 12px;gap:8px;}
+.poc__shop{display:flex;align-items:center;gap:5px;min-width:0;flex:1;}
+.poc__shop-icon{width:21px;height:21px;border-radius:50%;background:#ededed;flex:none;}
+.poc__shop-name{font-size:14px;font-weight:500;color:#2c2c2c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.poc__status{flex:none;font-size:13px;font-weight:500;}
+.poc__tear{position:relative;display:flex;align-items:center;height:18px;}
+.poc__notch{position:absolute;top:50%;width:9px;height:18px;margin-top:-9px;background:#f7f7f7;}
+.poc__notch--left{left:0;border-radius:0 9px 9px 0;}
+.poc__notch--right{right:0;border-radius:9px 0 0 9px;}
+.poc__line{flex:1;height:1px;margin:0 5px;
+  background:repeating-linear-gradient(to right,#f6f6f6 0,#f6f6f6 3px,transparent 3px,transparent 5px);}
+.poc__body{display:flex;align-items:center;gap:10px;padding:14px 12px;}
+.poc__thumb{width:70px;height:70px;border-radius:5px;background:#F0F1F4;flex:none;
+  display:flex;align-items:center;justify-content:center;color:#C8CCD4;font-size:10px;}
+.poc__title{flex:1;min-width:0;color:#333;font-size:16px;line-height:23px;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+.poc__price{flex-shrink:0;color:#1a1a1a;font-size:21px;font-weight:500;line-height:24px;}
+.poc__price .yen{font-size:10px;font-weight:400;}
+.poc__foot{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:4px 12px 12px;}
+.poc__foot-note{margin-right:auto;font-size:11px;color:var(--blue);}
+.poc__btn{min-width:67px;height:32px;line-height:30px;padding:0 12px;border-radius:50px;
+  font-size:14px;font-weight:500;text-align:center;}
+.poc__btn--primary{background:#f32f41;color:#fff;}
+.poc__btn--verify{width:84px;min-width:84px;border-radius:8px;}
+.poc__btn--ghost{background:#fff;color:#333;border:.5px solid #d7d7d5;}
+.poc__btn--blue{background:var(--blue-soft);color:var(--blue);}
+
+/* ============================================================
+   P3  卡包  ⇢ pages/cards/cardList
+   ============================================================ */
+.tabs-wrap{background:#fff;flex-shrink:0;box-shadow:0 .5px 0 var(--line);}
+.card-tabs{display:flex;gap:22px;padding:12px 16px 0;background:#fff;}
+.card-tab{font-size:14px;color:#6B6B6B;padding-bottom:9px;position:relative;cursor:pointer;}
+.card-tab.on{color:#1a1a1a;font-weight:600;font-size:16px;}
+.card-tab.on::after{content:"";position:absolute;left:50%;bottom:2px;transform:translateX(-50%);
+  width:20px;height:3px;border-radius:2px;background:var(--brand);}
+
+.wallet-list{padding:12px 12px 28px;}
+.wallet-shop{background:#fff;border-radius:12px;padding:12px 12px 14px;margin-bottom:10px;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.wallet-shop-head{display:flex;align-items:center;gap:8px;padding:0 2px 10px;}
+.wallet-shop-logo{width:26px;height:26px;border-radius:50%;background:#EFEFEF;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;}
+.wallet-shop-logo img{width:20px;height:20px;border-radius:50%;object-fit:cover;}
+.wallet-shop-info{flex:1;min-width:0;}
+.wallet-shop-name{font-size:14px;font-weight:600;line-height:1.25;}
+.wallet-shop-meta{font-size:10px;color:#B8B8B8;margin-top:1px;}
+.wallet-shop-total{font-size:11px;color:#929292;}
+.wallet-shop-cards{padding:0;display:flex;flex-direction:column;gap:12px;}
+
+.wallet-card{position:relative;}
+.wallet-card-body{position:relative;z-index:1;overflow:hidden;height:146px;padding:20px;
+  border-radius:12px;color:#1a1a1a;border-radius:12px;}
+.wallet-card-bg{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:12px;
+  pointer-events:none;z-index:0;}
+/* 现网 theme-1（储值卡） */
+.wallet-card.theme-1 .wallet-card-body{
+  border:.5px solid #e9f0ff;
+  background:linear-gradient(112.24deg,#cfe4ff 2.8%,#c7daf8 34.7%,#d2e9fa 81.1%,#d6effa 98.1%);}
+.wallet-card.theme-1 .wallet-card-type{
+  color:#093170;background:linear-gradient(67deg,#ecf3ff 19%,#ccd9f9 50%,#e0e8ff 77%);}
+.wallet-card-head{position:relative;z-index:2;display:flex;align-items:center;}
+.wallet-card-type{width:52px;height:26px;border-radius:4px;overflow:hidden;flex-shrink:0;}
+.wallet-card-type img{display:block;width:52px;height:26px;}
+.wallet-card-name{min-width:0;margin-left:8px;overflow:hidden;font-size:16px;font-weight:600;
+  line-height:22px;color:#1a1a1a;text-overflow:ellipsis;white-space:nowrap;}
+.wallet-card-main{position:relative;z-index:2;width:100%;margin-top:32px;display:flex;
+  align-items:flex-end;justify-content:space-between;}
+.wallet-metric-label{display:block;font-size:12px;line-height:17px;color:#1a1a1a;}
+.wallet-metric-value.money{display:block;margin-top:4px;font-size:24px;line-height:28px;font-weight:500;}
+.wallet-record-entry{padding-bottom:4px;color:#4a7bf4;font-size:14px;font-weight:500;
+  line-height:20px;text-decoration:underline;white-space:nowrap;}
+.wallet-card-foot{position:relative;z-index:0;height:53px;margin-top:-16px;padding:26px 20px 10px;
+  border-radius:0 0 12px 12px;background:#f7f8fc;display:flex;align-items:flex-start;
+  justify-content:space-between;gap:8px;color:#666;font-size:12px;line-height:17px;}
+.wallet-card-foot text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* 券款结余卡（改造新增卡面） */
+.scene-refund{border-radius:12px;overflow:hidden;
+  background:linear-gradient(135deg,#17453C 0%,#123B33 46%,#0B2A25 100%);
+  box-shadow:0 4px 14px rgba(11,42,37,.26);}
+.scene-refund .rc-body{position:relative;height:146px;padding:20px;color:#fff;overflow:hidden;
+  border-radius:12px;
+  background:linear-gradient(135deg,#17453C 0%,#123B33 46%,#0B2A25 100%);}
+.scene-refund .rc-body::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.055) 0 1px,transparent 1px 7px);}
+.scene-refund .rc-body::after{content:"结余";position:absolute;right:-6px;bottom:-16px;
+  font-size:62px;font-weight:700;color:rgba(255,255,255,.04);letter-spacing:2px;}
+.rc-top{position:relative;z-index:2;display:flex;align-items:center;gap:7px;}
+.rc-chip{font-size:9px;font-weight:600;letter-spacing:.5px;padding:2px 6px;border-radius:4px;
+  background:rgba(255,255,255,.16);color:#D8EDE6;border:.5px solid rgba(255,255,255,.22);}
+.rc-name{font-size:13px;font-weight:600;color:#EAF5F1;}
+.rc-new{margin-left:auto;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;
+  background:#C8A14B;color:#fff;letter-spacing:.5px;}
+.rc-metric{position:relative;z-index:2;margin-top:13px;}
+.rc-metric .lbl{font-size:10px;color:rgba(255,255,255,.62);}
+.rc-metric .val{font-size:27px;font-weight:700;line-height:1.15;margin-top:2px;letter-spacing:-.4px;}
+.rc-metric .val small{font-size:15px;font-weight:500;margin-right:2px;}
+.rc-from{position:relative;z-index:2;margin-top:8px;font-size:10px;color:rgba(255,255,255,.66);
+  display:flex;align-items:center;gap:5px;}
+.rc-from .dot{width:3px;height:3px;border-radius:50%;background:#7FBFAE;}
+.rc-foot{position:relative;z-index:2;height:53px;margin-top:-16px;padding:26px 20px 10px;
+  background:rgba(255,255,255,.06);display:flex;justify-content:space-between;gap:8px;
+  font-size:12px;color:rgba(255,255,255,.55);}
+.rc-foot .perm{color:#A9D8C9;font-weight:500;}
+
+/* ============================================================
+   P4  储值卡记录  ⇢ pages/cards/storedCardRecords
+   ============================================================ */
+.records-page{padding:12px 12px 30px;}
+.summary-wrap{position:relative;}
+.summary-card{position:relative;overflow:hidden;height:146px;padding:20px;border:.5px solid #e9f0ff;
+  border-radius:12px;
+  background:linear-gradient(112.24deg,#cfe4ff 2.8%,#c7daf8 34.7%,#d2e9fa 81.1%,#d6effa 98.1%);}
+.summary-deco{position:absolute;left:0;top:0;width:100%;height:146px;border-radius:12px;
+  pointer-events:none;z-index:0;}
+.summary-head{position:relative;z-index:1;display:flex;align-items:center;}
+.summary-type{width:52px;height:26px;border-radius:4px;overflow:hidden;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;color:#093170;
+  background:linear-gradient(67deg,#ecf3ff 19%,#ccd9f9 50%,#e0e8ff 77%);}
+.summary-type img{display:block;width:52px;height:26px;}
+.summary-name{min-width:0;margin-left:8px;overflow:hidden;font-size:16px;font-weight:600;
+  color:#1a1a1a;text-overflow:ellipsis;white-space:nowrap;}
+.summary-metric{position:relative;z-index:1;margin-top:32px;}
+.summary-label{display:block;font-size:12px;line-height:17px;color:#1a1a1a;}
+.summary-balance{display:block;margin-top:4px;font-size:24px;line-height:28px;font-weight:500;color:#1a1a1a;}
+.summary-foot{height:37px;margin-top:-12px;padding:16px 20px 0;border-radius:0 0 12px 12px;
+  background:#fff;color:#666;font-size:12px;line-height:17px;}
+.section-title{margin:20px 4px 12px 16px;font-size:16px;font-weight:600;line-height:22px;color:#1a1a1a;}
+.timeline{position:relative;padding-left:16px;}
+.timeline::before{content:"";position:absolute;left:7px;top:14px;bottom:12px;width:1px;background:#e6e6e6;}
+.day{position:relative;margin-bottom:16px;}
+.day-dot{position:absolute;left:-16px;top:3px;width:16px;height:16px;
+  display:flex;align-items:center;justify-content:center;}
+.day-dot i{width:7px;height:7px;border-radius:50%;background:#fff;border:2px solid #C9CDD4;}
+.day:first-child .day-dot i{border-color:var(--brand);}
+.day-heading{margin-bottom:8px;padding-left:4px;font-size:16px;font-weight:500;line-height:22px;color:#1a1a1a;}
+.records{overflow:hidden;border-radius:8px;background:#f7f8fc;}
+.record{min-height:33px;padding:0 12px;display:flex;align-items:center;}
+.record-time{width:38px;flex-shrink:0;color:#666;font-size:12px;}
+.record-name{flex:1;min-width:0;font-size:12px;font-weight:500;color:#000;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;}
+.record-amount{margin-left:8px;color:#1a1a1a;font-size:12px;font-weight:600;}
+.record-arrow{width:8px;height:8px;border-top:1px solid #ccc;border-right:1px solid #ccc;
+  transform:rotate(45deg);margin-left:6px;flex-shrink:0;}
+
+/* 余额构成（改造新增） */
+.src-card{background:#fff;border-radius:12px;overflow:hidden;margin-bottom:10px;}
+.src-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;}
+.src-hd .t{font-size:14px;font-weight:600;color:#1a1a1a;}
+.src-hd .m{font-size:11px;color:#929292;}
+.src-item{padding:12px 16px;border-top:.5px solid var(--line);}
+.src-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.src-name{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.src-amt{font-size:14px;font-weight:700;color:#1F9D6B;flex-shrink:0;}
+.src-meta{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:5px;font-size:10px;color:#B8B8B8;}
+.src-badge{display:inline-flex;align-items:center;gap:3px;margin-top:6px;font-size:9.5px;
+  color:#1F9D6B;background:#EEF8F3;padding:2px 6px;border-radius:3px;}
+.refund-entry{margin-top:12px;height:44px;border-radius:22px;background:var(--blue);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;cursor:pointer;}
+
+/* ============================================================
+   P5  到店项目详情  ⇢ pages/project/order-detail
+   ============================================================ */
+.od-status{padding:11px 16px 12px;color:#fff;}
+.od-status .s{font-size:16px;font-weight:600;line-height:1.4;}
+.od-status .tip{font-size:12px;font-weight:500;margin-top:5px;line-height:1.4;opacity:.95;}
+.od-card{background:#fff;border-radius:12px;margin:12px 16px 0;padding:12px;box-sizing:border-box;}
+.product-row{display:flex;gap:10px;align-items:flex-start;}
+.product-row .thumb{width:72px;height:72px;border-radius:8px;background:#F0F1F4;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;color:#C8CCD4;font-size:10px;}
+.product-row .info{flex:1;min-width:0;}
+.product-row .name{font-size:15px;line-height:21px;color:#1a1a1a;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
+.product-row .sub{font-size:12px;color:#999;margin-top:4px;}
+.product-row .pay-line{font-size:12px;color:#666;margin-top:8px;}
+.product-row .pay-line .yen{font-size:11px;color:var(--brand);}
+.product-row .pay-line .amt{font-size:19px;font-weight:600;color:var(--brand);}
+.product-row .qty{font-size:12px;color:#999;flex-shrink:0;}
+.card-h3{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:9px;}
+.svc-row{display:flex;align-items:center;font-size:13px;line-height:30px;color:#333;}
+.svc-row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.svc-row .c{color:#666;margin-left:10px;}
+.svc-row .p{color:#999;margin-left:10px;width:56px;text-align:right;}
+.kv{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  font-size:13px;line-height:22px;color:#666;margin-bottom:6px;}
+.kv:last-child{margin-bottom:0;}
+.kv .b{color:#1a1a1a;text-align:right;}
+.kv .b.brand{color:var(--brand);font-weight:600;}
+.kv .b.blue{color:var(--blue);font-weight:600;}
+.rule-item{margin-bottom:9px;}
+.rule-title{font-size:13px;color:#1a1a1a;font-weight:500;line-height:20px;}
+.rule-val{font-size:12px;color:#888;line-height:19px;}
+.qr-card{display:flex;flex-direction:column;align-items:center;padding:16px 12px;}
+.qr-box{width:150px;height:150px;border:1px solid #EFEFEF;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;color:#CFCFCF;font-size:11px;}
+.verify-code-text{font-size:13px;color:#333;margin-top:9px;letter-spacing:1px;}
+.qr-tip{text-align:center;font-size:12px;color:#999;margin-top:8px;}
+.order-actions{margin-top:12px;padding-top:12px;border-top:.5px solid var(--line);}
+.btn-outline{height:36px;border-radius:18px;border:.5px solid #D7D7D5;color:#333;font-size:14px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.link-card{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#1a1a1a;}
+.link-card .chev{color:#C0C0C0;}
+.safe-bottom{height:24px;}
+
+/* ============================================================
+   P6  太仓活动订单详情  ⇢ pages/activity/tai-cang/order-detail
+   ============================================================ */
+.tc-status{padding:20px 16px 16px;background:#f6f6f6;flex-shrink:0;}
+.tc-status-row{display:flex;align-items:center;gap:8px;}
+.tc-status-icon{width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;background:#fff;
+  border:1.5px solid #FF9A2E;color:#FF9A2E;font-size:14px;font-weight:700;}
+.tc-status-icon.is-done{border-color:var(--blue);color:var(--blue);}
+.tc-status-title{font-size:24px;font-weight:700;color:#333;white-space:nowrap;}
+.tc-status-desc{margin-top:8px;font-size:13px;color:#999;line-height:1.4;}
+.tc-main{flex:1;padding:0 12px 34px;display:flex;flex-direction:column;gap:12px;}
+.tc-card{background:#fff;border-radius:12px;padding:12px 15px 18px;}
+.store-row{display:flex;align-items:center;gap:6px;padding-bottom:10px;}
+.store-row__icon{width:18px;height:18px;border-radius:50%;}
+.store-row__name{font-size:13px;color:#333;flex:1;}
+.store-row__arrow{color:#C0C0C0;}
+.goods-line{display:flex;gap:10px;}
+.goods-line__img{width:66px;height:66px;border-radius:8px;background:#F0F1F4;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;color:#C8CCD4;font-size:10px;}
+.goods-line__content{flex:1;min-width:0;}
+.goods-line__head{display:flex;align-items:flex-start;gap:6px;}
+.goods-line__title{flex:1;font-size:15px;line-height:21px;color:#1a1a1a;}
+.goods-line__qty{font-size:12px;color:#999;flex-shrink:0;}
+.goods-line__validity{display:block;font-size:11px;color:#999;margin-top:5px;}
+.goods-line__price{font-size:12px;color:#666;margin-top:8px;}
+.goods-line__price .symbol{font-size:11px;color:var(--brand);}
+.goods-line__price .value{font-size:19px;font-weight:600;color:var(--brand);}
+.sub-items-panel{margin-top:12px;border-top:.5px solid var(--line);}
+.sub-item-row{padding:10px 0;border-bottom:.5px solid var(--line);}
+.sub-item-row--last{border-bottom:0;}
+.sub-item-row__name{font-size:13px;color:#333;}
+.sub-item-row__stats{display:flex;justify-content:space-between;margin-top:4px;font-size:12px;color:#999;}
+.verify-divider{position:relative;height:1px;margin:12px -15px 16px;
+  background:repeating-linear-gradient(to right,#EAEAEA 0,#EAEAEA 4px,transparent 4px,transparent 8px);}
+.tc-qr{display:flex;flex-direction:column;align-items:center;}
+.tc-qr-box{width:150px;height:150px;border:1px solid #EFEFEF;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;color:#CFCFCF;font-size:11px;}
+.tc-qr-hint{font-size:12px;color:#999;margin-top:8px;}
+.tc-credit{background:#fff;border-radius:12px;padding:14px 15px;}
+.tc-credit .hd{font-size:14px;font-weight:600;color:#1a1a1a;display:flex;align-items:center;gap:6px;}
+.tc-credit .hd .dot{width:5px;height:5px;border-radius:50%;background:var(--blue);}
+.tc-credit .amt{font-size:23px;font-weight:600;color:var(--blue);margin-top:8px;}
+.tc-credit .amt small{font-size:13px;font-weight:500;margin-right:1px;}
+.tc-credit .ds{font-size:12px;color:#666;line-height:19px;margin-top:5px;}
+.tc-credit .lk{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--blue);
+  margin-top:10px;cursor:pointer;}
+.tc-footer{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:8px 16px 26px;
+  box-shadow:0 -.5px 0 var(--line);display:flex;gap:10px;}
+
+/* ============================================================
+   B 端 APP（门店员工端）
+   逐页对照现网：顾客详情 · 会员卡 / 选择扣款会员卡 /
+   扫码核销 / 流水详情 / 无效券
+   沿用现网：F5F5F5 底、白卡 radius 12、深灰主按钮 #3D3D3D、
+   金额金 #C59E5E、强调红 #F32F41
+   ============================================================ */
+.bpage{background:#F5F5F5;}
+.btoolbar{height:48px;flex-shrink:0;background:#fff;display:flex;align-items:center;
+  justify-content:center;position:relative;font-size:17px;font-weight:600;color:#222;
+  box-shadow:0 .5px 0 var(--line);z-index:5;}
+.btoolbar .back{position:absolute;left:4px;top:0;height:48px;width:42px;display:flex;
+  align-items:center;justify-content:center;font-size:24px;color:#333;font-weight:400;}
+.btoolbar .act{position:absolute;right:14px;top:0;height:48px;display:flex;align-items:center;
+  font-size:14px;color:#666;font-weight:400;}
+.bscroll{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;}
+.bscroll::-webkit-scrollbar{width:0;}
+
+/* ---- 顾客详情 ---- */
+.cust-hero{background:#fff;padding:10px 16px 14px;flex-shrink:0;}
+.cust-row{display:flex;align-items:center;gap:12px;}
+.cust-avatar{width:56px;height:56px;border-radius:50%;background:#F0E4DC;color:#8B6A55;
+  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;flex-shrink:0;}
+.cust-name{font-size:21px;font-weight:600;color:#222;display:flex;align-items:center;gap:6px;}
+.cust-vip{font-size:9px;font-weight:600;color:#fff;padding:2px 5px;border-radius:3px;
+  background:linear-gradient(90deg,#E8C98A,#C8A14B);}
+.cust-code{font-size:12px;color:#999;margin-top:4px;}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.chip{height:22px;padding:0 9px;border-radius:11px;display:inline-flex;align-items:center;
+  font-size:11px;line-height:1;}
+.chip-birth{background:#FFF3E8;color:#FF8A1F;}
+.chip-phone{background:#E8F6F6;color:#0A8F8F;}
+.chip-advisor{background:#FFEFEF;color:#FF5858;}
+.chip-src{background:#EAF3FC;color:#1F85D8;}
+.stat-bar{background:#fff;border-radius:12px;margin:10px 12px 0;display:flex;padding:12px 0;}
+.stat{flex:1;text-align:center;}
+.stat .v{font-size:18px;font-weight:600;color:#333;}
+.stat .v small{font-size:10px;font-weight:400;color:#999;margin-right:1px;}
+.stat .k{font-size:11px;color:#999;margin-top:3px;}
+.btabs{display:flex;gap:20px;padding:14px 16px 0;background:#fff;margin-top:10px;
+  border-radius:12px 12px 0 0;overflow-x:auto;}
+.btab{font-size:14px;color:#666;padding-bottom:11px;position:relative;white-space:nowrap;}
+.btab.on{color:#F32F41;font-weight:600;}
+.btab.on::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:18px;height:3px;border-radius:2px;background:#F32F41;}
+.btab .num{font-size:10px;color:#B0B0B0;margin-left:2px;}
+.btab.on .num{color:#F09AA2;}
+.card-list{padding:10px 12px 30px;}
+
+/* ---- B 端会员卡条目 ---- */
+.bcard{background:#fff;border-radius:12px;margin-bottom:10px;overflow:hidden;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.bcard-top{position:relative;padding:14px 14px 12px;color:#fff;
+  background:linear-gradient(112deg,#5A85F5,#3A63D8);overflow:hidden;}
+.bcard-top.green{background:linear-gradient(135deg,#17453C 0%,#123B33 46%,#0B2A25 100%);}
+.bcard-top::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 1px,transparent 1px 7px);}
+.bcard-name{position:relative;font-size:16px;font-weight:600;display:flex;align-items:center;gap:6px;}
+.bcard-tag{font-size:9px;font-weight:600;padding:2px 5px;border-radius:3px;
+  background:rgba(255,255,255,.2);border:.5px solid rgba(255,255,255,.32);}
+.bcard-bal{position:relative;font-size:11px;opacity:.86;margin-top:12px;}
+.bcard-bal b{font-size:25px;font-weight:600;letter-spacing:-.3px;margin-left:3px;}
+.bcard-sub{position:relative;font-size:11px;opacity:.72;margin-top:3px;}
+.bcard-body{padding:10px 14px 6px;font-size:12px;color:#666;line-height:2;}
+.bcard-body .k{color:#999;}
+.bcard-body .green{color:#1F9D6B;font-weight:600;}
+.bcard-acts{display:flex;justify-content:flex-end;gap:8px;padding:4px 14px 12px;}
+.bact{height:28px;padding:0 12px;border-radius:14px;border:.5px solid #D8D8D8;color:#424242;
+  font-size:12px;display:inline-flex;align-items:center;background:#fff;}
+.bact.primary{border-color:#F32F41;color:#F32F41;}
+.bact.dead{color:#C4C4C4;border-color:#EFEFEF;background:#FAFAFA;}
+
+/* ---- 底部三入口 ---- */
+.bottombar3{position:absolute;left:0;right:0;bottom:0;height:58px;background:#fff;
+  display:flex;box-shadow:0 -.5px 0 var(--line);padding-bottom:2px;}
+.bottombar3 .bi{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;font-size:11px;color:#333;}
+.bottombar3 .bi .ic{font-size:17px;line-height:1;color:#555;}
+
+/* ---- 收银：选择扣款会员卡 ---- */
+.pay-page{flex:1;background:#F5F5F5;padding:12px 12px 90px;overflow:hidden;}
+.pay-cust{background:#fff;border-radius:12px;padding:14px;display:flex;align-items:center;
+  gap:10px;font-size:15px;color:#333;}
+.pay-items{background:#fff;border-radius:12px;margin-top:10px;padding:6px 14px;font-size:14px;color:#333;}
+.pay-items .row{display:flex;justify-content:space-between;line-height:2.6;}
+.pay-items .row .k{color:#999;}
+.pay-total{background:#fff;border-radius:12px;margin-top:10px;padding:15px 14px;display:flex;
+  justify-content:space-between;align-items:center;font-size:14px;color:#666;}
+.pay-total b{font-size:22px;color:#C59E5E;font-weight:600;}
+.pay-cta{position:absolute;left:12px;right:12px;bottom:14px;height:46px;border-radius:23px;
+  background:#3D3D3D;color:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:600;z-index:12;}
+.msheet-wrap{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;
+  align-items:flex-end;z-index:30;}
+.msheet{width:100%;background:#fff;border-radius:16px 16px 0 0;max-height:76%;
+  display:flex;flex-direction:column;}
+.msheet-hd{height:52px;display:flex;align-items:center;justify-content:center;position:relative;
+  font-size:15px;font-weight:600;color:#333;border-bottom:.5px solid var(--line);flex-shrink:0;}
+.msheet-hd .x{position:absolute;right:14px;top:0;height:52px;display:flex;align-items:center;
+  font-size:20px;color:#B0B0B0;font-weight:400;}
+.msheet-bd{overflow-y:auto;padding:12px 14px 4px;}
+.msheet-ft{height:72px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;border-top:.5px solid var(--line);flex-shrink:0;}
+.msheet-ft .tt{font-size:14px;color:#666;}
+.msheet-ft .tt b{font-size:20px;color:#C59E5E;margin-left:2px;}
+.mbtn{height:44px;padding:0 30px;border-radius:22px;background:#3D3D3D;color:#fff;
+  font-size:16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;}
+.pick{position:relative;border:1px solid #EAEAEA;border-radius:10px;padding:12px;
+  margin-bottom:10px;background:#fff;}
+.pick.on{border-color:#F32F41;background:#FFF8F9;}
+.pick-hd{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:#333;}
+.pick-hd .radio{margin-left:auto;width:16px;height:16px;border-radius:50%;
+  border:1.5px solid #D0D0D0;flex-shrink:0;}
+.pick.on .pick-hd .radio{border-color:#F32F41;background:#F32F41;box-shadow:inset 0 0 0 3px #fff;}
+.pick-tag{font-size:9px;font-weight:600;padding:2px 5px;border-radius:3px;
+  background:#EAF6F1;color:#1F9D6B;border:.5px solid #CFE8DD;}
+.pick-row{display:flex;justify-content:space-between;margin-top:9px;font-size:12px;color:#999;}
+.pick-row b{color:#333;font-weight:600;}
+.pick-note{font-size:11px;color:#1F9D6B;margin-top:8px;}
+
+/* ---- 扫码核销 ---- */
+.scan{flex:1;position:relative;background:#0E1113;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;overflow:hidden;padding-bottom:64px;}
+.scan::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 44%,transparent 109px,rgba(0,0,0,.55) 200px);}
+.scan-frame{width:206px;height:206px;border-radius:12px;position:relative;z-index:2;flex-shrink:0;}
+.scan-frame span{position:absolute;width:26px;height:26px;border:3px solid #4ADE80;}
+.scan-frame span:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:6px 0 0 0;}
+.scan-frame span:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 6px 0 0;}
+.scan-frame span:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 6px;}
+.scan-frame span:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 6px 0;}
+.scan-tip{position:relative;z-index:2;text-align:center;color:#D5D5D5;
+  font-size:13px;line-height:1.7;margin-top:22px;}
+.scan-hand{position:absolute;bottom:44px;left:0;right:0;text-align:center;color:#BEBEBE;
+  font-size:12px;z-index:2;line-height:1.5;}
+
+/* ---- 居中结果弹窗 ---- */
+.center-dlg{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;
+  align-items:center;justify-content:center;z-index:40;}
+.dlg-card{width:300px;background:#fff;border-radius:14px;padding:22px 18px 16px;}
+.dlg-ic{width:46px;height:46px;border-radius:50%;margin:0 auto 12px;display:flex;
+  align-items:center;justify-content:center;font-size:21px;font-weight:700;}
+.dlg-ic.warn{background:#FFF1F0;color:#F32F41;}
+.dlg-ic.ok{background:#EEF8F3;color:#1F9D6B;}
+.dlg-t{font-size:17px;font-weight:600;text-align:center;color:#222;}
+.dlg-s{font-size:13px;color:#666;line-height:1.65;text-align:center;margin-top:8px;}
+.dlg-kv{margin-top:14px;background:#F7F8FA;border-radius:8px;padding:10px 12px;
+  font-size:12px;color:#666;line-height:1.95;}
+.dlg-kv b{color:#222;font-weight:600;}
+.dlg-kv .green{color:#1F9D6B;font-weight:600;}
+.dlg-acts{display:flex;gap:10px;margin-top:16px;}
+.dlg-acts .dbtn{flex:1;height:40px;border-radius:20px;display:flex;align-items:center;
+  justify-content:center;font-size:14px;font-weight:600;}
+.dbtn.ghost{background:#F5F5F5;color:#333;font-weight:400;}
+.dbtn.solid{background:#F32F41;color:#fff;}
+
+/* ---- 流水详情 ---- */
+.flow-card{background:#fff;border-radius:12px;margin:10px 12px 0;padding:12px 14px;
+  font-size:13px;color:#999;line-height:2.05;position:relative;}
+.flow-card .row{display:flex;gap:6px;}
+.flow-card .row .l{width:76px;flex-shrink:0;color:#9B9B9B;}
+.flow-card .row .v{color:#333;min-width:0;flex:1;}
+.flow-cust{background:#fff;border-radius:12px;margin:10px 12px 0;padding:12px 14px;
+  display:flex;align-items:center;gap:9px;}
+.flow-cust .nm{font-size:19px;font-weight:600;color:#3D3D3D;}
+.flow-cust .vip{font-size:9px;font-weight:600;color:#fff;background:#C8A14B;
+  padding:2px 5px;border-radius:3px;}
+.flow-cust .code{font-size:12px;color:#999;margin-left:2px;}
+.flow-items{background:#fff;border-radius:12px;margin:10px 12px 0;padding:12px 14px;}
+.flow-line{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:14px;color:#333;padding:7px 0;}
+.flow-line .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.flow-line .qty{color:#999;font-size:12px;margin-left:8px;}
+.flow-line .amt{font-weight:600;margin-left:14px;}
+.flow-sum{display:flex;justify-content:flex-end;gap:18px;font-size:14px;color:#333;
+  padding-top:9px;margin-top:6px;border-top:.5px solid var(--line);}
+.flow-sum .gold{color:#C59E5E;font-weight:600;}
+.receipt-stamp{position:absolute;right:14px;top:12px;transform:rotate(-11deg);
+  font-size:12px;font-weight:700;color:rgba(243,47,65,.6);
+  border:2px solid rgba(243,47,65,.35);padding:3px 8px;border-radius:4px;letter-spacing:1px;}
+.refund-note{background:#FFFBF2;border:.5px solid #F0E2C4;border-radius:10px;
+  margin:10px 12px 0;padding:12px 14px;}
+.refund-note .t{font-size:13px;font-weight:600;color:#8A6A22;display:flex;align-items:center;gap:6px;}
+.refund-note .a{font-size:20px;font-weight:600;color:#1F9D6B;margin-top:6px;letter-spacing:-.3px;}
+.refund-note .a small{font-size:12px;font-weight:500;margin-right:1px;}
+.refund-note .d{font-size:12px;color:#8A7A56;line-height:1.7;margin-top:5px;}
+.flow-bottom{position:absolute;left:0;right:0;bottom:0;height:60px;background:#fff;
+  display:flex;align-items:center;gap:8px;padding:0 14px;box-shadow:0 -.5px 0 var(--line);z-index:6;}
+.flow-bottom .btn-s{height:34px;padding:0 16px;border-radius:20px;border:.5px solid #D8D8D8;
+  color:#424242;font-size:12px;display:inline-flex;align-items:center;background:#fff;}
+.flow-bottom .btn-s.dead{color:#C4C4C4;border-color:#EFEFEF;background:#FAFAFA;}
+.flow-bottom .settle{margin-left:auto;text-align:right;font-size:11px;color:#999;line-height:1.35;}
+.flow-bottom .settle b{display:block;font-size:17px;color:#C59E5E;}
+
+/* ---- 无效券 ---- */
+.invalid-tip{margin:10px 12px 0;background:#FFF3F4;border:.5px solid #FFE0E3;
+  border-radius:10px;padding:11px 13px;font-size:12px;color:#B14A52;line-height:1.75;}
+.invalid-tip .go{color:#F32F41;font-weight:600;}
+.coupon-item{position:relative;background:#fff;border-radius:12px;margin:10px 12px 0;
+  padding:14px 14px 44px;overflow:hidden;}
+.coupon-item .main{display:flex;gap:12px;}
+.coupon-item .left{width:86px;flex-shrink:0;text-align:center;border-right:.5px dashed #EEE;
+  padding-right:10px;}
+.coupon-item .amt{font-size:26px;font-weight:600;color:#FF6912;letter-spacing:-.6px;}
+.coupon-item .amt small{font-size:12px;font-weight:400;}
+.coupon-item .cond{font-size:11px;color:#FF6912;margin-top:2px;}
+.coupon-item .right{flex:1;min-width:0;}
+.coupon-item .name{font-size:14px;font-weight:600;color:#333;}
+.coupon-item .desc{font-size:12px;color:#666;margin-top:6px;}
+.coupon-item .meta{font-size:11px;color:#999;margin-top:8px;}
+.coupon-item .mask{position:absolute;inset:0;background:rgba(255,255,255,.6);pointer-events:none;}
+.coupon-item .tag-over{position:absolute;left:14px;bottom:9px;font-size:11px;color:#8A8A8A;
+  background:rgba(255,255,255,.94);border-radius:4px;padding:2px 6px;}
+.coupon-item .tag-refund{position:absolute;left:14px;bottom:9px;font-size:11px;font-weight:600;
+  color:#1F9D6B;background:#EDF8F3;border-radius:4px;padding:3px 7px;}
+.coupon-item .tag-refund b{font-weight:600;}
+.bempty-note{font-size:11px;color:#B0B0B0;text-align:center;padding:16px 0 8px;}
+
+/* 标注不能改变元素原本的定位方式（B 端有绝对定位的角标） */
+body.annotate .coupon-item .tag-refund.after-only{position:absolute;}
+
+/* 显隐控制 */
+body.mode-before .after-only{display:none !important;}
+body.mode-after .before-only{display:none !important;}
+</style>
+</head>
+<body class="mode-after annotate">
+
+<nav class="nav">
+  <div class="group">展示模式</div>
+  <div class="mode">
+    <button id="btnBefore">现网</button>
+    <button id="btnAfter" class="on">改造后</button>
+  </div>
+  <label class="toggle"><input type="checkbox" id="annoChk" checked /> 显示改造点标注</label>
+
+  <div class="group">C 端小程序 · 顾客</div>
+  <button class="pg on" data-screen="p1">01 券订单详情
+    <span class="sub">状态 · 文案 · 到账卡片</span></button>
+  <button class="pg" data-screen="p2">02 项目订单列表
+    <span class="sub">已过期状态 · 卡片操作区</span></button>
+  <button class="pg" data-screen="p3">03 卡包 · 会员卡
+    <span class="sub">结余卡卡面 · 置顶</span></button>
+  <button class="pg" data-screen="p4">04 卡详情 / 消费记录
+    <span class="sub">余额构成 · 原路退回</span></button>
+  <button class="pg" data-screen="p5">05 到店项目详情
+    <span class="sub">状态区 · 退款结果</span></button>
+  <button class="pg" data-screen="p6">06 太仓活动订单详情
+    <span class="sub">状态标题 · 退款已到账</span></button>
+
+  <div class="group" style="margin-top:14px">B 端 APP · 门店员工</div>
+  <button class="pg" data-screen="b1">B1 顾客详情 · 会员卡
+    <span class="sub">结余卡可见 · 余额可查</span></button>
+  <button class="pg" data-screen="b2">B2 收银 · 扣款会员卡
+    <span class="sub">结余卡可抵扣</span></button>
+  <button class="pg" data-screen="b3">B3 扫码核销
+    <span class="sub">过期券拦截</span></button>
+  <button class="pg" data-screen="b4">B4 流水详情
+    <span class="sub">已退款入卡 · 防重复退款</span></button>
+  <button class="pg" data-screen="b5">B5 无效券列表
+    <span class="sub">已退款入卡金额</span></button>
+
+  <div class="hint">尺寸按现网页面还原；卡面与结余卡底色为渐变近似色，不依赖设计切图。券图、商品图为占位块，实际以商户配置素材呈现。</div>
+</nav>
+
+<div class="device">
+
+<!-- ============================================================
+     P1  券订单详情
+     ============================================================ -->
+<section class="screen active" id="p1">
+  <div class="statusbar"><span>9:41</span><span class="r"><i></i></span></div>
+  <div class="navbar"><span class="back">‹</span>订单详情</div>
+  <div class="scroll" style="padding-bottom:70px">
+
+    <div class="couponStatus before-only">待消费</div>
+    <div class="couponStatus is-done after-only">已过期 · 已退款</div>
+
+    <div class="service-container">
+      <span class="service-text">
+        <img class="service-icon" src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/shop-default.png" />
+        木子造型 · 上海西路店
+      </span>
+      <span style="color:#C0C0C0">›</span>
+    </div>
+
+    <div class="coupon-warpper">
+      <div class="card_body">
+        <div class="card_image">
+          <span class="tag-img">老客券</span>券图
+        </div>
+        <div class="card_body_right">
+          <div class="card_coupon_name">染发体验 · 单次</div>
+          <div class="card_prices"><span class="now">¥128.00</span><span class="old">¥168.00</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="item-wrapper">
+      <div class="title-text">老客券</div>
+
+      <div class="couponTime before-only">
+        距失效还剩 <b>0</b> 天 2026.12.02 到期
+        <span class="btn-refund">申请退款</span>
+      </div>
+
+      <div class="couponTime after-only">
+        2026.12.02 到期 · 系统已自动退款至券款结余卡
+        <span class="doc-link" data-sheet="sheet-p1">说明</span>
+      </div>
+
+      <div class="mycode before-only">
+        <div class="qrcode-box">
+          <div class="qrcode-title">券码</div>
+          <div class="qrcode">核销二维码</div>
+          <div class="qrcode-code">
+            RT9M 3PL7
+            <div class="expire">截止 2026-12-02 到期</div>
+            <div class="doc">到店消费时向店铺工作人员出示即可</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="credit after-only">
+      <div class="credit-hd"><span class="dot"></span>退款已到账</div>
+      <div class="credit-amt"><small>¥</small>128.00</div>
+      <div class="credit-desc">已存入「券款结余卡」，可在本店项目、商品按 1:1 抵扣，永久有效。</div>
+      <div class="credit-tags">
+        <span class="credit-tag">永久有效</span>
+        <span class="credit-tag">可全额原路退回</span>
+        <span class="credit-tag">不参与折扣</span>
+      </div>
+      <div class="credit-link" data-screen-go="p3">查看券款结余卡 ›</div>
+    </div>
+
+    <div class="info-item">
+      <div class="addr-box">
+        <span class="ic">📍</span>
+        <span class="txt">上海市浦东新区上海西路 128 号 2 层
+          <span class="dist">距您 1.2km</span>
+        </span>
+        <span style="color:#C0C0C0">📞</span>
+      </div>
+    </div>
+
+    <div class="info-item orderDetail">
+      <div class="title">订单信息</div>
+      <div class="item"><span class="label">订单编号</span><span>202606150118</span><span class="copy">复制</span></div>
+      <div class="item"><span class="label">下单时间</span><span>2026-06-15 10:22</span></div>
+      <div class="item"><span class="label">订单总价</span><span>¥128.00</span></div>
+    </div>
+
+    <div class="info-item orderQuick">
+      <div class="title">交易快照</div>
+      <div class="item"><span class="label">染发体验 · 单次</span><span>1 份</span><span class="money" style="margin-left:10px">168 元</span></div>
+      <div class="item"><span class="label">优惠</span><span class="money">−40 元</span></div>
+      <div class="item"><span class="label">实付</span><span class="money">128 元</span></div>
+    </div>
+
+    <div class="info-item">
+      <div class="title">使用规则</div>
+      <div class="rule-item"><div class="rule-title">· 有效期</div>
+        <div class="rule-val">自购买日起 170 天</div></div>
+      <div class="rule-item"><div class="rule-title">· 退款规则</div>
+        <div class="rule-val before-only">过期未使用系统自动退款，核销后不可退款</div>
+        <div class="rule-val after-only">过期未使用自动退款至券款结余卡，核销后不可退款</div></div>
+      <div class="rule-item"><div class="rule-title">· 适用门店</div>
+        <div class="rule-val">木子造型 · 上海西路店</div></div>
+    </div>
+
+  </div>
+
+  <div class="bottom-bar">
+    <button class="btn btn-ghost">联系客服</button>
+    <button class="btn btn-primary before-only">申请退款</button>
+    <button class="btn btn-blue after-only" data-screen-go="p3">查看余额卡</button>
+  </div>
+
+  <div class="scrim" id="sheet-p1">
+    <div class="sheet">
+      <div class="sheet-title before-only">老客券系统自动退款说明</div>
+      <div class="sheet-title after-only">老客券退款入卡说明</div>
+      <div class="before-only">
+        <p>• 自购买日起170天内，若老客券被激活并过了有效期限未消费的，则系统会自动退款；</p>
+        <p>• 自购买日起第170天，未消费的老客券（包括已激活和未激活状态），系统将都会发起自动退款。</p>
+      </div>
+      <div class="after-only">
+        <p>• 自购买日起170天内，若老客券被激活并过了有效期限未消费的，系统会将实付金额转入「券款结余卡」；</p>
+        <p>• 自购买日起第170天，未消费的老客券（包括已激活和未激活状态），系统将统一发起退款并入卡。</p>
+        <p>• 券款结余卡永久有效，1:1 抵扣，你可随时在卡详情中申请全额原路退回。</p>
+      </div>
+      <div class="close">我知道了</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     P2  项目订单列表
+     ============================================================ -->
+<section class="screen" id="p2">
+  <div class="statusbar"><span>9:41</span><span class="r"><i></i></span></div>
+  <div class="navbar">我的订单</div>
+
+  <div class="header">
+    <div class="first_tabs">
+      <div class="first_tab">流水订单</div>
+      <div class="first_tab">商品订单</div>
+      <div class="first_tab active">项目订单</div>
+    </div>
+    <div class="tabs_scroll" id="projTabs">
+      <div class="tab active" data-tab="all">全部</div>
+      <div class="tab" data-tab="pending">待核销</div>
+      <div class="tab" data-tab="done">已完成</div>
+      <div class="tab" data-tab="after">售后</div>
+    </div>
+  </div>
+
+  <div class="scroll">
+    <div class="service_list">
+
+      <!-- 已过期：现网仍显示「待核销」 -->
+      <div class="poc" data-tabs-before="all,pending" data-tabs-after="all,after">
+        <div class="poc__head">
+          <div class="poc__shop">
+            <img class="poc__shop-icon" src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/shop-default.png" />
+            <span class="poc__shop-name">木子造型 · 上海西路店</span>
+          </div>
+          <span class="poc__status before-only" style="color:#FF7D00">待核销</span>
+          <span class="poc__status after-only" style="color:#4A7BF4">已过期</span>
+        </div>
+        <div class="poc__tear">
+          <span class="poc__notch poc__notch--left"></span><span class="poc__line"></span><span class="poc__notch poc__notch--right"></span>
+        </div>
+        <div class="poc__body">
+          <div class="poc__thumb">项目图</div>
+          <div class="poc__title">头皮深层清洁养护</div>
+          <div class="poc__price"><span class="yen">¥</span>168.00</div>
+        </div>
+        <div class="poc__foot">
+          <span class="poc__foot-note after-only">已转入券款结余卡 ¥168.00</span>
+          <button class="poc__btn poc__btn--primary poc__btn--verify before-only">去核销</button>
+          <button class="poc__btn poc__btn--ghost after-only">查看退款</button>
+        </div>
+      </div>
+
+      <!-- 待核销：不受影响 -->
+      <div class="poc" data-tabs-before="all,pending" data-tabs-after="all,pending">
+        <div class="poc__head">
+          <div class="poc__shop">
+            <img class="poc__shop-icon" src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/shop-default.png" />
+            <span class="poc__shop-name">木子造型 · 上海西路店</span>
+          </div>
+          <span class="poc__status" style="color:#FF7D00">待核销</span>
+        </div>
+        <div class="poc__tear">
+          <span class="poc__notch poc__notch--left"></span><span class="poc__line"></span><span class="poc__notch poc__notch--right"></span>
+        </div>
+        <div class="poc__body">
+          <div class="poc__thumb">项目图</div>
+          <div class="poc__title">剪发造型（首席）</div>
+          <div class="poc__price"><span class="yen">¥</span>298.00</div>
+        </div>
+        <div class="poc__foot">
+          <button class="poc__btn poc__btn--primary poc__btn--verify">去核销</button>
+        </div>
+      </div>
+
+      <!-- 待核销：不受影响 -->
+      <div class="poc" data-tabs-before="all,pending" data-tabs-after="all,pending">
+        <div class="poc__head">
+          <div class="poc__shop">
+            <img class="poc__shop-icon" src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/shop-default.png" />
+            <span class="poc__shop-name">剑琅造型 · 南京东路店</span>
+          </div>
+          <span class="poc__status" style="color:#FF7D00">待核销</span>
+        </div>
+        <div class="poc__tear">
+          <span class="poc__notch poc__notch--left"></span><span class="poc__line"></span><span class="poc__notch poc__notch--right"></span>
+        </div>
+        <div class="poc__body">
+          <div class="poc__thumb">项目图</div>
+          <div class="poc__title">面部小气泡清洁</div>
+          <div class="poc__price"><span class="yen">¥</span>80.00</div>
+        </div>
+        <div class="poc__foot">
+          <button class="poc__btn poc__btn--primary poc__btn--verify">去核销</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     P3  卡包 · 会员卡
+     ============================================================ -->
+<section class="screen" id="p3">
+  <div class="statusbar"><span>9:41</span><span class="r"><i></i></span></div>
+  <div class="navbar">我的卡包</div>
+  <div class="tabs-wrap">
+    <div class="card-tabs">
+      <div class="card-tab on">会员卡</div>
+      <div class="card-tab">项目券</div>
+      <div class="card-tab">次卡</div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="wallet-list">
+      <div class="wallet-shop">
+        <div class="wallet-shop-head">
+          <div class="wallet-shop-logo">
+            <img src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/shop-default.png" />
+          </div>
+          <div class="wallet-shop-info">
+            <div class="wallet-shop-name">木子造型 · 上海西路店</div>
+            <div class="wallet-shop-meta">上海市 · 浦东新区</div>
+          </div>
+          <div class="wallet-shop-total"><span class="before-only">1 张</span><span class="after-only no-anno">2 张</span></div>
+        </div>
+        <div class="wallet-shop-cards">
+
+          <!-- 券款结余卡：改造新增 -->
+          <div class="wallet-card after-only" style="border-radius:12px">
+            <div class="scene-refund">
+              <div class="rc-body">
+                <div class="rc-top">
+                  <span class="rc-chip">退款结余</span>
+                  <span class="rc-name">券款结余卡</span>
+                  <span class="rc-new">新</span>
+                </div>
+                <div class="rc-metric">
+                  <div class="lbl">卡内余额</div>
+                  <div class="val"><small>¥</small>376.00</div>
+                </div>
+                <div class="rc-from"><span class="dot"></span>来自 3 张过期券退款</div>
+              </div>
+              <div class="rc-foot">
+                <span class="perm">永久有效 · 可全额原路退回</span>
+                <span>卡号 8802 4471</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 现网储值卡（原样） -->
+          <div class="wallet-card theme-1">
+            <div class="wallet-card-body">
+              <img class="wallet-card-bg" src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/wallet/card-bg-1.png" />
+              <div class="wallet-card-head">
+                <div class="wallet-card-type">
+                  <img src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/card-types/card-type-1-v2.png" />
+                </div>
+                <span class="wallet-card-name">尊享储值卡</span>
+              </div>
+              <div class="wallet-card-main">
+                <div>
+                  <span class="wallet-metric-label">卡内余额</span>
+                  <span class="wallet-metric-value money">¥1,200.00</span>
+                </div>
+                <span class="wallet-record-entry">查看消费记录</span>
+              </div>
+            </div>
+            <div class="wallet-card-foot">
+              <text>有效期限：2027.06.30</text>
+              <text>卡号：8802 1103</text>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="wallet-shop">
+        <div class="wallet-shop-head">
+          <div class="wallet-shop-logo">
+            <img src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/shop-default.png" />
+          </div>
+          <div class="wallet-shop-info">
+            <div class="wallet-shop-name">剑琅造型 · 南京东路店</div>
+            <div class="wallet-shop-meta">上海市 · 黄浦区</div>
+          </div>
+          <div class="wallet-shop-total">1 张</div>
+        </div>
+        <div class="wallet-shop-cards">
+          <div class="wallet-card theme-1">
+            <div class="wallet-card-body">
+              <img class="wallet-card-bg" src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/wallet/card-bg-1.png" />
+              <div class="wallet-card-head">
+                <div class="wallet-card-type">
+                  <img src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/card-types/card-type-1-v2.png" />
+                </div>
+                <span class="wallet-card-name">臻享储值卡</span>
+              </div>
+              <div class="wallet-card-main">
+                <div>
+                  <span class="wallet-metric-label">卡内余额</span>
+                  <span class="wallet-metric-value money">¥600.00</span>
+                </div>
+                <span class="wallet-record-entry">查看消费记录</span>
+              </div>
+            </div>
+            <div class="wallet-card-foot">
+              <text>有效期限：2027.03.18</text>
+              <text>卡号：6691 0027</text>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     P4  储值卡记录
+     ============================================================ -->
+<section class="screen" id="p4">
+  <div class="statusbar"><span>9:41</span><span class="r"><i></i></span></div>
+  <div class="navbar"><span class="back">‹</span>卡详情</div>
+  <div class="scroll">
+    <div class="records-page">
+
+      <!-- 现网摘要卡 -->
+      <div class="summary-wrap before-only">
+        <div class="summary-card">
+          <img class="summary-deco" src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/wallet/card-bg-1.png" />
+          <div class="summary-head">
+            <div class="summary-type">
+              <img src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/card-types/card-type-1-v2.png" />
+            </div>
+            <span class="summary-name">尊享储值卡</span>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-label">卡内余额</span>
+            <span class="summary-balance">¥1,200.00</span>
+          </div>
+        </div>
+        <div class="summary-foot">卡号：8802 1103</div>
+      </div>
+
+      <!-- 改造：结余卡摘要 + 余额构成 -->
+      <div class="summary-wrap after-only">
+        <div class="summary-card scene-refund" style="border:0;background:none;padding:0;height:auto">
+          <div class="rc-body">
+            <div class="rc-top">
+              <span class="rc-chip">退款结余</span>
+              <span class="rc-name">券款结余卡</span>
+            </div>
+            <div class="rc-metric">
+              <div class="lbl">卡内余额</div>
+              <div class="val"><small>¥</small>376.00</div>
+            </div>
+            <div class="rc-from"><span class="dot"></span>来自 3 张过期券退款</div>
+          </div>
+          <div class="rc-foot" style="background:#F7F8FC;color:#666">
+            <span class="perm" style="color:#1F9D6B">永久有效 · 可全额原路退回</span>
+            <span>卡号：8802 4471</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px">
+          <div>
+            <div style="font-size:11px;color:#999">可退余额</div>
+            <div style="font-size:24px;font-weight:600;color:#1a1a1a;letter-spacing:-.3px">¥376.00</div>
+          </div>
+          <div style="font-size:11px;color:#999;text-align:right;line-height:1.6">
+            已消费抵扣 ¥0.00<br>可退上限 = 卡内余额 − 已消费
+          </div>
+        </div>
+        <div class="refund-entry" data-sheet="sheet-p4">原路退回</div>
+      </div>
+
+      <div class="section-title after-only">余额构成（3 笔）</div>
+      <div class="src-card after-only">
+        <div class="src-item">
+          <div class="src-top"><span class="src-name">头皮深层清洁养护</span><span class="src-amt">+¥168.00</span></div>
+          <div class="src-meta"><span>券码 RT7X·8KQ2</span><span>订单 202611020043</span></div>
+          <div class="src-meta"><span>到期日 2026.11.30</span><span>入账 2026.12.01 00:12</span></div>
+          <span class="src-badge">✓ 已入卡</span>
+        </div>
+        <div class="src-item">
+          <div class="src-top"><span class="src-name">玫瑰老客券 · 染发体验</span><span class="src-amt">+¥128.00</span></div>
+          <div class="src-meta"><span>券码 RT9M·3PL7</span><span>订单 202606150118</span></div>
+          <div class="src-meta"><span>到期日 2026.12.02</span><span>入账 2026.12.02 00:08</span></div>
+          <span class="src-badge">✓ 已入卡 · 170 天兜底</span>
+        </div>
+        <div class="src-item">
+          <div class="src-top"><span class="src-name">面部小气泡（项目商品券）</span><span class="src-amt">+¥80.00</span></div>
+          <div class="src-meta"><span>券码 RT5C·9WD1</span><span>订单 202611080207</span></div>
+          <div class="src-meta"><span>到期日 2026.12.02</span><span>入账 2026.12.02 00:08</span></div>
+          <span class="src-badge">✓ 已入卡</span>
+        </div>
+      </div>
+
+      <div class="section-title">消费记录</div>
+      <div class="timeline">
+        <div class="day">
+          <div class="day-dot"><i></i></div>
+          <div class="day-heading">2026.11.18</div>
+          <div class="records">
+            <div class="record">
+              <span class="record-time">14:20</span>
+              <span class="record-name">剪发造型（首席）</span>
+              <span class="record-amount">−¥298.00</span>
+              <span class="record-arrow"></span>
+            </div>
+          </div>
+        </div>
+        <div class="day">
+          <div class="day-dot"><i></i></div>
+          <div class="day-heading">2026.10.09</div>
+          <div class="records">
+            <div class="record">
+              <span class="record-time">11:05</span>
+              <span class="record-name">头皮护理</span>
+              <span class="record-amount">−¥168.00</span>
+              <span class="record-arrow"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="scrim" id="sheet-p4">
+    <div class="sheet">
+      <div class="sheet-title">原路退回</div>
+      <p>退回金额：<b style="color:#1a1a1a;font-size:20px">¥376.00</b>（可退上限）</p>
+      <p>退回渠道：原支付方式 · 微信支付，预计 1–3 个工作日到账。</p>
+      <p>退回成功后卡内余额同步扣减；原订单已开票需配合财务红冲。若超过支付渠道退款时限（一般 1 年），将转由门店或平台客服协助退还。</p>
+      <div class="close">确认退回 ¥376.00</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     P5  到店项目详情
+     ============================================================ -->
+<section class="screen" id="p5">
+  <div class="statusbar"><span>9:41</span><span class="r"><i></i></span></div>
+  <div class="navbar"><span class="back">‹</span>订单详情</div>
+  <div class="scroll">
+
+    <div class="od-status before-only" style="background:#FF9A2E">
+      <div class="s">待核销</div>
+      <div class="tip">请在有效期内到店使用，向店员出示核销二维码</div>
+    </div>
+    <div class="od-status after-only" style="background:#4A7BF4">
+      <div class="s">已过期</div>
+      <div class="tip">券已过期，实付金额已转入券款结余卡</div>
+    </div>
+
+    <div class="od-card product-card">
+      <div class="product-row">
+        <div class="thumb">项目图</div>
+        <div class="info">
+          <div class="name">头皮深层清洁养护</div>
+          <div class="sub">3 项服务内容</div>
+          <div class="pay-line">实付款：<span class="yen">¥</span><span class="amt">168.00</span></div>
+        </div>
+        <span class="qty">x 1</span>
+      </div>
+    </div>
+
+    <div class="od-card">
+      <div class="card-h3">项目内容</div>
+      <div class="svc-row"><span class="n">头皮检测</span><span class="c">1次</span><span class="p">￥68</span></div>
+      <div class="svc-row"><span class="n">深层清洁</span><span class="c">1次</span><span class="p">￥128</span></div>
+      <div class="svc-row"><span class="n">精油舒缓</span><span class="c">1次</span><span class="p">￥88</span></div>
+    </div>
+
+    <div class="od-card qr-card before-only">
+      <div class="qr-box">核销二维码</div>
+      <div class="verify-code-text">8842 1190</div>
+      <div class="qr-tip">请向店员出示核销二维码</div>
+    </div>
+
+    <div class="od-card after-only">
+      <div class="card-h3">退款结果</div>
+      <div class="kv"><span>退款金额</span><span class="b blue">¥168.00</span></div>
+      <div class="kv"><span>退款方式</span><span class="b">转入券款结余卡</span></div>
+      <div class="kv"><span>到账时间</span><span class="b">2026-12-02 00:08</span></div>
+      <div class="kv"><span>卡内余额</span><span class="b">¥376.00</span></div>
+      <div class="order-actions">
+        <div class="btn-outline" data-screen-go="p3">查看券款结余卡</div>
+      </div>
+    </div>
+
+    <div class="od-card">
+      <div class="card-h3">使用规则</div>
+      <div class="rule-item"><div class="rule-title">· 预约说明</div><div class="rule-val">需要预约</div></div>
+      <div class="rule-item"><div class="rule-title">· 适用人群</div><div class="rule-val">不限</div></div>
+      <div class="rule-item"><div class="rule-title">· 有效时间</div><div class="rule-val">购买后 90 天内有效</div></div>
+      <div class="rule-item"><div class="rule-title">· 退款规则</div>
+        <div class="rule-val before-only">过期未使用系统自动退款，核销后不可退款</div>
+        <div class="rule-val after-only">过期未使用自动退款至券款结余卡，核销后不可退款</div></div>
+    </div>
+
+    <div class="od-card">
+      <div class="card-h3">订单信息</div>
+      <div class="kv"><span>订单编号</span><span class="b">202611020043</span></div>
+      <div class="kv"><span>订单类型</span><span class="b">项目订单</span></div>
+      <div class="kv"><span>下单时间</span><span class="b">2026-11-02 19:41</span></div>
+      <div class="kv"><span>实付金额</span><span class="b brand">¥168.00</span></div>
+      <div class="order-actions before-only">
+        <div class="btn-outline">申请退款</div>
+      </div>
+    </div>
+
+    <div class="od-card link-card"><span>售后记录</span><span class="chev">›</span></div>
+    <div class="safe-bottom"></div>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     P6  太仓活动订单详情
+     ============================================================ -->
+<section class="screen" id="p6">
+  <div class="statusbar"><span>9:41</span><span class="r"><i></i></span></div>
+  <div class="navbar"><span class="back">‹</span>订单详情</div>
+
+  <div class="tc-status">
+    <div class="tc-status-row">
+      <span class="tc-status-icon before-only">!</span>
+      <span class="tc-status-icon is-done after-only">✓</span>
+      <span class="tc-status-title before-only">待核销</span>
+      <span class="tc-status-title after-only badge-up">已过期</span>
+    </div>
+    <div class="tc-status-desc before-only">3天后到期，有效期至 2026-11-30 23:59</div>
+    <div class="tc-status-desc after-only">已过期，实付金额已转入券款结余卡</div>
+  </div>
+
+  <div class="scroll">
+    <div class="tc-main">
+
+      <div class="tc-card before-only">
+        <div class="store-row">
+          <img class="store-row__icon" src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/shop-default.png" />
+          <span class="store-row__name">太仓万达 · 木子造型</span>
+          <span class="store-row__arrow">›</span>
+        </div>
+        <div class="goods-line">
+          <div class="goods-line__img">项目图</div>
+          <div class="goods-line__content">
+            <div class="goods-line__head">
+              <span class="goods-line__title">头皮深层清洁养护</span>
+              <span class="goods-line__qty">x 1</span>
+            </div>
+            <span class="goods-line__validity">有效期至 2026-11-30 23:59</span>
+            <div class="goods-line__price"><span>实付款：</span><span class="symbol">¥</span><span class="value">168.00</span></div>
+          </div>
+        </div>
+        <div class="sub-items-panel">
+          <div class="sub-item-row">
+            <div class="sub-item-row__name">头皮检测</div>
+            <div class="sub-item-row__stats"><span>已用：0次</span><span>剩余：1次</span></div>
+          </div>
+          <div class="sub-item-row sub-item-row--last">
+            <div class="sub-item-row__name">深层清洁</div>
+            <div class="sub-item-row__stats"><span>已用：0次</span><span>剩余：1次</span></div>
+          </div>
+        </div>
+        <div class="verify-divider"></div>
+        <div class="tc-qr">
+          <div class="tc-qr-box">核销二维码</div>
+          <span class="tc-qr-hint">请向店员出示核销二维码</span>
+        </div>
+      </div>
+
+      <div class="tc-card after-only" style="padding-bottom:14px">
+        <div class="store-row">
+          <img class="store-row__icon" src="https://nrtaoss.jiyong.vip/frontend-resources/miniprogram/rtp/images/shop-default.png" />
+          <span class="store-row__name">太仓万达 · 木子造型</span>
+          <span class="store-row__arrow">›</span>
+        </div>
+        <div class="goods-line">
+          <div class="goods-line__img">项目图</div>
+          <div class="goods-line__content">
+            <div class="goods-line__head">
+              <span class="goods-line__title">头皮深层清洁养护</span>
+              <span class="goods-line__qty">x 1</span>
+            </div>
+            <span class="goods-line__validity">已过期 2026-11-30 23:59</span>
+            <div class="goods-line__price"><span>实付款：</span><span class="symbol">¥</span><span class="value">168.00</span></div>
+          </div>
+        </div>
+        <div class="sub-items-panel">
+          <div class="sub-item-row">
+            <div class="sub-item-row__name">头皮检测</div>
+            <div class="sub-item-row__stats"><span>已用：0次</span><span>剩余：1次</span></div>
+          </div>
+          <div class="sub-item-row sub-item-row--last">
+            <div class="sub-item-row__name">深层清洁</div>
+            <div class="sub-item-row__stats"><span>已用：0次</span><span>剩余：1次</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tc-credit after-only">
+        <div class="hd"><span class="dot"></span>退款已到账</div>
+        <div class="amt"><small>¥</small>168.00</div>
+        <div class="ds">已存入「券款结余卡」，永久有效，1:1 抵扣，可随时全额原路退回。</div>
+        <div class="lk" data-screen-go="p3">查看券款结余卡 ›</div>
+      </div>
+
+      <div class="tc-card">
+        <div class="card-h3" style="font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:9px">订单信息</div>
+        <div class="kv"><span>订单编号</span><span class="b">202611020043</span></div>
+        <div class="kv"><span>下单时间</span><span class="b">2026-11-02 19:41</span></div>
+        <div class="kv"><span>实付金额</span><span class="b brand" style="color:#F32F41;font-weight:600">¥168.00</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="tc-footer before-only">
+    <button class="btn btn-ghost">联系门店</button>
+    <button class="btn btn-primary">出示核销码</button>
+  </div>
+  <div class="tc-footer after-only">
+    <button class="btn btn-ghost">联系门店</button>
+    <button class="btn btn-blue" data-screen-go="p3">查看余额卡</button>
+  </div>
+</section>
+
+<!-- ============================================================
+     B1  顾客详情 · 会员卡
+     ⇢ 顾客详情 Tab「会员卡」+ 券款结余卡
+     ============================================================ -->
+<section class="screen bpage" id="b1">
+  <div class="statusbar"><span>9:41</span><span class="r"><i></i></span></div>
+  <div class="btoolbar"><span class="back">‹</span>顾客详情<span class="act">删除</span></div>
+
+  <div class="cust-hero">
+    <div class="cust-row">
+      <div class="cust-avatar">张</div>
+      <div>
+        <div class="cust-name">张女士<span class="cust-vip">VIP</span></div>
+        <div class="cust-code">会员号 22009800 · 女</div>
+      </div>
+    </div>
+    <div class="chip-row">
+      <span class="chip chip-birth">生日 1992年2月6日</span>
+      <span class="chip chip-phone">135****8123</span>
+      <span class="chip chip-advisor">顾问 王小美</span>
+      <span class="chip chip-src">进店渠道 老客转介</span>
+    </div>
+  </div>
+
+  <div class="stat-bar">
+    <div class="stat"><div class="v"><small>¥</small>1,300</div><div class="k">累计充值</div></div>
+    <div class="stat"><div class="v"><small>¥</small>4,860</div><div class="k">累计消费</div></div>
+    <div class="stat"><div class="v">23</div><div class="k">累计项目消费</div></div>
+  </div>
+
+  <div class="btabs">
+    <div class="btab on">会员卡<span class="num before-only">1</span><span class="num after-only no-anno">2</span></div>
+    <div class="btab">优惠券<span class="num">3</span></div>
+    <div class="btab">消费明细<span class="num">12</span></div>
+    <div class="btab">预约记录<span class="num">1</span></div>
+  </div>
+
+  <div class="bscroll" style="padding-bottom:62px">
+    <div class="card-list">
+
+      <!-- 改造：券款结余卡（门店可见、可抵扣） -->
+      <div class="bcard after-only">
+        <div class="bcard-top green">
+          <div class="bcard-name">券款结余卡<span class="bcard-tag">退款结余</span></div>
+          <div class="bcard-bal">卡内余额<b>¥376.00</b></div>
+          <div class="bcard-sub">来自 3 张过期券退款 · 卡号 8802 4471</div>
+        </div>
+        <div class="bcard-body">
+          <div><span class="k">可退余额：</span><span class="green">¥376.00</span>（顾客可自助原路退回）</div>
+          <div><span class="k">有效期限：</span>永久有效</div>
+          <div><span class="k">折扣：</span>不参与折扣，按 1:1 抵扣</div>
+        </div>
+        <div class="bcard-acts">
+          <span class="bact">余额构成</span>
+          <span class="bact primary">开单抵扣</span>
+        </div>
+      </div>
+
+      <!-- 现网储值卡（原样保留） -->
+      <div class="bcard">
+        <div class="bcard-top">
+          <div class="bcard-name">尊享储值卡</div>
+          <div class="bcard-bal">卡内余额<b>¥1,200.00</b></div>
+          <div class="bcard-sub">充值 ¥1,200.00 · 赠送 ¥100.00</div>
+        </div>
+        <div class="bcard-body">
+          <div><span class="k">享受折扣：</span>充值金额 9 折、赠送金额无折扣</div>
+          <div><span class="k">有效期限：</span>2027.06.30</div>
+          <div><span class="k">赠送项目：</span>基础护理 3 次</div>
+        </div>
+        <div class="bcard-acts">
+          <span class="bact">退卡</span>
+          <span class="bact">升降级</span>
+          <span class="bact">充值</span>
+          <span class="bact">延期</span>
+          <span class="bact primary">开单</span>
+        </div>
+      </div>
+
+      <div class="bempty-note">只展示有余额或有效期的卡</div>
+    </div>
+  </div>
+
+  <div class="bottombar3">
+    <div class="bi"><span class="ic">▤</span>开单</div>
+    <div class="bi"><span class="ic">▣</span>办卡</div>
+    <div class="bi"><span class="ic">▧</span>发券</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     B2  收银 · 选择扣款会员卡
+     ⇢ 结账 → 确认支付 → 选择扣款会员卡
+     ============================================================ -->
+<section class="screen bpage" id="b2">
+  <div class="statusbar"><span>9:41</span><span class="r"><i></i></span></div>
+  <div class="btoolbar"><span class="back">‹</span>开单结账</div>
+
+  <div class="pay-page">
+    <div class="pay-cust">
+      <div class="cust-avatar" style="width:38px;height:38px;font-size:14px">张</div>
+      <span>张女士</span>
+      <span class="cust-vip">VIP</span>
+      <span style="margin-left:auto;font-size:12px;color:#999">135****8123</span>
+    </div>
+    <div class="pay-items">
+      <div class="row"><span>头皮深层清洁养护 × 1</span><span>¥298.00</span></div>
+      <div class="row"><span class="k">优惠券</span><span class="k">未使用</span></div>
+    </div>
+    <div class="pay-total"><span>应付</span><span><b>¥298.00</b></span></div>
+  </div>
+  <div class="pay-cta">结账</div>
+
+  <div class="msheet-wrap">
+    <div class="msheet">
+      <div class="msheet-hd">选择扣款会员卡<span class="x">×</span></div>
+      <div class="msheet-bd">
+
+        <!-- 改造：券款结余卡进入可选卡列表 -->
+        <div class="pick on after-only">
+          <div class="pick-hd">券款结余卡<span class="pick-tag">退款结余</span><span class="radio"></span></div>
+          <div class="pick-row"><span>卡内余额</span><b>¥376.00</b></div>
+          <div class="pick-row"><span>本单使用</span><b>¥298.00</b></div>
+          <div class="pick-note">1:1 抵扣，不参与折扣，本单不产生赠金</div>
+        </div>
+
+        <div class="pick">
+          <div class="pick-hd">尊享储值卡<span class="radio"></span></div>
+          <div class="pick-row"><span>充值余额</span><b>¥1,200.00</b></div>
+          <div class="pick-row"><span>赠送余额</span><b>¥100.00</b></div>
+          <div class="pick-row"><span>本单使用</span><b>¥0.00</b></div>
+        </div>
+
+        <div class="bempty-note">仅展示余额可用、未过有效期的会员卡</div>
+      </div>
+      <div class="msheet-ft">
+        <span class="tt">应付<b>¥298.00</b></span>
+        <span class="mbtn">确认支付</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     B3  扫码核销
+     ⇢ 二维码/扫码 → 过期券拦截
+     ============================================================ -->
+<section class="screen bpage" id="b3">
+  <div class="statusbar" style="background:#0E1113;color:#fff">
+    <span>9:41</span><span class="r"><i style="border-color:#fff"></i></span>
+  </div>
+  <div class="btoolbar" style="background:#0E1113;color:#fff;box-shadow:none">
+    <span class="back" style="color:#fff">‹</span>二维码/扫码
+  </div>
+
+  <div class="scan">
+    <div class="scan-frame"><span></span><span></span><span></span><span></span></div>
+    <div class="scan-tip">将顾客券码放入框内<br>即可自动识别</div>
+    <div class="scan-hand">手动输入券号</div>
+  </div>
+
+  <!-- 现网：过期券仍可点「确认核销」 -->
+  <div class="center-dlg before-only">
+    <div class="dlg-card">
+      <div class="dlg-t">核销确认</div>
+      <div class="dlg-kv">
+        <div>券名称：<b>玫瑰老客券 · 染发体验</b></div>
+        <div>实付金额：<b>¥128.00</b></div>
+        <div>有效期至：<b>2026.12.02</b></div>
+      </div>
+      <div class="dlg-s" style="margin-top:10px;color:#999">核销后不可撤销，请确认券未过期</div>
+      <div class="dlg-acts">
+        <span class="dbtn ghost">取消</span>
+        <span class="dbtn solid">确认核销</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 改造：过期券直接拦截，不给核销入口 -->
+  <div class="center-dlg after-only">
+    <div class="dlg-card">
+      <div class="dlg-ic warn">!</div>
+      <div class="dlg-t">该券已过期，无法核销</div>
+      <div class="dlg-s">实付金额已自动退款至顾客的「券款结余卡」，顾客到店可直接用余额抵扣。</div>
+      <div class="dlg-kv">
+        <div>券名称：<b>玫瑰老客券 · 染发体验</b></div>
+        <div>实付金额：<b>¥128.00</b></div>
+        <div>退款去向：<span class="green">券款结余卡 · 余额 ¥376.00</span></div>
+        <div>到账时间：<b>2026.12.02 00:08</b></div>
+      </div>
+      <div class="dlg-acts">
+        <span class="dbtn ghost">我知道了</span>
+        <span class="dbtn solid">查看顾客卡</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     B4  流水详情
+     ⇢ 订单/流水详情 · 已退款入卡 · 防重复退款
+     ============================================================ -->
+<section class="screen bpage" id="b4">
+  <div class="statusbar"><span>9:41</span><span class="r"><i></i></span></div>
+  <div class="btoolbar"><span class="back">‹</span>流水详情<span class="act">修改</span></div>
+
+  <div class="bscroll" style="padding-bottom:66px">
+    <div class="flow-card">
+      <div class="receipt-stamp after-only no-anno">已退款入卡</div>
+      <div class="row"><span class="l">流水号：</span><span class="v">RT202606150118</span></div>
+      <div class="row"><span class="l">手工单号：</span><span class="v">—</span></div>
+      <div class="row"><span class="l">开单时间：</span><span class="v">2026.06.15 10:22</span></div>
+      <div class="row"><span class="l">开单人员：</span><span class="v">尘小</span></div>
+      <div class="row"><span class="l">备注：</span><span class="v">老客券 · 染发体验</span></div>
+    </div>
+
+    <div class="flow-cust">
+      <div class="cust-avatar" style="width:34px;height:34px;font-size:13px">张</div>
+      <span class="nm">张女士</span>
+      <span class="vip">VIP</span>
+      <span class="code">(22009800)</span>
+    </div>
+
+    <div class="flow-items">
+      <div class="flow-line">
+        <span class="nm">玫瑰老客券 · 染发体验</span>
+        <span class="qty">×1</span>
+        <span class="amt">¥128.00</span>
+      </div>
+      <div class="flow-sum">
+        <span>总金额：<span class="gold">¥128.00</span></span>
+      </div>
+      <div class="flow-line" style="border-top:.5px solid var(--line);margin-top:4px">
+        <span class="nm" style="color:#999;font-size:12px">实付构成</span>
+        <span class="amt" style="font-size:12px;color:#666;font-weight:400">微信支付 ¥128.00</span>
+      </div>
+    </div>
+
+    <!-- 改造：退款去向与状态 -->
+    <div class="refund-note after-only">
+      <div class="t">过期未消费 · 系统已自动退款</div>
+      <div class="a"><small>¥</small>128.00</div>
+      <div class="d">已转入顾客「券款结余卡」，2026.12.02 00:08 到账，卡内余额 ¥376.00。<br>该笔订单已退款，不可重复退款。</div>
+    </div>
+
+    <div class="flow-card" style="display:flex;justify-content:space-between;align-items:center">
+      <span style="color:#333;font-size:15px">电子签名</span>
+      <span class="bact">补签</span>
+    </div>
+
+    <div style="height:10px"></div>
+  </div>
+
+  <div class="flow-bottom">
+    <span class="btn-s">订单作废</span>
+    <span class="btn-s before-only">退款</span>
+    <span class="btn-s dead after-only">退款</span>
+    <div class="settle">实际结算金额<b>¥128.00</b></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     B5  无效券列表
+     ⇢ 顾客详情 · 优惠券 → 查看无效券
+     ============================================================ -->
+<section class="screen bpage" id="b5">
+  <div class="statusbar"><span>9:41</span><span class="r"><i></i></span></div>
+  <div class="btoolbar"><span class="back">‹</span>无效券</div>
+
+  <div class="bscroll" style="padding-bottom:20px">
+    <div class="invalid-tip after-only">
+      过期券的实付金额已自动退款至顾客「券款结余卡」，门店无需再操作退款。
+      <span class="go">查看余卡 ›</span>
+    </div>
+
+    <div class="coupon-item">
+      <div class="main">
+        <div class="left">
+          <div class="amt"><small>¥</small>128</div>
+          <div class="cond">无门槛</div>
+        </div>
+        <div class="right">
+          <div class="name">【老客券】染发体验</div>
+          <div class="desc">洗剪吹、烫染可用</div>
+          <div class="meta">有效期：2026.12.02 到期 · 木子造型上海西路店</div>
+        </div>
+      </div>
+      <div class="mask before-only"></div>
+      <span class="tag-over before-only">已失效</span>
+      <span class="tag-refund after-only">已过期 · 已退款入卡 <b>¥128.00</b></span>
+    </div>
+
+    <div class="coupon-item">
+      <div class="main">
+        <div class="left">
+          <div class="amt"><small>¥</small>80</div>
+          <div class="cond">满 100 元可用</div>
+        </div>
+        <div class="right">
+          <div class="name">【项目券】面部小气泡清洁</div>
+          <div class="desc">指定项目可用</div>
+          <div class="meta">有效期：2026.12.02 到期 · 木子造型上海西路店</div>
+        </div>
+      </div>
+      <div class="mask before-only"></div>
+      <span class="tag-over before-only">已失效</span>
+      <span class="tag-refund after-only">已过期 · 已退款入卡 <b>¥80.00</b></span>
+    </div>
+
+    <div class="bempty-note">共 2 张无效券 · 仅可查看，不可核销</div>
+  </div>
+</section>
+
+</div>
+
+<script>
+/* ---------- 屏幕切换 ---------- */
+const pages = document.querySelectorAll('.nav button.pg');
+const screens = document.querySelectorAll('.screen');
+function showScreen(id){
+  screens.forEach(s => s.classList.toggle('active', s.id === id));
+  pages.forEach(b => b.classList.toggle('on', b.dataset.screen === id));
+  resetScrims();
+  resetTabs();
+}
+pages.forEach(b => b.addEventListener('click', () => showScreen(b.dataset.screen)));
+document.querySelectorAll('[data-screen-go]').forEach(el => {
+  el.addEventListener('click', () => showScreen(el.dataset.screenGo));
+});
+
+/* ---------- 现网 / 改造后 ---------- */
+const btnBefore = document.getElementById('btnBefore');
+const btnAfter = document.getElementById('btnAfter');
+function setMode(mode){
+  document.body.classList.toggle('mode-before', mode === 'before');
+  document.body.classList.toggle('mode-after', mode === 'after');
+  btnBefore.classList.toggle('on', mode === 'before');
+  btnAfter.classList.toggle('on', mode === 'after');
+  applyTabFilter('all');
+}
+btnBefore.addEventListener('click', () => setMode('before'));
+btnAfter.addEventListener('click', () => setMode('after'));
+
+/* ---------- 改造点标注 ---------- */
+const annoChk = document.getElementById('annoChk');
+annoChk.addEventListener('change', () => {
+  document.body.classList.toggle('annotate', annoChk.checked);
+});
+
+/* ---------- 项目订单 Tab 过滤 ---------- */
+const projTabs = document.getElementById('projTabs');
+function currentMode(){ return document.body.classList.contains('mode-before') ? 'before' : 'after'; }
+function applyTabFilter(tab){
+  const mode = currentMode();
+  document.querySelectorAll('#p2 .poc').forEach(card => {
+    const raw = mode === 'before' ? card.dataset.tabsBefore : card.dataset.tabsAfter;
+    const tabs = (raw || '').split(',').map(s => s.trim());
+    card.style.display = tabs.includes(tab) ? '' : 'none';
+  });
+  projTabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+}
+function resetTabs(){
+  projTabs.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'all'));
+  applyTabFilter('all');
+}
+projTabs.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => applyTabFilter(t.dataset.tab));
+});
+
+/* ---------- 底部弹层 ---------- */
+function resetScrims(){
+  document.querySelectorAll('.scrim').forEach(s => s.classList.remove('show'));
+}
+document.querySelectorAll('[data-sheet]').forEach(el => {
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    resetScrims();
+    document.getElementById(el.dataset.sheet)?.classList.add('show');
+  });
+});
+document.querySelectorAll('.scrim').forEach(scrim => {
+  scrim.addEventListener('click', (e) => {
+    if (e.target === scrim || e.target.classList.contains('close')) {
+      scrim.classList.remove('show');
+    }
+  });
+});
+</script>
+</body>
+</html>

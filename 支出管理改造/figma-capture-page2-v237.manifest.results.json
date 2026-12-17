@@ -1,0 +1,165 @@
+{
+  "finishedAt": "2026-12-16T10:06:07.185Z",
+  "results": [
+    {
+      "capture": "analysis",
+      "name": "L1-01 经营分析（默认）",
+      "captureId": "4bdf5a73-ab0f-49d9-90d7-7112cd8efdc4",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=analysis",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 9480
+    },
+    {
+      "capture": "analysis-ledger",
+      "name": "L1-02 账本流水",
+      "captureId": "71059ab7-d54e-43a7-9870-e105b3d2fb3b",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=analysis-ledger",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 7339
+    },
+    {
+      "capture": "book",
+      "name": "L2-01 记一笔",
+      "captureId": "4b5d4bef-f8e4-425e-83d4-98a567c68bf0",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=book",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 9215
+    },
+    {
+      "capture": "type",
+      "name": "L2-02 选择类型",
+      "captureId": "aa26788d-85f6-4b08-84bd-918a7ab20082",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=type",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 8041
+    },
+    {
+      "capture": "date",
+      "name": "L2-03 日期选择",
+      "captureId": "89e0db37-b863-4b3f-829e-33d40cdbed1c",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=date",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 9584
+    },
+    {
+      "capture": "remark",
+      "name": "L2-04 备注",
+      "captureId": "8153c628-2363-4bf4-b3c7-86ee9fe0dfd0",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=remark",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 9759
+    },
+    {
+      "capture": "detail",
+      "name": "L3-01 支出详情",
+      "captureId": "1b388337-ebca-4312-a38a-8cb48fcb46b5",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=detail",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 6463
+    },
+    {
+      "capture": "del",
+      "name": "L3-02 删除确认",
+      "captureId": "f3b324ea-3964-4508-9f28-9f676830f415",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=del",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 7235
+    },
+    {
+      "capture": "stats-kit",
+      "name": "L4-01 统计（含估算标识）",
+      "captureId": "83ee9838-251a-49e9-800e-0b2db324ee43",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=stats-kit",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 8248
+    },
+    {
+      "capture": "day",
+      "name": "L4-02 当日明细",
+      "captureId": "7f6ee0bc-3ec0-4993-a7b9-f9c5c2f6b905",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=day",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 11543
+    },
+    {
+      "capture": "rank-all",
+      "name": "L4-03 全部排行",
+      "captureId": "8b77ebf3-09fe-4f7b-9e38-4e123294dedb",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=rank-all",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 11098
+    },
+    {
+      "capture": "rank-cat",
+      "name": "L4-04 分类流水",
+      "captureId": "58622f68-0fd7-473e-aeda-2fcb31ec02d8",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=rank-cat",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 7845
+    },
+    {
+      "capture": "sort",
+      "name": "L5-01 分类管理",
+      "captureId": "3bdc4eea-d299-4a2e-acbb-56cddb28632e",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=sort",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 7374
+    },
+    {
+      "capture": "sort-edit",
+      "name": "L5-02 编辑分类",
+      "captureId": "8f0c9478-67b0-49a8-9aa9-5a6d5b2aa8b1",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=sort-edit",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 8518
+    },
+    {
+      "capture": "sort-add",
+      "name": "L5-03 新增分类",
+      "captureId": "f1f60024-74e2-4ac3-81a8-53d55193fedb",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=sort-add",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 11018
+    },
+    {
+      "capture": "est-sheet",
+      "name": "L6-01 估算金额修改",
+      "captureId": "e042986a-49ad-4a40-a1f9-594b2b63ce68",
+      "pageUrl": "http://127.0.0.1:8791/%E6%94%AF%E5%87%BA%E7%AE%A1%E7%90%86%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=est-sheet",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 13408
+    }
+  ]
+}

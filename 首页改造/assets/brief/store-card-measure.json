@@ -1,0 +1,82 @@
+{
+  "card": {
+    "w": 366,
+    "h": 141
+  },
+  "bubbleWrap": {
+    "x": 13,
+    "y": 11,
+    "w": 340,
+    "h": 60,
+    "left": null,
+    "top": null
+  },
+  "bubble": {
+    "x": 13,
+    "y": 11,
+    "w": 340,
+    "h": 54,
+    "left": null,
+    "top": null
+  },
+  "tip": {
+    "x": 278,
+    "y": 64,
+    "w": 14,
+    "h": 7,
+    "left": "80%",
+    "top": null
+  },
+  "plot": {
+    "x": 13,
+    "y": 70,
+    "w": 340,
+    "h": 50,
+    "left": null,
+    "top": null
+  },
+  "axis": {
+    "x": 13,
+    "y": 120,
+    "w": 272,
+    "h": 14,
+    "left": null,
+    "top": null
+  },
+  "svg": {
+    "x": 13,
+    "y": 70,
+    "w": 340,
+    "h": 50,
+    "left": null,
+    "top": null
+  },
+  "todayDot": {
+    "x": 281,
+    "y": 78.359375,
+    "w": 8,
+    "h": 8,
+    "left": "80%",
+    "top": "24.7473%"
+  },
+  "maxDot": {
+    "x": 113.609375,
+    "y": 76,
+    "w": 8,
+    "h": 8,
+    "left": "30.7692%",
+    "top": "20%"
+  },
+  "maxTag": {
+    "x": 124.609375,
+    "y": 73,
+    "w": 50.84375,
+    "h": 14,
+    "left": "30.7692%",
+    "top": "20%",
+    "text": "¥9100.00",
+    "hidden": false,
+    "className": "store-max-tag"
+  },
+  "svgHTML": "<defs><linearGradient id=\"storeGrad\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"rgba(127,168,188,.38)\"></stop><stop offset=\"100%\" stop-color=\"rgba(127,168,188,0)\"></stop></linearGradient></defs><path d=\"M0.00 71.87 C1.03 70.55, 4.10 66.89, 6.15 63.96 C8.21 61.03, 10.26 55.31, 12.31 54.29 C14.36 53.26, 16.41 59.12, 18.46 57.80 C20.51 56.48, 22.56 52.67, 24.62 46.37 C26.67 40.07, 28.72 19.12, 30.77 20.00 C32.82 20.88, 35.90 46.37, 36.92 51.65 L36.92 100.00 L0.00 100.00 Z\" fill=\"url(#storeGrad)\" stroke=\"none\"></path><path d=\"M49.23 36.70 C50.26 37.29, 53.33 38.32, 55.38 40.22 C57.44 42.12, 59.49 50.04, 61.54 48.13 C63.59 46.23, 65.64 31.28, 67.69 28.79 C69.74 26.30, 71.79 33.86, 73.85 33.19 C75.90 32.51, 78.97 26.15, 80.00 24.75 L80.00 100.00 L49.23 100.00 Z\" fill=\"url(#storeGrad)\" stroke=\"none\"></path><path d=\"M0.00 71.87 C1.03 70.55, 4.10 66.89, 6.15 63.96 C8.21 61.03, 10.26 55.31, 12.31 54.29 C14.36 53.26, 16.41 59.12, 18.46 57.80 C20.51 56.48, 22.56 52.67, 24.62 46.37 C26.67 40.07, 28.72 19.12, 30.77 20.00 C32.82 20.88, 35.90 46.37, 36.92 51.65\" fill=\"none\" stroke=\"#7FA8BC\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"></path><path d=\"M49.23 36.70 C50.26 37.29, 53.33 38.32, 55.38 40.22 C57.44 42.12, 59.49 50.04, 61.54 48.13 C63.59 46.23, 65.64 31.28, 67.69 28.79 C69.74 26.30, 71.79 33.86, 73.85 33.19 C75.90 32.51, 78.97 26.15, 80.00 24.75\" fill=\"none\" stroke=\"#7FA8BC\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\"></path><line x1=\"80.00\" y1=\"0\" x2=\"80.00\" y2=\"24.75\" stroke=\"#9BB8C8\" stroke-width=\"1\" stroke-dasharray=\"2.5 2.5\" vector-effect=\"non-scaling-stroke\"></line>"
+}

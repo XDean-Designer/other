@@ -1,0 +1,58 @@
+[
+  {
+    "file": "gms_02_cam.png",
+    "success": true,
+    "imageHash": "f7b92c92914023ef97035f8e141c7a6b6b7ca2b2",
+    "sizeBytes": 559759,
+    "contentType": "image/png",
+    "placedOnNodeId": "10:5"
+  },
+  {
+    "file": "gms_05_recog.png",
+    "success": true,
+    "imageHash": "db377470663d32892e0a5851b0120c5189fe9011",
+    "sizeBytes": 217079,
+    "contentType": "image/png",
+    "placedOnNodeId": "10:10"
+  },
+  {
+    "file": "gms_06_confirm.png",
+    "success": true,
+    "imageHash": "d356b1300e6f64066dcd39f57e9f020e7a89cef9",
+    "sizeBytes": 89451,
+    "contentType": "image/png",
+    "placedOnNodeId": "10:15"
+  },
+  {
+    "file": "gms_07_station_dlg.png",
+    "success": true,
+    "imageHash": "c36eaf3f7d96801368e5143fb8d1a2fe5dd8ca63",
+    "sizeBytes": 112031,
+    "contentType": "image/png",
+    "placedOnNodeId": "10:20"
+  },
+  {
+    "file": "gms_11_bill2.png",
+    "success": true,
+    "imageHash": "473d31288f498ba5306ac8116b1969ca44984f76",
+    "sizeBytes": 107666,
+    "contentType": "image/png",
+    "placedOnNodeId": "10:25"
+  },
+  {
+    "file": "11_bill2.png",
+    "success": true,
+    "imageHash": "aa8e75d029dca6befd56a7e6b11a32d40135509c",
+    "sizeBytes": 95784,
+    "contentType": "image/png",
+    "placedOnNodeId": "7:18"
+  },
+  {
+    "file": "07_station_dlg.png",
+    "success": true,
+    "imageHash": "ff115698adf3d02f967b7869ecc76736446a4f61",
+    "sizeBytes": 107011,
+    "contentType": "image/png",
+    "placedOnNodeId": "7:27"
+  }
+]

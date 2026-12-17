@@ -44,6 +44,26 @@
       overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch;
     }
     html.is-embed .panel.on { min-height: 100%; }
+    /* Run-to-Figma：仅导出舞台，休眠 sheet 强制从树移除 */
+    html.capture-mode, html.capture-mode body {
+      background: #fff; height: 100%; width: 100%; overflow: hidden; margin: 0;
+    }
+    html.capture-mode .shell {
+      display: block !important; min-height: 100%; height: 100%; padding: 0 !important; gap: 0;
+    }
+    html.capture-mode .side-nav { display: none !important; }
+    html.capture-mode .stage {
+      width: 390px !important; max-width: 390px !important;
+      min-height: 844px !important; height: 844px !important;
+      border-radius: 0 !important; box-shadow: none !important;
+      overflow: hidden;
+    }
+    html.capture-mode .toast { display: none !important; }
+    html.capture-mode .dialog-mask:not(.show),
+    html.capture-mode .sheet-mask:not(.show),
+    html.capture-mode .more-pop-mask:not(.show),
+    html.capture-mode .dual-bar:not(.show),
+    html.capture-mode .pay-method-mask:not(.show) { display: none !important; }
     .shell { display: flex; align-items: flex-start; justify-content: center; gap: 16px; min-height: 100vh; padding: 16px; }
     .side-nav {
       width: 196px; flex: none; position: sticky; top: 16px; max-height: calc(100vh - 32px);
@@ -884,6 +904,116 @@
     }
     .hidden { display: none !important; }
     .money { font-variant-numeric: tabular-nums; }
+
+    /* 支付方式悬浮 banner（待确认·未付，贴底栏上方） */
+    .pay-way-banner {
+      display: none; position: absolute; left: 12px; right: 12px;
+      bottom: calc(var(--bottom-bar-h) + var(--safe-bottom) + 10px);
+      z-index: 28; align-items: center; gap: 10px;
+      height: 48px; padding: 0 14px; border-radius: 12px;
+      background: #fff; box-shadow: 0 6px 20px rgba(16,25,44,.12);
+      border: 1px solid #F0F0F0; cursor: pointer;
+    }
+    .pay-way-banner.show { display: flex; }
+    .pay-way-banner .pw-ico {
+      width: 28px; height: 28px; border-radius: 8px; background: #FFF2F2; color: #F32F41;
+      display: grid; place-items: center; flex: none;
+    }
+    .pay-way-banner .pw-txt {
+      flex: 1; min-width: 0; font-size: 14px; font-weight: 500; color: #1A1A1A;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pay-way-banner .pw-txt.is-empty { color: #666; font-weight: 400; }
+    .pay-way-banner .pw-go { flex: none; color: #C7C7CC; display: grid; place-items: center; }
+    .pay-way-banner.is-shake { animation: pwShake .42s ease; }
+    @keyframes pwShake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .panel.on.has-pay-banner { padding-bottom: calc(var(--bottom-bar-h) + var(--safe-bottom) + 66px); }
+
+    /* 现网 PayMethodSheet 还原（pay_method_layout / PayMethodSheet.kt · dim 0.75 · 高 86%） */
+    .pay-method-mask {
+      position: absolute; inset: 0; background: rgba(0,0,0,.75); display: none; z-index: 55;
+      align-items: flex-end; justify-content: stretch;
+    }
+    .pay-method-mask.show { display: flex; }
+    .pay-method-sheet {
+      width: 100%; height: 86%; background: transparent;
+      border-radius: 16px 16px 0 0; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .pay-method-sheet .pm-header {
+      position: relative; flex: none; aspect-ratio: 390 / 142;
+      background: linear-gradient(180deg, #FFF2F2 0%, #FFFFFF 100%);
+      border-radius: 16px 16px 0 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pay-method-sheet .pm-header .pm-close {
+      position: absolute; top: 16px; right: 16px; width: 20px; height: 20px;
+      border: 0; background: transparent; padding: 0; cursor: pointer; color: #333;
+    }
+    .pay-method-sheet .pm-header .pm-amt {
+      font-size: 32px; font-weight: 500; color: #1A1A1A; font-variant-numeric: tabular-nums;
+      font-family: "TCloudNumber","DIN Alternate","PingFang SC",sans-serif;
+    }
+    .pay-method-sheet .pm-header .pm-amt small { font-size: 18px; font-weight: 500; margin-right: 2px; }
+    .pay-method-sheet .pm-body {
+      flex: 1; min-height: 0; display: flex; flex-direction: column; background: #F5F5F5;
+    }
+    .pay-method-sheet .pm-scroll { flex: 1; min-height: 0; overflow: auto; padding: 8px 0 0; background: #F5F5F5; }
+    .pay-method-sheet .pm-vip {
+      background: #fff; height: 62px; display: flex; align-items: center; padding: 0 20px; gap: 10px;
+    }
+    .pay-method-sheet .pm-vip .crown {
+      width: 30px; height: 30px; flex: none; display: grid; place-items: center;
+    }
+    .pay-method-sheet .pm-vip .lab { flex: 1; font-size: 15px; font-weight: 500; color: #333; }
+    .pay-method-sheet .pm-vip .vip-box {
+      position: relative; width: 140px; height: 40px; border-radius: 6px; background: #F7F7F7; color: #A9A9A9;
+      display: flex; align-items: center; padding: 0 28px 0 12px;
+      font-size: 14px; font-weight: 500;
+    }
+    .pay-method-sheet .pm-vip .vip-box .arr {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #C7C7CC; font-size: 12px;
+    }
+    .pay-method-sheet .pm-vip-line {
+      height: 0.5px; background: #ECECEC; margin: 0 16px; background-clip: content-box;
+    }
+    .pay-method-sheet .pm-list { padding-top: 5px; }
+    .pay-method-sheet .pm-row {
+      background: #fff; height: 60px; margin-bottom: 8px; padding: 0 16px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .pay-method-sheet .pm-row .ico {
+      width: 30px; height: 30px; border-radius: 6px; flex: none; overflow: hidden;
+      display: grid; place-items: center;
+    }
+    .pay-method-sheet .pm-row .ico svg { width: 30px; height: 30px; display: block; }
+    .pay-method-sheet .pm-row .name { flex: 1; font-size: 14px; font-weight: 500; color: #1A1A1A; }
+    .pay-method-sheet .pm-row .edit-wrap { position: relative; width: 140px; height: 40px; flex: none; }
+    .pay-method-sheet .pm-row input {
+      width: 140px; height: 40px; border: 0; border-radius: 6px; background: #F7F7F7;
+      padding: 0 36px 0 12px; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums;
+      color: #1A1A1A; outline: none;
+    }
+    .pay-method-sheet .pm-row input::placeholder { color: #A9A9A9; }
+    .pay-method-sheet .pm-row input.is-err { background: #FFF2F2; color: #F32F41; }
+    .pay-method-sheet .pm-row .clear {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 28px; height: 28px; border: 0; background: transparent; padding: 0;
+      display: none; place-items: center; cursor: pointer; color: #C7C7CC;
+    }
+    .pay-method-sheet .pm-row .clear.show { display: grid; }
+    .pay-method-sheet .pm-foot {
+      flex: none; height: 74px; padding: 16px 16px 10px; background: transparent;
+    }
+    .pay-method-sheet .pm-foot button {
+      width: 100%; height: 48px; border: 0; border-radius: 12px; background: #F32F41; color: #fff;
+      font-size: 16px; font-weight: 500; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -891,10 +1021,9 @@
     <aside class="side-nav" aria-label="原型演示导航">
       <p class="lab">单据类型</p>
       <div class="seg" id="docSeg">
-        <button type="button" data-doc="pending_paid" class="on">待确认·已支付</button>
-        <button type="button" data-doc="pending_paid_mix">待确认·已支付·项目+开卡</button>
-        <button type="button" data-doc="pending_unpaid">待确认·未支付</button>
-        <button type="button" data-doc="pending_cancelled">已取消·超时未付</button>
+        <button type="button" data-doc="pending_paid" class="on">待确认·已付</button>
+        <button type="button" data-doc="pending_unpaid">待确认·未付</button>
+        <button type="button" data-doc="pending_paid_mix">待确认·项目+开卡</button>
         <button type="button" data-doc="project">已确认·项目</button>
         <button type="button" data-doc="product">已确认·产品</button>
         <button type="button" data-doc="quick">已确认·快捷</button>
@@ -934,7 +1063,7 @@
       <p class="side-hint">可见范围：有开单权 <code>receipt:add</code> → 本店全量订单；无开单权仍走现网 <code>allView</code>（门店/我的）。</p>
     </aside>
 
-    <div class="stage" id="app">
+    <div class="stage" id="frame">
       <div class="status-bar-slot" aria-hidden="true"></div>
       <div class="panel on" id="panelOrder">
       <header class="toolbar">
@@ -978,6 +1107,15 @@
         <div class="card util-card hidden" id="debtCard"><div id="debtMount"></div></div>
       </section>
 
+      <button type="button" class="pay-way-banner" id="payWayBanner" aria-label="选择支付方式">
+        <span class="pw-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.8"/><path d="M7 14h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span class="pw-txt is-empty" id="payWayTxt">请选择支付方式</span>
+        <span class="pw-go" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
       <footer class="foot" id="orderFoot">
         <div class="foot-actions">
           <button class="btn more" type="button" id="btnMore">更多</button>
@@ -1082,6 +1220,32 @@
         </div>
       </div>
 
+      <div class="pay-method-mask" id="payMethodMask" aria-hidden="true">
+        <div class="pay-method-sheet" role="dialog" aria-label="选择支付方式">
+          <div class="pm-header">
+            <button type="button" class="pm-close" id="payMethodClose" aria-label="关闭">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+            <div class="pm-amt" id="payMethodTotal"><small>¥</small>128.00</div>
+          </div>
+          <div class="pm-body">
+            <div class="pm-scroll">
+              <div class="pm-vip" id="payMethodVip">
+                <div class="crown" aria-hidden="true">
+                  <svg viewBox="0 0 30 30" width="30" height="30"><circle cx="15" cy="15" r="15" fill="#FFF2F2"/><path d="M7 19l3-9 5 6 5-6 3 9H7z" fill="#F32F41"/><path d="M9 21h12" stroke="#F32F41" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div class="lab">会员卡支付</div>
+                <div class="vip-box"><span>0.00</span><span class="arr">›</span></div>
+              </div>
+              <div class="pm-vip-line" id="payMethodVipLine"></div>
+              <div class="pm-list" id="payMethodRows"></div>
+            </div>
+            <div class="pm-foot">
+              <button type="button" id="payMethodConfirm">确认支付</button>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="toast" id="toast"></div>
     </div>
   </div>
@@ -1197,7 +1361,17 @@
       custSearch: "",
       /* hasStore=有储值卡；otherCards=其它卡张数（无储值时展示 icon+数） */
       memHasStore: true, memOtherCards: 0,
+      /** 待确认·未付：PayMethodSheet 选定的支付构成 [{name, amount}]；null=未选 */
+      payCompose: null,
     };
+    const PAY_METHOD_OPTS = [
+      { key: "wx", name: "微信", ico: "wx", short: "微" },
+      { key: "ali", name: "支付宝", ico: "ali", short: "支" },
+      { key: "cash", name: "现金", ico: "cash", short: "现" },
+      { key: "bank", name: "银行卡", ico: "bank", short: "卡" },
+      { key: "other", name: "其他", ico: "other", short: "他" },
+    ];
+    let payDraft = {};
 
     const CUSTOMERS = [
       /* 散客 */
@@ -1247,11 +1421,28 @@
     let pendingLeave = null;
 
     function isPending() {
-      return ui.doc === "pending_paid" || ui.doc === "pending_unpaid" || ui.doc === "pending_paid_mix";
+      return ui.doc === "pending_paid" || ui.doc === "pending_paid_mix" || ui.doc === "pending_unpaid";
     }
     function isMixPending() { return ui.doc === "pending_paid_mix"; }
-    function isUnpaidPending() { return isPending() && ui.mode === "unpaid"; }
-    function isCancelledDoc() { return ui.doc === "pending_cancelled"; }
+    function isUnpaidPending() { return ui.doc === "pending_unpaid"; }
+    function dueAmount() {
+      if (isMixPending() && cardPurchase) {
+        return items.reduce((s, it) => s + (Number(it.paid) || 0), 0) + (Number(cardPurchase.paid) || 0);
+      }
+      if (!items.length) return Number(orderStaff.paid) || 0;
+      return items.reduce((s, it) => s + (Number(it.paid) || 0), 0);
+    }
+    function payComposeSum() {
+      if (!ui.payCompose || !ui.payCompose.length) return 0;
+      return ui.payCompose.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    }
+    function payComposeReady() {
+      if (!isUnpaidPending()) return true;
+      const due = Math.round(dueAmount() * 100) / 100;
+      const got = Math.round(payComposeSum() * 100) / 100;
+      return !!ui.payCompose && ui.payCompose.length > 0 && got === due;
+    }
+    function isCancelledDoc() { return false; /* 2026-12-03：商户 App 不提供未付超时已取消详情 */ }
     function isCardDoc() { return String(ui.doc || "").startsWith("card_"); }
     /** 卡业务演示画像：跟现网 cardType 1储值 2计次 3折扣 4套餐 5周期 */
     const CARD_BIZ = {
@@ -1362,7 +1553,7 @@
     const REMARK_MAX = 500;
     function defaultRemarkForDoc(doc) {
       if (doc === "refund" || doc === "refund_partial") return "顾客要求退剪发";
-      if (doc === "pending_paid" || doc === "pending_unpaid" || doc === "pending_paid_mix" || doc === "pending_cancelled" || doc === "void") return "";
+      if (doc === "pending_paid" || doc === "pending_paid_mix" || doc === "void") return "";
       return "到店已核对项目";
     }
     function canEditRemark() {
@@ -1698,9 +1889,15 @@
       const origin = it?.origin != null ? Number(it.origin) : paid;
       return origin > 0 ? origin : paid;
     }
-    /** 闪购式右侧价：上行「实付」+金额，下行灰字原价（无标题） */
+    /** 未支付待确认无「实付」，称「应付」 */
+    function amountLab(kind) {
+      if (isRefundDoc()) return kind === "total" ? "退款总额" : "退款";
+      if (isUnpaidPending()) return "应付";
+      return "实付";
+    }
+    /** 闪购式右侧价：上行实付/应付+金额，下行灰字原价（无标题） */
     function renderItemPrice(it) {
-      const paidLab = isRefundDoc() ? "退款" : "实付";
+      const paidLab = amountLab("item");
       return `<div class="item-price">
         <div class="item-price__paid"><span class="item-price__lab">${paidLab}</span><span class="item-price__amt">${money(it.paid)}</span></div>
         <div class="item-price__origin">${money(itemOriginOf(it))}</div>
@@ -1760,7 +1957,7 @@
 
       const disc = totalDiscount();
       const listAmt = contentMode === "quick" || (!items.length && !cardPurchase) ? totalPaid() : totalList();
-      const paidLab = isRefundDoc() ? "退款总额" : "实付";
+      const paidLab = amountLab("total");
       const paidVal = money(totalPaid());
       const gray = `<div class="gray-box ${ui.priceOpen ? "open" : ""}" id="grayBox">
         <div class="grow"><span>${isRefundDoc() ? "退款项目合计" : "总价"}</span><span class="grow-amt money">${money(listAmt)}</span><span class="grow-chev-slot" aria-hidden="true"></span></div>
@@ -1842,7 +2039,7 @@
         <div class="price-row">
           <button type="button" class="price-left ${ui.priceOpen ? "is-open" : ""}" id="btnCardPrice">${ui.priceOpen ? "收起" : "价格明细"}${CHEV}</button>
           <div class="price-right">
-            <span class="paid-wrap"><span class="paid-lab">实付</span><span class="paid money">${money(paid)}</span></span>
+            <span class="paid-wrap"><span class="paid-lab">${amountLab("total")}</span><span class="paid money">${money(paid)}</span></span>
           </div>
         </div>
         <div class="gray-box ${ui.priceOpen ? "open" : ""}">
@@ -2476,12 +2673,9 @@
       } else if (isCancelledDoc()) {
         main.textContent = "订单已取消";
         sub.textContent = "支付超时，订单已取消";
-      } else if (isPending() && ui.mode === "unpaid") {
-        main.textContent = (hl || "#112") + "订单待支付";
-        sub.textContent = "已下单，订单待支付";
       } else if (isPending()) {
         main.textContent = (hl || "#112") + "订单待确认";
-        sub.textContent = "已支付，订单待确认";
+        sub.textContent = isUnpaidPending() ? "未支付，订单待确认" : "已支付，订单待确认";
       } else {
         /* 已确认·项目/产品/快捷/开卡/充值 */
         main.textContent = "订单已确认";
@@ -2496,7 +2690,7 @@
         primary.disabled = false;
       } else if (isPending()) {
         primary.classList.remove("hidden");
-        primary.textContent = ui.mode === "unpaid" ? "确认并收款" : "确认";
+        primary.textContent = "确认";
         primary.disabled = !ui.canConfirm;
       } else if (ui.editMode) {
         abortBtn.classList.remove("hidden");
@@ -2521,10 +2715,117 @@
       $("#moreActs").innerHTML = renderMoreActsHtml();
 
       renderConsume();
+      renderPayCompose();
       renderCardBiz();
       renderRefundMeta();
       renderPerf();
       renderAuxCards();
+    }
+
+    const PAY_ICO = {
+      wx: '<svg viewBox="0 0 30 30"><rect width="30" height="30" rx="6" fill="#07C160"/><path d="M11.2 9.2c-3.6 0-6.5 2.4-6.5 5.3 0 1.7 1 3.2 2.6 4.2l-.6 2.1 2.4-1.2c.7.2 1.4.3 2.1.3.3 0 .5 0 .8-.1-.2-.5-.3-1-.3-1.6 0-3.1 2.9-5.6 6.5-5.6.2 0 .5 0 .7 0-0.7-2.4-3.5-4.4-7.7-4.4zm-2.7 3.4a.9.9 0 110-1.8.9.9 0 010 1.8zm5.3 0a.9.9 0 110-1.8.9.9 0 010 1.8z" fill="#fff"/><path d="M20.8 14.2c-3.1 0-5.6 2-5.6 4.5 0 2.5 2.5 4.5 5.6 4.5.6 0 1.2-.1 1.8-.3l2 1-.5-1.8c1.3-.8 2.1-2 2.1-3.4 0-2.5-2.5-4.5-5.4-4.5zm-2 2.8a.7.7 0 110-1.4.7.7 0 010 1.4zm4 0a.7.7 0 110-1.4.7.7 0 010 1.4z" fill="#fff"/></svg>',
+      ali: '<svg viewBox="0 0 30 30"><rect width="30" height="30" rx="6" fill="#1677FF"/><path d="M7 18.2c2.4 1.4 5.3 2.3 8.5 2.3 1.8 0 3.5-.3 5.1-.8-1.1-.9-2.5-1.9-4.1-2.7.6-1 1.1-2.1 1.4-3.3H9.8v-1.2h4.2V11h1.5v1.5h4.3v1.2h-1.1c-.3 1.4-.9 2.7-1.6 3.8 1.8.9 3.5 2.1 4.8 3.3v1.4c-1.9-1.4-4.1-2.6-6.6-3.3-1.4.7-3 1.2-4.7 1.5L7 18.2z" fill="#fff"/></svg>',
+      cash: '<svg viewBox="0 0 30 30"><rect width="30" height="30" rx="6" fill="#FA8C16"/><rect x="6" y="9" width="18" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="15" cy="15" r="3" fill="none" stroke="#fff" stroke-width="1.6"/></svg>',
+      bank: '<svg viewBox="0 0 30 30"><rect width="30" height="30" rx="6" fill="#722ED1"/><path d="M7 12l8-4 8 4v2H7v-2zm1 4h2v5H8v-5zm4 0h2v5h-2v-5zm4 0h2v5h-2v-5zm4 0h2v5h-2v-5zM7 22h16v1.5H7V22z" fill="#fff"/></svg>',
+      other: '<svg viewBox="0 0 30 30"><rect width="30" height="30" rx="6" fill="#8C8C8C"/><circle cx="9" cy="15" r="2" fill="#fff"/><circle cx="15" cy="15" r="2" fill="#fff"/><circle cx="21" cy="15" r="2" fill="#fff"/></svg>',
+    };
+
+    function renderPayCompose() {
+      const banner = $("#payWayBanner");
+      const panel = $("#panelOrder");
+      if (!banner) return;
+      if (!isUnpaidPending()) {
+        banner.classList.remove("show", "is-shake");
+        if (panel) panel.classList.remove("has-pay-banner");
+        return;
+      }
+      banner.classList.add("show");
+      if (panel) panel.classList.add("has-pay-banner");
+      const txt = $("#payWayTxt");
+      if (payComposeReady()) {
+        const parts = ui.payCompose.map((r) => `${r.name} ¥${Number(r.amount).toFixed(2)}`);
+        txt.textContent = parts.join(" · ");
+        txt.classList.remove("is-empty");
+      } else {
+        txt.textContent = "请选择支付方式";
+        txt.classList.add("is-empty");
+      }
+    }
+
+    function shakePayWayBanner() {
+      const banner = $("#payWayBanner");
+      if (!banner) return;
+      banner.classList.remove("is-shake");
+      void banner.offsetWidth;
+      banner.classList.add("is-shake");
+      setTimeout(() => banner.classList.remove("is-shake"), 450);
+    }
+
+    function syncPayClear(inp) {
+      const clear = inp.parentElement && inp.parentElement.querySelector(".clear");
+      if (!clear) return;
+      const n = parseFloat(inp.value) || 0;
+      clear.classList.toggle("show", n > 0);
+    }
+
+    function openPayMethodSheet() {
+      const due = dueAmount();
+      $("#payMethodTotal").innerHTML = `<small>¥</small>${due.toFixed(2)}`;
+      payDraft = {};
+      if (ui.payCompose) ui.payCompose.forEach((r) => { payDraft[r.name] = String(Number(r.amount).toFixed(2)); });
+      const vip = $("#payMethodVip");
+      const vipLine = $("#payMethodVipLine");
+      if (vip) vip.style.display = ui.guest ? "none" : "flex";
+      if (vipLine) vipLine.style.display = ui.guest ? "none" : "block";
+      $("#payMethodRows").innerHTML = PAY_METHOD_OPTS.map((o) => {
+        const v = payDraft[o.name] || "";
+        return `<div class="pm-row" data-pay="${esc(o.name)}">
+          <div class="ico">${PAY_ICO[o.ico] || ""}</div>
+          <div class="name">${esc(o.name)}</div>
+          <div class="edit-wrap">
+            <input type="text" inputmode="decimal" placeholder="0.00" value="${esc(v)}" data-pay-input="${esc(o.name)}" />
+            <button type="button" class="clear${v ? " show" : ""}" data-pay-clear="${esc(o.name)}" aria-label="清除">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none"><circle cx="12" cy="12" r="8" fill="#D8D8D8"/><path d="M9 9l6 6M15 9l-6 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>`;
+      }).join("");
+      $$("#payMethodRows [data-pay-input]").forEach((inp) => {
+        inp.oninput = () => syncPayClear(inp);
+        syncPayClear(inp);
+      });
+      $$("#payMethodRows [data-pay-clear]").forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const name = btn.getAttribute("data-pay-clear");
+          const inp = $(`#payMethodRows [data-pay-input="${CSS.escape(name)}"]`);
+          if (inp) { inp.value = ""; syncPayClear(inp); inp.focus(); }
+        };
+      });
+      $("#payMethodMask").classList.add("show");
+      $("#payMethodMask").setAttribute("aria-hidden", "false");
+    }
+
+    function closePayMethodSheet() {
+      $("#payMethodMask").classList.remove("show");
+      $("#payMethodMask").setAttribute("aria-hidden", "true");
+    }
+
+    function commitPayMethodSheet() {
+      const due = Math.round(dueAmount() * 100) / 100;
+      const rows = [];
+      $$("#payMethodRows [data-pay-input]").forEach((inp) => {
+        const n = Math.round((parseFloat(inp.value) || 0) * 100) / 100;
+        inp.classList.toggle("is-err", false);
+        if (n > 0) rows.push({ name: inp.getAttribute("data-pay-input"), amount: n });
+      });
+      const sum = Math.round(rows.reduce((s, r) => s + r.amount, 0) * 100) / 100;
+      if (sum > due) { toast("支付金额大于应收金额，无法完成支付"); return; }
+      if (sum < due) { toast("支付金额小于应收金额，无法完成支付"); return; }
+      ui.payCompose = rows;
+      closePayMethodSheet();
+      renderPayCompose();
+      toast("支付方式已保存");
     }
 
     function showPanel(name) {
@@ -2749,12 +3050,11 @@
         $$("#stateSeg button").forEach((b) => b.classList.remove("on"));
         // hasSign 默认 true；「无签名」辅助态可关
         ui.memHasStore = true; ui.memOtherCards = 0;
+        ui.payCompose = null;
         if (doc === "pending_paid") { ui.mode = "paid"; ui.handNo = "112"; ui.canConfirm = true; seedItems(); }
+        else if (doc === "pending_unpaid") { ui.mode = "unpaid"; ui.handNo = "112"; ui.canConfirm = true; seedItems(); ui.remark = "顾客小程序确认下单，待线下收款"; }
         else if (doc === "pending_paid_mix") { ui.mode = "paid"; ui.handNo = "112"; ui.canConfirm = true; seedMixPending(); }
-        else if (doc === "pending_unpaid") { ui.mode = "unpaid"; ui.handNo = "112"; ui.canConfirm = true; seedItems(); }
-        else if (doc === "pending_cancelled") {
-          ui.mode = "done"; ui.handNo = "112"; ui.canConfirm = false; seedItems();
-        } else if (doc === "quick") {
+        else if (doc === "quick") {
           ui.mode = "done"; ui.handNo = "112"; items = []; cardPurchase = null; contentMode = "quick";
           orderStaff = { id: "quick", name: "快捷开单", paid: PAID_LOCKED, assigned: [], people: [], stations: null };
         } else if (doc === "product") {
@@ -2807,7 +3107,9 @@
         if (params.get("embed") === "1" || window.__HOME_OD_EMBED === 1) {
           document.documentElement.classList.add("is-embed");
         }
-        applyDoc("pending_paid");
+        const bootDoc = params.get("doc") || window.__HOME_OD_DOC || "pending_paid";
+        applyDoc(bootDoc);
+        $$("#docSeg button").forEach((b) => b.classList.toggle("on", b.dataset.doc === bootDoc));
         const seq = params.get("seq") || window.__HOME_OD_SEQ || "";
         if (seq) {
           ui.handNo = String(seq).replace(/^#/, "");
@@ -2830,7 +3132,7 @@
       if (!on) {
         ui.guest = false; ui.noLog = false; ui.hasDebt = false; ui.hasSign = true; ui.canConfirm = true;
         ui.memHasStore = true; ui.memOtherCards = 0;
-        if (isPending()) ui.mode = ui.doc === "pending_unpaid" ? "unpaid" : "paid";
+        if (isPending()) ui.mode = isUnpaidPending() ? "unpaid" : "paid";
         if (!isRefundDoc() && !isVoidDoc() && !isCardDoc()) ui.handNo = "112";
         applyState(); return;
       }
@@ -2868,7 +3170,7 @@
       applyState();
     };
 
-    $("#app").addEventListener("click", (e) => {
+    $("#frame").addEventListener("click", (e) => {
       if (e.target.closest("#memberInfo.is-tap")) {
         openCustListFromOrder();
         return;
@@ -3067,14 +3369,24 @@
       if (isCancelledDoc()) { toast("已删除订单"); return; }
       if (isPending()) {
         if (!ui.canConfirm) return;
+        if (isUnpaidPending() && !payComposeReady()) {
+          toast("请选择支付方式");
+          shakePayWayBanner();
+          return;
+        }
         syncContentMode();
-        if (!items.length) toast(ui.mode === "unpaid" ? "已确认 → 项目·快捷并收款" : "已确认 → 离开待确认，进入项目·快捷");
-        else toast(ui.mode === "unpaid" ? "确认并收款 → 对应流水" : "已确认 → 离开待确认，进入对应流水");
+        if (!items.length) toast("已确认 → 离开待确认，进入项目·快捷");
+        else toast("已确认 → 离开待确认，进入对应流水");
         return;
       }
       if (ui.editMode) { commitEdit(); return; }
       if (ui.permPrint) toast("打印小票");
     };
+
+    $("#payWayBanner").onclick = () => { if (isUnpaidPending()) openPayMethodSheet(); };
+    $("#payMethodClose").onclick = () => closePayMethodSheet();
+    $("#payMethodConfirm").onclick = () => commitPayMethodSheet();
+    $("#payMethodMask").onclick = (e) => { if (e.target.id === "payMethodMask") closePayMethodSheet(); };
 
     $("#saveDialogNo").onclick = () => {
       $("#saveDialog").classList.remove("show");
@@ -3103,6 +3415,34 @@
         }
       });
     };
+
+    (function applyCapture() {
+      const cap = new URLSearchParams(location.search).get("capture");
+      if (!cap) return;
+      document.documentElement.classList.add("capture-mode");
+      document.documentElement.classList.add("is-embed");
+      if (cap === "detail-unpaid") {
+        applyDoc("pending_unpaid");
+        ui.payCompose = null;
+        renderPayCompose();
+        applyState();
+        return;
+      }
+      if (cap === "detail-unpaid-pay") {
+        applyDoc("pending_unpaid");
+        ui.payCompose = [{ name: "微信", amount: dueAmount() }];
+        renderPayCompose();
+        applyState();
+        return;
+      }
+      if (cap === "detail-pay-sheet") {
+        applyDoc("pending_unpaid");
+        ui.payCompose = null;
+        renderPayCompose();
+        applyState();
+        setTimeout(() => openPayMethodSheet(), 200);
+      }
+    })();
 
   </script>
 </body>

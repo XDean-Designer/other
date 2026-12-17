@@ -1,0 +1,25 @@
+{
+  "finishedAt": "2026-12-08T01:56:29.449Z",
+  "results": [
+    {
+      "capture": "brief-store",
+      "name": "简报-店铺营收卡",
+      "captureId": "da066192-2554-496a-8a41-e8ab8f720ff0",
+      "pageUrl": "http://127.0.0.1:8766/%E9%A6%96%E9%A1%B5%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=brief-store",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 6194
+    },
+    {
+      "capture": "brief-today",
+      "name": "简报-今日收入卡",
+      "captureId": "c7441f63-316c-4592-bc5a-bb16adc2ce95",
+      "pageUrl": "http://127.0.0.1:8766/%E9%A6%96%E9%A1%B5%E6%94%B9%E9%80%A0-%E6%96%B9%E6%A1%88%E5%8E%9F%E5%9E%8B.html?capture=brief-today",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 5835
+    }
+  ]
+}

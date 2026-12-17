@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>木子造型 · 两店连锁合并流程图</title>
+  <style>
+    :root {
+      --bg: #F7F7F7;
+      --card: #FFFFFF;
+      --ink: #333333;
+      --muted: #929292;
+      --border: #D7D7D5;
+      --brand: #F32F41;
+      --brand-soft: #FFF2F2;
+      --ok: #2F9B5F;
+      --ok-soft: #EAF7F0;
+      --radius: 12px;
+      --font: "Source Han Sans SC", "Source Han Sans CN", "Noto Sans SC", "PingFang SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    .head {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      margin-bottom: 16px;
+    }
+    .head h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .head .goal {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .head .why {
+      margin: 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .head .why strong { font-weight: 700; }
+    .notes {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .note {
+      background: var(--brand-soft);
+      border-left: 3px solid var(--brand);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .note strong { color: var(--brand); font-weight: 700; }
+    .flow { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+    .step {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 16px 14px;
+      position: relative;
+    }
+    .step-hd {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .step h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .step ul {
+      margin: 0;
+      padding: 0 0 0 18px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .step li { margin: 4px 0; }
+    .step .sub {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .arrow {
+      display: flex;
+      justify-content: center;
+      padding: 6px 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      user-select: none;
+    }
+    .diamond-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0 8px;
+    }
+    .diamond {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      max-width: 300px;
+    }
+    .branches {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+      max-width: 560px;
+    }
+    .branch {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .branch.yes { border-top: 3px solid var(--ok); }
+    .branch.no { border-top: 3px solid var(--brand); }
+    .branch .lab {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .branch.yes .lab { color: var(--ok); }
+    .branch.no .lab { color: var(--brand); }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tag {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .tag.warn {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+    }
+    .tag.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 600;
+    }
+    .foot {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+    @media (max-width: 480px) {
+      .branches { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="head">
+      <h1>木子造型 · 两店连锁合并</h1>
+      <p class="goal">目标：剑琅只开西路主店 + 万达分店；美管加 Excel 按店拆分后合并会员/卡账，再切收银。</p>
+      <p class="why"><strong>为什么：</strong>美管加租户里混着<strong>西路 + 已关门丽景/大润发 + 万达旧数据</strong>。万达现网以剑琅为准（美管加万达<strong>不导</strong>）；关店会员全部并入西路。老板要会员<strong>直接共享</strong>。消费记录后置。</p>
+    </header>
+
+    <div class="notes" aria-label="执行红线与本期边界">
+      <div class="note"><strong>本期边界：</strong>会员/卡账；<strong>不做消费记录</strong>；<strong>不导</strong>万达美管加；关店<strong>不建</strong>剑琅店。</div>
+      <div class="note"><strong>禁止：</strong>两边余额加总；冲突不自动取低/取高（关店 vs 西路重复时以西路为准）。</div>
+      <div class="note"><strong>共享：</strong>初始化即开并长期保持；两店会员直接互通。</div>
+    </div>
+
+    <div class="flow">
+      <section class="step">
+        <div class="step-hd"><span class="badge">1</span><h2>准备</h2></div>
+        <ul>
+          <li>主店 = <strong>上海西路新建坑位</strong>；分店 = <strong>万达迁入</strong></li>
+          <li>驻店远程导出美管加 <strong>会员 / 卡账 Excel</strong>（须含<strong>门店</strong>列；不含消费记录）</li>
+          <li><strong>按店拆分</strong>：西路 / 丽景 / 大润发 / 万达（万达切片<strong>不导</strong>）</li>
+          <li>备份西路旧剑琅、万达剑琅</li>
+          <li>和店里约好切换时机；<strong>不设冻结窗</strong></li>
+        </ul>
+        <div class="tag-row">
+          <span class="tag warn">消费记录本期不做</span>
+          <span class="tag warn">万达美管加不导</span>
+        </div>
+      </section>
+
+      <div class="arrow" aria-hidden="true">↓</div>
+
+      <section class="step">
+        <div class="step-hd"><span class="badge">2</span><h2>建连锁</h2></div>
+        <ul>
+          <li><strong>新建</strong>连锁主店：木子造型上海西路店</li>
+          <li>万达迁入为连锁分店（数据尽量原样保留）</li>
+          <li>初始化：以主店价目 / 卡模板向分店勾选；独有项补录</li>
+          <li><strong>开启并保持</strong>「同步他店顾客 / 客户信息共享」</li>
+        </ul>
+        <div class="tag-row">
+          <span class="tag ok">会员直接共享 · 不做隔离</span>
+          <span class="tag">旧独立店稍后停用</span>
+        </div>
+      </section>
+
+      <div class="arrow" aria-hidden="true">↓</div>
+
+      <section class="step">
+        <div class="step-hd"><span class="badge">3</span><h2>导入对齐</h2></div>
+        <ul>
+          <li><strong>T0a</strong> 美管加 · 西路 → 准绳，写入主店</li>
+          <li><strong>T0b</strong> 美管加 · 丽景 / 大润发 → <strong>全部</strong>并入西路（来源标注）；与西路重复时<strong>以西路为准</strong></li>
+          <li><strong>T1</strong> 西路 · 旧剑琅 → 补档；导完停用 / 只读</li>
+          <li><strong>T2</strong> 万达 · 剑琅 → 保留为主；与西路冲突进人工（不用美管加万达）</li>
+          <li>认人：手机号优先；无号 → 姓名 + 卡号可自动合</li>
+        </ul>
+        <p class="sub">只导会员/卡账。消费记录后置。不在剑琅建丽景/大润发店。</p>
+      </section>
+
+      <div class="arrow" aria-hidden="true">↓</div>
+
+      <section class="step">
+        <div class="step-hd"><span class="badge">4</span><h2>对账处理（全部人工）</h2></div>
+        <p class="sub" style="margin-top:0;margin-bottom:10px">对齐键：同人 + <strong>卡号 + 卡种</strong>。清单由导入工具导出（App 零改）。</p>
+
+        <div class="diamond-wrap">
+          <div class="diamond">同人 · 同卡号 · 同卡种<br />且单位一致？</div>
+          <div class="branches">
+            <div class="branch yes">
+              <div class="lab">是 → 进人工清单</div>
+              列出两源原值；人工勾选写入值（须留人与原因）。<strong>不</strong>自动取低/取高。
+            </div>
+            <div class="branch no">
+              <div class="lab">否 → 人工清单</div>
+              单位不一、缺卡号/卡种、仅有档案、异常等：整单人工，不自动落账。
+            </div>
+          </div>
+        </div>
+
+        <div class="tag-row">
+          <span class="tag warn">禁止两边加总</span>
+          <span class="tag warn">批完才落账</span>
+        </div>
+      </section>
+
+      <div class="arrow" aria-hidden="true">↓</div>
+
+      <section class="step">
+        <div class="step-hd"><span class="badge">5</span><h2>切换 · 交权</h2></div>
+        <ul>
+          <li>对账尽量做完（有未清也可先切）</li>
+          <li>西路停用美管加收银 → 只用<strong>剑琅主店</strong></li>
+          <li>交权给木子老板；确认<strong>共享已开</strong>；说明<strong>消费记录后置</strong></li>
+          <li>旧独立账号停用 / 只读</li>
+          <li>开业后有问题再处理，<strong>不设专门回访</strong></li>
+        </ul>
+        <div class="tag-row">
+          <span class="tag">无美管加停办冻结窗</span>
+          <span class="tag ok">会员共享常开</span>
+          <span class="tag warn">消费记录后置</span>
+          <span class="tag ok">交权完成 → 可开业</span>
+        </div>
+      </section>
+    </div>
+
+    <p class="foot">细则见《木子造型-上海西路连锁并入-PRD》v2.5 · 按店拆分 · 丽景/大润发并西路 · 万达美管加不导 · 2026-12-16</p>
+  </div>
+</body>
+</html>
