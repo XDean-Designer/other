@@ -1,0 +1,115 @@
+{
+  "finishedAt": "2026-12-17T09:34:42.956Z",
+  "results": [
+    {
+      "capture": "sel-single",
+      "name": "03 选择标签·独立标签",
+      "captureId": "28b061f7-0f65-4e95-92bc-75fc596f20b1",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=sel-single",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 7701
+    },
+    {
+      "capture": "sel-loading",
+      "name": "04 选择标签·AI分析中",
+      "captureId": "a0a02b8e-f3e6-4f13-ae84-e997de6238aa",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=sel-loading",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 7490
+    },
+    {
+      "capture": "sel-empty",
+      "name": "05 选择标签·空库",
+      "captureId": "f02bf517-bb79-442b-8634-02ea4229f48e",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=sel-empty",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 6673
+    },
+    {
+      "capture": "mg-group",
+      "name": "06 标签管理·分组",
+      "captureId": "4a664701-521b-44d8-bc63-e8a4f79d031e",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=mg-group",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 7901
+    },
+    {
+      "capture": "mg-single",
+      "name": "07 标签管理·独立",
+      "captureId": "8d1e0408-6c5b-4f5e-a29f-f2136dcc25c4",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=mg-single",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 6794
+    },
+    {
+      "capture": "starter",
+      "name": "08 空库·AI起步标签库",
+      "captureId": "b0e35124-ad5b-4ca9-a11f-af35a888933e",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=starter",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 6773
+    },
+    {
+      "capture": "sheet-create",
+      "name": "09 新建标签·AI名称推荐",
+      "captureId": "6de451ce-7268-4bd3-a70a-a65f8d95f82a",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=sheet-create",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 8099
+    },
+    {
+      "capture": "sheet-aicreate",
+      "name": "10 AI预填新建",
+      "captureId": "20782233-9429-4cea-bfc6-c5dcb247e05d",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=sheet-aicreate",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 8489
+    },
+    {
+      "capture": "sheet-edit",
+      "name": "11 编辑分组标签",
+      "captureId": "692599d7-de78-4af7-8bee-b6169f1b6c5b",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=sheet-edit",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 9352
+    },
+    {
+      "capture": "sheet-gv",
+      "name": "12 AI整理建议详情",
+      "captureId": "8f6b0ef1-a36c-46b7-ad59-59e18262a3b0",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=sheet-gv",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 8497
+    },
+    {
+      "capture": "alert-disable",
+      "name": "13 禁用确认",
+      "captureId": "8b7896ad-cc78-43aa-a4c7-a20f52da667e",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=alert-disable",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 9318
+    }
+  ]
+}

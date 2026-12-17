@@ -1,0 +1,25 @@
+{
+  "finishedAt": "2026-12-17T09:38:36.214Z",
+  "results": [
+    {
+      "capture": "sel-loading",
+      "name": "04 选择标签·AI分析中",
+      "captureId": "60e2b3d2-c8f8-438e-abc5-91207af95ae4",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=sel-loading",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 7339
+    },
+    {
+      "capture": "starter",
+      "name": "08 空库·AI起步标签库",
+      "captureId": "7d214284-b40a-413d-825b-ca52b324b8f2",
+      "pageUrl": "http://127.0.0.1:8765/会员标签库管理-prototype.html?capture=starter",
+      "ok": true,
+      "status": "submitted",
+      "http": 200,
+      "ms": 7035
+    }
+  ]
+}

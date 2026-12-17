@@ -86,7 +86,7 @@
     .seg.r i { transform: translateX(100%); }
     .seg button { position: relative; z-index: 1; border: 0; background: transparent; font-size: 14px; font-weight: 500; color: var(--label-2); cursor: pointer; }
     .seg button.on { font-weight: 600; color: var(--label); }
-    .search { height: 40px; border-radius: 20px; background: #fff; box-shadow: var(--shadow-card); display: flex; align-items: center; gap: 8px; padding: 0 14px; margin-bottom: 14px; }
+    .search { height: 40px; border-radius: 20px; background: #fff; box-shadow: none; display: flex; align-items: center; gap: 8px; padding: 0 14px; margin-bottom: 14px; }
     .search svg { width: 16px; height: 16px; stroke: #8E8E93; fill: none; stroke-width: 2.2; stroke-linecap: round; flex-shrink: 0; }
     .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 15px; font-family: inherit; color: var(--label); }
     .search input::placeholder { color: #A1A1A6; }
@@ -96,7 +96,7 @@
     .fbar {
       position: absolute; left: 16px; right: 16px; bottom: 26px; height: 64px; border-radius: 32px; z-index: 5;
       background: rgba(255,255,255,.94); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 10px 30px rgba(20,20,40,.14), 0 2px 6px rgba(20,20,40,.06);
+      box-shadow: 0 2px 6px rgba(20,20,40,.06);
       display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 22px;
     }
     .fbar .sum { flex: 1; min-width: 0; font-size: 12px; color: var(--label-3); line-height: 1.35; }
@@ -134,12 +134,64 @@
     .aiic { width: 30px; height: 30px; display: grid; place-items: center; flex-shrink: 0; color: var(--brand); font-size: 30px; line-height: 1; }
     .aiic.sm { width: 20px; height: 20px; font-size: 20px; }
     .aiic.lg { width: 64px; height: 64px; font-size: 64px; }
-    .aiic.pulse { animation: pulse 1.4s ease-in-out infinite; }
-    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    /* AI 小助手形象（SVG 动画）：圆脸 + 竖胶囊眼睛 + 彗星拖尾光环，参考发光圆环 agent 造型，配色换为品牌橙红 */
+    .agent { display: block; flex-shrink: 0; width: 48px; height: 48px; }
+    .agent.lg { width: 100px; height: 100px; }
+    .agent svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .agent .ag-glow, .agent .ag-float, .agent .ag-orbit, .agent .ag-eyes, .agent .ag-blink { transform-box: fill-box; transform-origin: center; }
+    .agent .ag-glow { animation: agGlow 3.2s ease-in-out infinite; }
+    .agent .ag-float { animation: agFloat 3.2s ease-in-out infinite; }
+    .agent .ag-orbit.a { animation: agSpin 5.2s linear infinite; }
+    .agent .ag-orbit.b { animation: agSpin 8s linear infinite reverse; }
+    .agent .ag-eyes { animation: agLook 7s ease-in-out infinite; }
+    .agent .ag-blink { animation: agBlink 3.6s ease-in-out infinite; }
+    .agent.think .ag-orbit.a { animation-duration: 1.6s; }
+    .agent.think .ag-orbit.b { animation-duration: 2.6s; }
+    .agent.think .ag-eyes { animation: agScan 1.5s ease-in-out infinite; }
+    .agent.lg .ag-float { animation-name: agFloatLg; }
+    @keyframes agSpin { to { transform: rotate(360deg); } }
+    @keyframes agFloat { 0%,100% { transform: translateY(1.5px); } 50% { transform: translateY(-1.5px); } }
+    @keyframes agFloatLg { 0%,100% { transform: translateY(2px) scale(1); } 50% { transform: translateY(-2.5px) scale(1.02); } }
+    @keyframes agGlow { 0%,100% { opacity: .55; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.06); } }
+    @keyframes agLook { 0%,22%,100% { transform: translate(0,0); } 30%,42% { transform: translate(-4.5px,-1px); } 52%,60% { transform: translate(0,0); } 68%,82% { transform: translate(4.5px,-1px); } 90% { transform: translate(0,0); } }
+    @keyframes agScan { 0%,100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+    @keyframes agBlink { 0%,90%,100% { transform: scaleY(1); } 94% { transform: scaleY(.12); } 97% { transform: scaleY(1); } }
+    @media (prefers-reduced-motion: reduce) { .agent * { animation: none !important; } }
     .ai-card { border-radius: 24px; background: linear-gradient(135deg, #FFEDEF 0%, #FFF1E4 100%); padding: 14px; margin-bottom: 4px; }
     .ai-head { display: flex; align-items: center; gap: 10px; }
     .ai-head .t { font-size: 15px; font-weight: 700; }
     .ai-head .s { font-size: 12px; color: var(--label-2); margin-top: 1px; }
+    /* 选标页标题栏：返回 chevron + 头像姓名（左），搜索 / 管理图标（右），无居中标题 */
+    .ptb.idb { grid-template-columns: 44px 1fr auto; align-items: center; }
+    .ptb.idb .who { display: flex; align-items: center; gap: 10px; min-width: 0; margin-left: -4px; }
+    .ptb.idb .avatar-sm { width: 36px; height: 36px; flex-shrink: 0; }
+    .ptb.idb .nm { font-size: 16px; line-height: 20px; font-weight: 600; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ptb.idb .acts { display: flex; align-items: center; padding-right: 6px; }
+    .ib { width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: grid; place-items: center; color: #333; cursor: pointer; }
+    .ib svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ib:active { opacity: .6; }
+    .ib.on { color: var(--brand); }
+    .ib.hidden { display: none; }
+    .srow { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .sel-tools .srow .search { flex: 1; min-width: 0; margin-bottom: 0; }
+    .srow .cancel { border: 0; background: transparent; padding: 0; font-size: 15px; color: var(--brand); cursor: pointer; flex-shrink: 0; }
+    #selBody .ai-card { border-radius: 16px; }
+    .ai-card.fold { padding: 12px 14px; margin-bottom: 12px; }
+    .ai-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+    .ai-chip { height: 30px; padding: 0 10px 0 12px; border: 0; border-radius: 15px; background: #fff; color: var(--brand); font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 1px 2px rgba(20,20,40,.04); }
+    .ai-chip .x { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2.8; stroke-linecap: round; opacity: .8; }
+    .ai-chip:active { transform: scale(.95); }
+    .chip.pulse { animation: aiPulse .9s ease-out .2s 1; }
+    @keyframes aiPulse { 0% { box-shadow: 0 0 0 0 rgba(243,47,65,.5); } 70% { box-shadow: 0 0 0 9px rgba(243,47,65,0); } 100% { box-shadow: 0 0 0 0 rgba(243,47,65,0); } }
+    .ai-head.sm .aiic { width: 28px; height: 28px; font-size: 28px; }
+    .ai-head.tgl { cursor: pointer; }
+    .ai-head.tgl .t { flex: 1; min-width: 0; font-size: 14px; }
+    .ai-more { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; font-size: 12px; color: var(--label-2); }
+    .ai-more svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transform: rotate(90deg); transition: transform .2s ease; }
+    .ai-card.open .ai-more svg { transform: rotate(-90deg); }
+    .sel-tools { flex-shrink: 0; padding: 8px 16px 0; }
+    .sel-tools .seg { margin: 0 0 10px; }
+    .sel-tools .search { margin-bottom: 10px; }
     .ai-rows { margin-top: 10px; }
     .ai-row { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 14px; margin-bottom: 8px; border-radius: 18px; background: #fff; cursor: pointer; animation: rowIn .38s ease both; box-shadow: 0 1px 2px rgba(20,20,40,.04); }
     @keyframes rowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -161,21 +213,20 @@
     .dot-live { width: 6px; height: 6px; border-radius: 50%; background: #34C759; box-shadow: 0 0 0 3px rgba(52,199,89,.18); }
 
     /* 治理建议 */
-    .gv-row { display: flex; align-items: center; gap: 10px; padding: 12px; margin-bottom: 8px; border-radius: 18px; background: #fff; animation: rowIn .38s ease both; }
-    .gv-ico { width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center; background: var(--brand-soft); }
-    .gv-ico svg { width: 18px; height: 18px; stroke: var(--brand); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .gv-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 10px 12px 10px 14px; margin-bottom: 8px; border: 0; border-radius: 16px; background: #fff; text-align: left; font-family: inherit; color: var(--label); cursor: pointer; animation: rowIn .38s ease both; transition: background .12s ease; }
+    .gv-row:last-child { margin-bottom: 0; }
+    .gv-row:active { background: #F4F5F7; }
     .gv-t { flex: 1; min-width: 0; }
-    .gv-t b { display: block; font-size: 13px; font-weight: 600; }
-    .gv-t span { display: block; font-size: 12px; color: var(--label-2); margin-top: 1px; line-height: 1.4; }
-    .gv-act { display: flex; flex-direction: column; align-items: stretch; gap: 2px; flex-shrink: 0; }
-    .pill-btn { height: 30px; padding: 0 15px; border-radius: 15px; border: 0; background: var(--brand); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .pill-btn:active { transform: scale(.96); }
-    .gv-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .gv-t b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gv-t span { display: block; font-size: 12px; color: var(--label-2); margin-top: 2px; }
+    .gv-row .chev { width: 16px; height: 16px; flex-shrink: 0; stroke: #C7C7CC; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .gv-detail { background: #fff; border-radius: 20px; box-shadow: var(--shadow-card); padding: 14px 16px; font-size: 14px; line-height: 1.6; color: var(--label-2); }
+    .gv-detail p { margin: 0; }
+    .gv-detail p + p { margin-top: 6px; }
+    .gv-detail .hl { display: block; font-size: 16px; font-weight: 600; color: var(--label); margin-bottom: 6px; }
     .srcb { font-style: normal; font-weight: 400; }
     .st-pill .srcb { background: rgba(255,255,255,.75); color: var(--cdeep); }
     .st-pill .tn { display: flex; align-items: center; gap: 6px; }
-    .ignore { border: 0; background: transparent; color: var(--label-3); font-size: 11px; cursor: pointer; padding: 3px 0 0; }
-
     /* ---------- 标签概览（数据可视化） ---------- */
     .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .stat { padding: 12px 14px 12px; border-radius: 20px; background: #fff; box-shadow: var(--shadow-card); }
@@ -203,14 +254,18 @@
     .lg-row b { font-weight: 600; }
 
     /* ---------- 空状态 / 起步库 ---------- */
-    .empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 70px 24px 24px; }
-    .empty .tile { width: 84px; height: 84px; border-radius: 50%; background: #fff; box-shadow: var(--shadow-card); display: grid; place-items: center; }
-    .empty .tile svg { width: 36px; height: 36px; stroke: #B8B8BE; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .empty .et { margin-top: 16px; font-size: 17px; font-weight: 600; }
+    .empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 90px 24px 24px; }
+    .empty .eic { display: block; width: 104px; height: 104px; }
+    .empty .et { margin-top: 16px; font-size: 17px; font-weight: 600; color: #8C8C91; }
     .empty .es { margin-top: 6px; font-size: 13px; color: var(--label-2); }
-    .empty .eb { margin-top: 22px; height: 48px; padding: 0 24px 0 12px; border: 0; border-radius: 24px; background: var(--brand); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .empty .eb { margin-top: 46px; height: 48px; padding: 0 24px 0 12px; border: 0; border-radius: 24px; background: var(--brand); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
     .empty .eb.plain { padding: 0 28px; }
-    .empty .el { margin-top: 12px; border: 0; background: transparent; color: var(--label-2); font-size: 14px; cursor: pointer; }
+    .empty .eb.ai { background: linear-gradient(135deg, #F32F41 0%, #FF8A3D 100%); padding: 0 28px 0 20px; min-width: 200px; justify-content: center; }
+    .empty .eb.ai .spk { width: 20px; height: 20px; flex-shrink: 0; fill: currentColor; color: #fff; }
+    /* 次级按钮：浅灰底 + 深色字，与主按钮同高同宽 */
+    .empty .el { margin-top: 12px; height: 48px; min-width: 200px; padding: 0 28px; border: 0; border-radius: 24px; background: #F0F1F4; color: var(--label); font-size: 16px; font-weight: 600; cursor: pointer; }
+    .empty .el:active { background: #E6E8EC; }
+    .fbar.hidden { display: none; }
     .hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 12px 16px; }
     .hero h2 { margin: 12px 0 4px; font-size: 20px; font-weight: 700; }
     .hero p { margin: 0; font-size: 12.5px; color: var(--label-2); line-height: 1.5; }
@@ -238,8 +293,8 @@
     .mname { font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .msub { font-size: 12px; color: var(--label-2); margin-top: 1px; }
     .mcard.off .mname { color: #7C7C84; }
-    .ebtn { height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: #fff; color: var(--cdeep); font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0; transition: transform .12s ease; }
-    .ebtn:active { transform: scale(.94); }
+    .mcard { cursor: pointer; }
+    .mcard:not(.dragging):not(.off):active { background: #FAFAFB; }
     .mcard .sw { width: 46px; height: 28px; border-radius: 14px; background: rgba(120,120,128,.32); }
     .mcard .sw::after { width: 24px; height: 24px; box-shadow: 0 2px 4px rgba(0,0,0,.18); }
     .mcard .sw.on { background: var(--cdeep); }
@@ -259,10 +314,8 @@
     .stage { width: 100%; max-height: 80%; background: var(--bg); border-radius: 28px 28px 0 0; display: flex; flex-direction: column; overflow: hidden; position: relative; transition: height .22s ease; animation: sheetUp .34s cubic-bezier(.2,.9,.3,1); }
     @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
     .grab { width: 36px; height: 5px; border-radius: 3px; background: rgba(60,60,67,.25); margin: 8px auto 0; flex-shrink: 0; }
-    .sheet-head { height: 52px; display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0; }
+    .sheet-head { height: 48px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .sheet-head .title { font-size: 17px; font-weight: 700; }
-    .sheet-head .x { position: absolute; right: 16px; top: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: #fff; box-shadow: var(--shadow-round); display: grid; place-items: center; cursor: pointer; }
-    .sheet-head .x svg { width: 12px; height: 12px; stroke: var(--label-2); stroke-width: 2.8; fill: none; stroke-linecap: round; }
     .scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 16px 16px; scrollbar-width: none; }
     .scroll::-webkit-scrollbar { display: none; }
     .sec-label { font-size: 13px; font-weight: 600; color: var(--label-2); margin: 18px 4px 8px; display: flex; justify-content: space-between; align-items: center; }
@@ -278,7 +331,8 @@
     .field { background: #fff; border-radius: 20px; box-shadow: var(--shadow-card); padding: 0 16px; position: relative; }
     .field input { width: 100%; height: 52px; border: 0; outline: 0; background: transparent; font-size: 17px; font-family: inherit; color: var(--label); padding-right: 48px; }
     .field input::placeholder { color: #C0C0C5; }
-    .field .cnt { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--label-3); pointer-events: none; }
+    .field .cnt { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--label-3); pointer-events: none; display: none; }
+    .field .cnt.show { display: block; }
     .ai-hint { margin-top: 10px; animation: rowIn .3s ease both; }
     .ai-hint .h { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--label-2); margin: 0 4px 8px; }
     .ai-hint .h .all { margin-left: auto; border: 0; background: transparent; color: var(--brand); font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -329,7 +383,7 @@
     @keyframes toastIn { from { transform: translate(-50%, 14px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
     .toast button { border: 0; background: transparent; color: #FF8A95; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0; }
 
-    /* ---------- 配色收敛（覆盖层）：中性色承载结构，品牌红只做强调；分组识别色仅作左侧 4px 色条 ---------- */
+    /* ---------- 配色收敛（覆盖层）：中性色承载结构，品牌红只做强调；选标页分组标题前统一为橙色 4px 竖条；管理页卡片不再使用色条 ---------- */
     .chip { background: #F4F5F7; color: var(--label); }
     .chip.on { background: var(--brand); color: #fff; }
     .chip.on.pk { background: var(--brand-soft); color: var(--brand); }
@@ -337,20 +391,18 @@
     .gcard .chip { background: #F4F5F7; color: var(--label); }
     .gcard .chip.on { background: var(--brand); color: #fff; }
     .gh .gn { color: var(--label); }
-    .gh .gn::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--chint, #D0D0D5); flex-shrink: 0; }
+    .gh .gn::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: #FF8A3D; flex-shrink: 0; }
     .gh .cnt { color: var(--brand); background: var(--brand-soft); }
     .dotc { display: none; }
+    .sel-tools:empty { display: none; }
     .srcb.low { color: #8A8A8E; background: #fff; box-shadow: 0 0 0 1px #D6D6DB inset; }
     .dchip { color: var(--label-2); background: #F2F2F5; }
     .st-pill, .mcard { background: #fff; box-shadow: var(--shadow-card); }
-    .st-pill::before, .mcard::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 4px; border-radius: 0 2px 2px 0; background: var(--chint, #D0D0D5); z-index: 1; }
-    .st-pill::before { display: none; }   /* 起步库为待启用清单，尚无分组识别色，避免整列彩条 */
+
     .st-pill .srcb { background: #F2F2F5; color: var(--label-2); }
     .st-pill .vals { color: var(--label-2); opacity: 1; }
-    .mcard .fillb { display: none; }   /* 占比已在副行文字中，去掉底色填充块以减少杂色 */
     .mcard.off { background: #F0F0F2; box-shadow: none; }
     .mic svg { stroke: #8C8C91; opacity: 1; }
-    .ebtn { background: #fff; color: var(--label); box-shadow: 0 0 0 1px #D9D9DE inset; }
     .mcard .sw.on { background: #34C759; }
     .mchip { background: #F4F5F7; }
     .type-card .tt { background: #F4F5F7; }
@@ -377,31 +429,39 @@
     html.capture-mode body { display: block; padding: 0; background: #fff; min-height: 0; }
     html.capture-mode, html.capture-mode body, html.capture-mode button, html.capture-mode input { font-family: "Noto Sans SC", sans-serif !important; }
     html.capture-mode *, html.capture-mode *::before, html.capture-mode *::after { animation: none !important; transition: none !important; }
+    /* 捕获时机器人停在完整正面帧：睁眼正视、不漂浮、光晕完整、光环 −60°（避免冻在眨眼消失帧） */
+    html.capture-mode .agent .ag-blink { transform: scaleY(1) !important; }
+    html.capture-mode .agent .ag-eyes { transform: none !important; }
+    html.capture-mode .agent .ag-float { transform: none !important; }
+    html.capture-mode .agent .ag-glow { opacity: 1 !important; transform: scale(1) !important; }
+    html.capture-mode .agent .ag-orbit.a { transform: rotate(-60deg) !important; }
+    html.capture-mode .agent .ag-orbit.b { transform: none !important; }
     html.capture-mode .demo-nav, html.capture-mode .ref-panel, html.capture-mode .home-ind, html.capture-mode .toast { display: none !important; }
-    html.capture-mode .device { width: 390px; height: auto; border-radius: 0; box-shadow: none; overflow: visible; background: #fff; }
-    html.capture-mode .page { position: relative; inset: auto; height: auto; }
+    /* 标准画面 390×844：高度至少 844，内容超出再向下增高；底栏在短页面贴底（距底 26），长页面跟在内容后 */
+    html.capture-mode .device { width: 390px; height: auto; min-height: 844px; display: flex; flex-direction: column; border-radius: 0; box-shadow: none; overflow: visible; background: #fff; }
+    html.capture-mode .page { position: relative; inset: auto; height: auto; flex: 1 0 auto; }
     html.capture-mode .page.on { display: flex; }
-    html.capture-mode .body { flex: none; overflow: visible; padding-bottom: 20px; }
-    html.capture-mode .fbar { position: relative; left: auto; right: auto; bottom: auto; margin: 4px 16px 34px; }
+    html.capture-mode .body { flex: 1 0 auto; overflow: visible; padding-bottom: 20px; }
+    html.capture-mode .fbar { position: relative; left: auto; right: auto; bottom: auto; margin: 0 16px 26px; }
     html.capture-mode .page-scrim:not(.open), html.capture-mode .sheet-mask:not(.open), html.capture-mode .alert-mask:not(.open) { display: none !important; }
     html.capture-mode .aimask { background: none; -webkit-mask: none; mask: none; }
     html.capture-mode .aimask svg { display: block; width: 100%; height: 100%; fill: currentColor; }
     html.capture-mode .ai-head .aiic .aimask, html.capture-mode .aiic.lg .aimask { background: none; }
     html.capture-mode .ai-head .aiic .aimask svg, html.capture-mode .aiic.lg .aimask svg { fill: url(#aiGrad); }
-    /* 只导出弹层本体：隐藏页面，去遮罩，高度贴合内容 */
-    html.cap-sheet .page, html.cap-alert .page { display: none !important; }
-    html.cap-sheet .device { background: #fff; }
-    html.cap-sheet .page-scrim { position: static; background: none; display: flex; }
-    html.cap-sheet .stage { height: auto !important; max-height: none; }
-    html.cap-sheet .stage .scroll { flex: 0 0 auto; overflow: visible; }
-    html.cap-alert .device { background: #F7F7F7; }
-    html.cap-alert .alert-mask { position: static; background: none; padding: 24px 0; }
+    /* 弹层画面：真实场景 390×844（底层页面 + 半透明遮罩 + sheet 贴底 / 弹窗居中），底层页面超出部分裁切 */
+    html.cap-sheet .device, html.cap-alert .device { height: 844px; min-height: 0; overflow: hidden; display: block; position: relative; }
+    html.cap-sheet .page, html.cap-alert .page { position: absolute; inset: 0; height: auto; }
+    html.cap-sheet .body, html.cap-alert .body { flex: 1; min-height: 0; overflow: hidden; padding-bottom: 120px; }
+    html.cap-sheet .fbar, html.cap-alert .fbar { position: absolute; left: 16px; right: 16px; bottom: 26px; margin: 0; }
     html.cap-alert .alert { backdrop-filter: none; background: #fff; }
   </style>
   <script>if (/[?&]capture=/.test(location.search)) document.documentElement.classList.add("capture-mode");</script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="aiGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F32F41"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="aiGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F32F41"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient>
+<radialGradient id="agGlow" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#FF6A4A" stop-opacity=".28"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></radialGradient>
+<linearGradient id="agFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFEFE8"/></linearGradient>
+<linearGradient id="agEye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF5A4F"/><stop offset="1" stop-color="#F32F41"/></linearGradient></defs></svg>
   <aside class="demo-nav" aria-label="演示状态">
     <div class="nav-group">
       <div class="nav-title">画面</div>
@@ -454,14 +514,15 @@
     <!-- 选择标签 -->
     <section class="page" id="pg-select">
       <div class="statusbar"><span>9:41</span><i class="island"></i><span class="sb-r" data-sb></span></div>
-      <header class="ptb">
+      <header class="ptb idb">
         <button class="back" type="button" onclick="go('detail')" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <h1 class="title">选择标签</h1>
-        <button type="button" class="action" id="manageBtn" onclick="openManage()" aria-label="管理标签库"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg>管理</button>
+        <div class="who"><span class="avatar-sm" role="img" aria-label="林小姐头像"></span><div class="wt"><div class="nm">林小姐</div></div></div>
+        <div class="acts">
+          <button type="button" class="ib" id="searchBtn" onclick="toggleSearch()" aria-label="搜索标签"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+          <button type="button" class="ib" id="manageBtn" onclick="openManage()" aria-label="管理标签库"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></svg></button>
+        </div>
       </header>
-      <div class="head">
-        <div class="cust"><span class="avatar-sm" role="img" aria-label="林小姐头像"></span><span>为 <b>林小姐</b> 选择</span></div>
-      </div>
+      <div class="sel-tools" id="selTools"></div>
       <div class="body" id="selBody"></div>
       <div class="fbar"><div class="sum" id="selSum"></div><button type="button" class="btn" onclick="saveSelect()">保存</button></div>
     </section>
@@ -474,6 +535,7 @@
         <h1 class="title">标签管理</h1>
         <span></span>
       </header>
+      <div class="sel-tools" id="mTools"></div>
       <div class="body" id="mBody"></div>
       <div class="fbar fab" id="mBar"></div>
     </section>
@@ -484,7 +546,6 @@
         <div class="grab"></div>
         <header class="sheet-head">
           <div class="title" id="sheetTitle">新建标签</div>
-          <button class="x" type="button" onclick="closeSheet()" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
         </header>
         <div class="scroll" id="sheetScroll"></div>
         <div class="sheet-bar" id="sheetBar">
@@ -511,11 +572,6 @@
     <div class="ref-item"><div class="pt">标签组、标签值可排序</div><div class="src"><span class="ref-tag">有赞美业/CRM</span></div></div>
     <div class="ref-item"><div class="pt">空库给出引导，无权限仅提示暂无标签</div><div class="src"><span class="ref-tag">竞品共性</span></div><div class="dt">优秀做法：空库有引导</div></div>
     <div class="ref-item"><div class="pt">建库权限与打标权限分开，普通员工只打标</div><div class="src"><span class="ref-tag">有赞美业/CRM</span><span class="ref-tag">企微 SCRM</span></div><div class="dt">避免随手新建产生脏数据</div></div>
-    <h3>明确未采用（二期）</h3>
-    <div class="ref-item"><div class="pt">规则自动打标 / 撕标</div><div class="src"><span class="ref-tag n">有赞</span><span class="ref-tag n">银豹 CDP</span></div></div>
-    <div class="ref-item"><div class="pt">企微标签双向同步</div><div class="src"><span class="ref-tag n">有赞</span><span class="ref-tag n">银豹 CDP</span><span class="ref-tag n">企微 SCRM</span></div></div>
-    <div class="ref-item"><div class="pt">打标日志</div><div class="src"><span class="ref-tag n">有赞</span></div></div>
-    <div class="ref-item"><div class="pt">RFM / 经营分层</div><div class="src"><span class="ref-tag n">博卡</span><span class="ref-tag n">美管加</span><span class="ref-tag n">睿美云</span></div></div>
     <h3>新增设计（无竞品参考）</h3>
     <div class="ref-item"><div class="pt">AI 后台分析服务日志、消费、预约、备注，进入页面时预选标签并给出依据</div></div>
     <div class="ref-item"><div class="pt">空库时 AI 生成起步标签库，一键启用</div></div>
@@ -536,14 +592,33 @@
     const CHECK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
     /* 标签胶囊左侧的 AI 推荐标识：Figma「AI Icons」节点 10:2890（双星闪光），源文件 assets/ai-sparkle.svg，颜色随 currentColor */
     const SPARK = `<svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M7.47972 11.4797L9.02566 6.84189H9.97434L11.5203 11.4797L16.1581 13.0257V13.9743L11.5203 15.5203L9.97434 20.1581H9.02566L7.47972 15.5203L2.84189 13.9743V13.0257L7.47972 11.4797Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M16.2297 5.22972L17.0257 2.84189H17.9743L18.7703 5.22972L21.1581 6.02566V6.97434L18.7703 7.77028L17.9743 10.1581H17.0257L16.2297 7.77029L13.8419 6.97434V6.02566L16.2297 5.22972Z"/></svg>`;
+    // AI 小助手形象：光环（彗星拖尾，品牌橙红）+ 圆脸 + 竖胶囊眼睛（张望 / 眨眼）+ 腮红
+    const AGENT = (cls) => `<span class="agent ${cls || ""}" aria-hidden="true"><svg viewBox="0 0 100 100">
+      <circle class="ag-glow" cx="50" cy="50" r="48" fill="url(#agGlow)"/>
+      <g class="ag-float">
+        <circle cx="50" cy="50" r="36" fill="none" stroke="#FF6A4A" stroke-opacity=".1" stroke-width="6"/>
+        <g class="ag-orbit b"><circle cx="50" cy="50" r="33" fill="none" stroke="#FF8A3D" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="70 137.4" transform="rotate(-70 50 50)"/></g>
+        <g class="ag-orbit a" style="transform:rotate(-60deg)">
+          <circle cx="50" cy="50" r="36" fill="none" stroke="#FFB070" stroke-opacity=".28" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="150 76.2"/>
+          <circle cx="50" cy="50" r="36" fill="none" stroke="#FF6A4A" stroke-opacity=".6" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="90 136.2" stroke-dashoffset="-60"/>
+          <circle cx="50" cy="50" r="36" fill="none" stroke="#F32F41" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="34 192.2" stroke-dashoffset="-116"/>
+        </g>
+        <circle cx="50" cy="50" r="30" fill="url(#agFace)" stroke="#FFD9CE" stroke-width="1"/>
+        <ellipse cx="33" cy="57" rx="5" ry="3" fill="#FF7A7A" fill-opacity=".32"/>
+        <ellipse cx="67" cy="57" rx="5" ry="3" fill="#FF7A7A" fill-opacity=".32"/>
+        <g class="ag-eyes"><g class="ag-blink">
+          <rect x="39" y="41" width="7" height="17" rx="3.5" fill="url(#agEye)"/>
+          <rect x="54" y="41" width="7" height="17" rx="3.5" fill="url(#agEye)"/>
+        </g></g>
+      </g>
+    </svg></span>`;
+    // 空态图标：浅灰「面性 + 线性」错位叠影标签（后面一枚面性填充，前面一枚线性描边，不加底、不加阴影）
+    const EMPTY_ICON = `<svg class="eic" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+      <g transform="translate(31 29)"><path d="M9 36V15a6 6 0 0 1 6-6h21l27 27-27 27-27-27z" fill="#E7E9ED"/></g>
+      <g transform="translate(21 21)"><path d="M9 36V15a6 6 0 0 1 6-6h21l27 27-27 27-27-27z" fill="#fff" stroke="#C4C8CF" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="24" r="4.5" fill="#C4C8CF"/></g></svg>`;
     const AIC = (cls) => `<span class="aiic ${cls || ""}" aria-hidden="true"><i class="aimask"></i></span>`;
     const L_FOLDER = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`;
     const L_TAG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.4"/></svg>`;
-    const GV_ICON = {
-      merge: `<svg viewBox="0 0 24 24"><path d="M6 4v5a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v3M6 4l-2 2M6 4l2 2M18 20l-2-2M18 20l2-2"/></svg>`,
-      disable: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6.5 6.5l11 11"/></svg>`,
-      create: `<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>`
-    };
     const PLUS_W = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
     const UP = `<svg viewBox="0 0 12 12"><path d="M6 1.5l4.5 6h-9z"/></svg>`;
     document.querySelectorAll("[data-sb]").forEach(el => el.innerHTML = SB_ICON);
@@ -558,8 +633,8 @@
       { bg: "#E9E5FF", fill: "#D6CEFF", deep: "#7461E0" },
       { bg: "#D9F5F4", fill: "#BDEBEA", deep: "#17A09E" }
     ];
-    /* 配色收敛：卡片/标签统一中性色；分组仅保留一个「识别色」(--chint) 用于卡片左侧 4px 色条，其余色彩只留给品牌红（强调/选中/AI） */
-    const cvars = c => `--chint:${PAL[c % 7].deep}`;
+    /* 配色收敛：卡片/标签统一中性色，其余色彩只留给品牌红（强调/选中/AI）；不再按分组区分颜色 */
+    const cvars = () => "";
     const DONUT_RAMP = ["#F32F41", "#F5636F", "#F8939B", "#FBBFC4", "#FDDDE0"];   /* 环形图：品牌红明度阶梯 */
     const nextColor = pool => (pool.reduce((m, x) => Math.max(m, x.c === undefined ? -1 : x.c), -1) + 1) % 7;
 
@@ -592,11 +667,15 @@
       { key: "s:s3", reason: "首单来自团购套餐，把握较低，未预选", src: ["消费记录"], pre: false, low: true }
     ];
     const GV_SEED = () => ([
-      { id: "a1", tab: "single", kind: "merge", title: "合并相似标签", text: "「头皮敏感」与「敏感头皮」含义相近", meta: ["涉及 10 位顾客", "语义相似 92%"] },
-      { id: "a2", tab: "single", kind: "disable", title: "建议禁用", text: "「团购来源」近期没有新增打标", meta: ["近 90 天新增 0", "存量 5 位顾客"] },
-      { id: "a3", tab: "single", kind: "create", title: "建议新建", text: "服务日志里反复出现「怕烫」", meta: ["近 30 天 18 次", "覆盖 12 位顾客"],
+      { id: "a1", tab: "single", kind: "merge", line: "合并「头皮敏感」→「敏感头皮」", sub: "涉及 10 人", sheetTitle: "合并相似标签", act: "合并",
+        detail: ["「头皮敏感」与「敏感头皮」含义相近（语义相似 92%）。", "涉及 10 位顾客；合并后无法拆分。"] },
+      { id: "a2", tab: "single", kind: "disable", line: "禁用「团购来源」", sub: "近 90 天无新增", sheetTitle: "禁用标签", act: "禁用",
+        detail: ["近 90 天新增打标 0 次，存量 5 人。", "禁用后，该标签在选择标签、顾客详情和筛选中不再显示，已打标数据保留，可随时启用。"] },
+      { id: "a3", tab: "single", kind: "create", line: "新建「怕烫」", sub: "服务日志出现 18 次", sheetTitle: "新建标签", act: "新建",
+        detail: ["近 30 天服务日志出现 18 次，覆盖 12 位顾客。"],
         preset: { type: "single", name: "怕烫", values: [], note: "已根据服务日志预填名称，确认后保存即可。" } },
-      { id: "a4", tab: "group", kind: "create", title: "建议新建分组", text: "不少顾客有烫染消费，可按烫染频率分组", meta: ["42 位顾客有烫染消费", "近 90 天"],
+      { id: "a4", tab: "group", kind: "create", line: "新建分组「烫染频率」", sub: "42 人有烫染消费", sheetTitle: "新建分组标签", act: "新建",
+        detail: ["42 位顾客近 90 天有烫染消费，可按烫染频率分组。", "预填标签值：3个月内、半年内、一年以上。"],
         preset: { type: "group", name: "烫染频率", values: ["3个月内", "半年内", "一年以上"], note: "已根据消费记录预填名称和标签值，确认后保存即可。" } }
     ]);
     const STARTER = [
@@ -618,7 +697,8 @@
       screen: "select", selTab: "group", mTab: "group", hasEdit: true, query: "",
       custManual: ["v:v1", "s:s1", "v:v7"],
       aiOn: true, draft: [], aiMode: "ready", aiPhase: "ready", aiRejected: new Set(),
-      gv: GV_SEED(), starterOff: new Set(), sheet: null, vs: null, confirm: null
+      gv: GV_SEED(), starterOff: new Set(), sheet: null, vs: null, confirm: null,
+      manualEmpty: false
     };
 
     /* ---------- 工具 ---------- */
@@ -661,14 +741,14 @@
     }
     let aiTimer = null;
     function openSelect() {
-      S.draft = S.custManual.slice(); S.query = ""; S.aiRejected = new Set(); S.selTab = "group";
+      S.draft = S.custManual.slice(); S.query = ""; S.aiRejected = new Set(); S.selTab = "group"; S.aiOpen = false; S.searchOpen = false;
       clearTimeout(aiTimer);
       if (S.aiOn && S.aiMode === "ready") {
         S.aiPhase = "loading";
         aiTimer = setTimeout(() => {
           S.aiPhase = "ready";
           aiList().filter(x => x.pre).forEach(x => { if (!S.draft.includes(x.key)) S.draft.push(x.key); });
-          S.aiAnim = true;
+          S.aiAnim = true; S.aiPulse = true;
           if (S.screen === "select") renderSelect();
         }, document.documentElement.classList.contains("capture-mode") ? 0 : 1100);
       } else S.aiPhase = S.aiOn ? S.aiMode : "none";
@@ -678,12 +758,18 @@
 
     /* ---------- 选择标签页 ---------- */
     function setSelTab(t) { S.selTab = t; renderSelect(); }
+    function toggleSearch() {
+      S.searchOpen = !S.searchOpen;
+      if (!S.searchOpen) S.query = "";
+      renderSelect();
+      if (S.searchOpen) { const i = $("#selSearch"); if (i) i.focus(); }
+    }
     function onSearch(v) { S.query = v.trim(); renderSelect(true); }
     function aiCardHtml() {
       if (!S.aiOn) return "";
       const list = aiList();
       if (S.aiPhase === "loading") {
-        return `<div class="ai-card"><div class="ai-head">${AIC("pulse")}<div><div class="t">AI 正在分析</div><div class="s">服务日志、消费记录、预约和顾客备注</div></div></div>
+        return `<div class="ai-card"><div class="ai-head">${AGENT("think")}<div><div class="t">AI 正在分析</div><div class="s">服务日志、消费记录、预约和顾客备注</div></div></div>
           <div class="skel-box"><div class="skel" style="width:88%"></div><div class="skel" style="width:68%"></div><div class="skel" style="width:78%"></div></div></div>`;
       }
       if (S.aiPhase === "none" || !list.length) {
@@ -693,10 +779,14 @@
       const rows = list.map((x, i) => `<div class="ai-row" style="${cvars(x.c)};animation-delay:${S.aiAnim ? i * 80 : 0}ms" onclick="togglePick('${x.key}')">
           <div style="flex:1;min-width:0"><div class="tn">${esc(x.name)}</div><div class="why">${esc(x.reason)}</div></div>
           <div class="ck ${S.draft.includes(x.key) ? "on" : ""}">${CHECK}</div></div>`).join("");
-      return `<div class="ai-card">
-        <div class="ai-head">${AIC()}<div><div class="t">已为林小姐预选 ${sel} 个标签</div></div></div>
-        <div class="ai-rows">${rows}</div></div>`;
+      const chips = list.filter(x => S.draft.includes(x.key));
+      const chipRow = !S.aiOpen && chips.length ? `<div class="ai-chips">` + chips.map(x => `<button type="button" class="ai-chip" onclick="togglePick('${x.key}')" aria-label="取消 ${esc(x.name)}">${esc(x.name)}${CLOSE_X}</button>`).join("") + `</div>` : "";
+      return `<div class="ai-card fold ${S.aiOpen ? "open" : ""}">
+        <div class="ai-head sm tgl" onclick="toggleAiOpen()">${AIC()}<div class="t">${sel ? `AI 已为林小姐预选 ${sel} 个标签` : "AI 预选的标签已全部取消"}</div><span class="ai-more">${S.aiOpen ? "收起" : "展开查看"}${CHEV}</span></div>
+        ${chipRow}${S.aiOpen ? `<div class="ai-rows">${rows}</div>` : ""}</div>`;
     }
+
+    function toggleAiOpen() { S.aiOpen = !S.aiOpen; S.aiAnim = S.aiOpen; renderSelect(); }
     function renderSelect(fromSearch) {
       $("#manageBtn").classList.toggle("hidden", !S.hasEdit);
       const q = S.query, aiKeys = new Set(aiList().map(x => x.key));
@@ -708,7 +798,7 @@
           if (!vals.length) return;
           hasAny = true;
           const cnt = g.values.filter(v => S.draft.includes("v:" + v.id)).length;
-          list += `<div class="gcard" style="${cvars(g.c)}"><div class="gh"><span class="gn">${esc(g.name)}</span>${cnt ? `<span class="cnt">已选 ${cnt}</span>` : ""}</div><div class="chips">` +
+          list += `<div class="gcard" style="${cvars(g.c)}"><div class="gh"><span class="gn">${esc(g.name)}</span></div><div class="chips">` +
             vals.map(v => chipHtml("v:" + v.id, v.name, g.c, aiKeys)).join("") + `</div></div>`;
         });
       } else {
@@ -719,8 +809,8 @@
         if (q) list = `<div class="empty" style="padding-top:40px"><div class="et">没有找到相关标签</div></div>`;
         else {
           const noLib = libEmpty();
-          list = `<div class="empty" style="padding-top:36px"><div class="tile">${L_TAG}</div><div class="et">${noLib && !S.hasEdit ? "暂无标签" : "还没有标签"}</div>` +
-            (S.hasEdit ? (noLib && S.aiOn ? `<div class="es">让 AI 根据门店类型生成一套起步标签</div><button type="button" class="eb" onclick="goStarter()"><span class="aiic sm" style="color:#fff"><i class="aimask"></i></span>生成起步标签库</button><button type="button" class="el" onclick="goCreate()">手动新建</button>`
+          list = `<div class="empty">${EMPTY_ICON}<div class="et">${noLib && !S.hasEdit ? "暂无标签" : "还没有标签"}</div>` +
+            (S.hasEdit ? (noLib && S.aiOn ? `<button type="button" class="eb ai" onclick="goStarter()">${SPARK}生成起步标签库</button><button type="button" class="el" onclick="goCreate()">手动新建</button>`
               : noLib ? `<button type="button" class="eb plain" onclick="goCreate()">新建标签</button>`
               : `<button type="button" class="eb plain" onclick="goCreate()">去新建</button>`) : "") + `</div>`;
         }
@@ -729,17 +819,22 @@
       const pickedHtml = picked.length ? `<div class="card picked"><div class="pt">已选择</div><div class="chips">` +
         picked.map(r => `<button type="button" class="chip on pk" onclick="togglePick('${r.key}')">${esc(r.name)}${CLOSE_X}</button>`).join("") + `</div></div>` : "";
       const body = $("#selBody"), keep = body.scrollTop;
-      body.innerHTML = (!q && !libEmpty() ? aiCardHtml() : "") +
+      body.innerHTML = (!q && !libEmpty() ? aiCardHtml() : "") + list + pickedHtml;
+      const tools = $("#selTools"), hadFocus = document.activeElement && document.activeElement.id === "selSearch";
+      if (!(fromSearch && tools.firstChild)) tools.innerHTML =
         `<div class="${S.selTab === "single" ? "seg r" : "seg"}"><i></i><button type="button" class="${S.selTab === "group" ? "on" : ""}" onclick="setSelTab('group')">分组标签</button><button type="button" class="${S.selTab === "single" ? "on" : ""}" onclick="setSelTab('single')">独立标签</button></div>
-         <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="selSearch" type="text" placeholder="搜索标签名称或标签值" value="${esc(S.query)}" oninput="onSearch(this.value)" /></div>` +
-        list + pickedHtml;
-      body.scrollTop = keep; S.aiAnim = false;
-      if (fromSearch) { const i = $("#selSearch"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+         ${S.searchOpen ? `<div class="srow"><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="selSearch" type="text" placeholder="搜索标签名称或标签值" value="${esc(S.query)}" oninput="onSearch(this.value)" /></div><button type="button" class="cancel" onclick="toggleSearch()">取消</button></div>` : ""}`;
+      $("#searchBtn").classList.toggle("on", !!S.searchOpen);
+      body.scrollTop = keep; S.aiAnim = false; S.aiPulse = false;
+      if (fromSearch && hadFocus) { const i = $("#selSearch"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
       const n = picked.length, aiN = aiList().filter(x => S.draft.includes(x.key)).length;
-      $("#selSum").innerHTML = `<b>已选 ${n} 个</b>${aiN ? `含 AI 预选 ${aiN}` : "手动选择"}`;    }
+      $("#selSum").innerHTML = `<b>已选 ${n} 个</b>${aiN ? `含 AI 预选 ${aiN}` : "手动选择"}`;
+      /* 空态（当前 Tab 无可选标签且非搜索无结果）：不展示底部「已选/保存」浮动栏 */
+      document.querySelector("#device .fbar:not(.fab)")?.classList.toggle("hidden", !hasAny && !q);
+    }
     function chipHtml(key, name, c, aiKeys) {
       const on = S.draft.includes(key), isAi = aiKeys.has(key);
-      return `<button type="button" class="chip ${on ? "on" : ""}" style="${cvars(c)}" onclick="togglePick('${key}')">${isAi ? SPARK : ""}${esc(name)}</button>`;
+      return `<button type="button" class="chip ${on ? "on" : ""}${on && isAi && S.aiPulse ? " pulse" : ""}" style="${cvars(c)}" onclick="togglePick('${key}')">${isAi ? SPARK : ""}${esc(name)}</button>`;
     }
     function togglePick(key) {
       const i = S.draft.indexOf(key);
@@ -751,10 +846,11 @@
       const hidden = S.custManual.filter(k => { const r = resolveTag(k); return r && !r.visible; });
       const shown = S.draft.filter(k => { const r = resolveTag(k); return r && r.visible; });
       S.custManual = shown.concat(hidden);
-      go("detail"); toast(S.aiOn ? "已保存，AI 已记住你的选择" : "已保存");
+      const aiKept = S.aiOn ? shown.filter(k => AI_SUGG.some(a => a.key === k)).length : 0;
+      go("detail"); toast(`已保存 ${shown.length} 个标签${aiKept ? `（含 AI 预选 ${aiKept} 个）` : ""}`);
     }
-    function goCreate() { S.mTab = S.selTab; go("manage"); openSheet("create"); }
-    function goStarter() { S.mTab = S.selTab; go("manage"); }
+    function goCreate() { S.mTab = S.selTab; S.manualEmpty = true; go("manage"); openSheet("create"); }
+    function goStarter() { S.mTab = S.selTab; S.manualEmpty = false; go("manage"); }
 
     /* ---------- 标签管理页 ---------- */
     function setManageTab(t) { S.mTab = t; renderManage(); }
@@ -763,7 +859,7 @@
           <span class="mic">${it.type === "group" ? L_FOLDER : L_TAG}</span>
           <div class="mtx"><div class="tn">${esc(it.name)}<em class="srcb ${it.basis === "行业通用" ? "" : "ev"}">${esc(it.basis)}</em></div>${it.type === "group" ? `<div class="vals">${it.values.map(esc).join(" · ")}</div>` : `<div class="vals">独立标签</div>`}</div>
           <div class="ck ${S.starterOff.has(i) ? "" : "on"}">${CHECK}</div></div>`).join("");
-      return `<div class="hero">${AIC("lg pulse")}<h2>AI 为你的门店准备了起步标签库</h2><p>根据门店类型（美发）和近 90 天服务日志生成<br>点右侧圆圈可取消不需要的</p></div>${rows}
+      return `<div class="hero">${AGENT("lg")}<h2>AI 为你的门店准备了起步标签库</h2><p>根据门店类型（美发）和近 90 天服务日志生成<br>点右侧圆圈可取消不需要的</p></div>${rows}
         <button type="button" class="link-btn" onclick="openSheet('create')">不用了，手动新建</button>`;
     }
     function toggleStarter(i) { S.starterOff.has(i) ? S.starterOff.delete(i) : S.starterOff.add(i); renderManage(); }
@@ -783,7 +879,7 @@
       segs.push({ name: "独立标签", n: sUsed, c: 4 });
       const total = segs.reduce((n, s) => n + s.n, 0) || 1;
       DONUT_DATA = segs.filter(s => s.n > 0);
-      const legend = segs.filter(s => s.n > 0).map((s, i) => `<div class="lg-row"><i style="background:${DONUT_RAMP[i % DONUT_RAMP.length]}"></i><span>${esc(s.name)}</span><b>${Math.round(s.n / total * 100)}%</b></div>`).join("");
+      const legend = segs.filter(s => s.n > 0).map((s, i) => `<div class="lg-row"><i style="background:${DONUT_RAMP[i % DONUT_RAMP.length]}"></i><span>${esc(s.name)}</span><b>${s.n} 人</b></div>`).join("");
       return `<div class="card donut-card"><div class="donut"><div id="donutEl"></div><div class="mid"><span>覆盖率</span><b>78%</b></div></div>
           <div class="legend"><div class="lg-t">标签使用分布</div>${legend}</div></div>`;
     }
@@ -804,7 +900,7 @@
       donutChart = echarts.init(el, null, { renderer: "svg" });
       donutChart.setOption({
         animation: !document.documentElement.classList.contains("capture-mode"), animationDuration: 700, animationEasing: "cubicOut",
-        tooltip: { trigger: "item", confine: true, backgroundColor: "rgba(40,40,44,.92)", borderWidth: 0, padding: [6, 10], textStyle: { color: "#fff", fontSize: 12 }, formatter: p => `${p.name}：${p.value} 位顾客（${Math.round(p.percent)}%）` },
+        tooltip: { trigger: "item", confine: true, backgroundColor: "rgba(40,40,44,.92)", borderWidth: 0, padding: [6, 10], textStyle: { color: "#fff", fontSize: 12 }, formatter: p => `${p.name}：${p.value} 人` },
         series: [{
           type: "pie", radius: ["66%", "92%"], center: ["50%", "50%"], startAngle: 90, padAngle: 3, minAngle: 8,
           itemStyle: { borderRadius: 10 }, label: { show: false }, labelLine: { show: false },
@@ -817,17 +913,22 @@
       if (!S.aiOn) return "";
       const items = S.gv.filter(x => x.tab === S.mTab);
       if (!items.length) return "";
-      const rows = items.map((x, i) => `<div class="gv-row" style="animation-delay:${i * 70}ms">
-          <div class="gv-ico">${GV_ICON[x.kind]}</div>
-          <div class="gv-t"><b>${esc(x.title)}</b><span>${esc(x.text)}</span><div class="gv-meta">${(x.meta || []).map(m => `<em class="srcb">${esc(m)}</em>`).join("")}</div></div>
-          <div class="gv-act"><button type="button" class="pill-btn" onclick="applyGv('${x.id}')">${{ merge: "合并", disable: "禁用", create: "新建" }[x.kind]}</button>
-            <button type="button" class="ignore" onclick="ignoreGv('${x.id}')">忽略</button></div></div>`).join("");
+      const rows = items.map((x, i) => `<button type="button" class="gv-row" style="animation-delay:${i * 70}ms" onclick="openGv('${x.id}')">
+          <div class="gv-t"><b>${esc(x.line)}</b><span>${esc(x.sub)}</span></div>${CHEV}</button>`).join("");
       return `<div class="ai-card" style="margin:12px 0"><div class="ai-head">${AIC()}<div><div class="t">AI 整理建议 · ${items.length} 条</div></div></div>
         <div class="ai-rows">${rows}</div></div>`;
     }
-    function ignoreGv(id) { S.gv = S.gv.filter(x => x.id !== id); renderManage(); }
+    function openGv(id) {
+      const x = S.gv.find(g => g.id === id); if (!x) return;
+      $("#optInner").innerHTML = `<div class="sh-title">${esc(x.sheetTitle)}</div>
+        <div class="gv-detail"><b class="hl">${esc(x.line)}</b>${x.detail.map(t => `<p>${esc(t)}</p>`).join("")}</div>
+        <div class="foot"><button type="button" class="btn ghost" onclick="ignoreGv('${x.id}')">忽略</button><button type="button" class="btn" onclick="applyGv('${x.id}')">${esc(x.act)}</button></div>`;
+      $("#optSheet").classList.add("open");
+    }
+    function ignoreGv(id) { closeOpt(); S.gv = S.gv.filter(x => x.id !== id); renderManage(); toast("已忽略此建议"); }
     function applyGv(id) {
       const x = S.gv.find(g => g.id === id); if (!x) return;
+      closeOpt();
       if (x.kind === "create") { openSheet("create", null, { ...x.preset, fromGv: id }); return; }
       if (x.kind === "disable") {
         const s = findSingle("s3"); if (!s) return;
@@ -836,20 +937,20 @@
         return;
       }
       if (x.kind === "merge") {
-        openAlert({ title: "合并标签", text: "将「头皮敏感」合并到「敏感头皮」，涉及 10 位顾客，合并后无法拆分。", ok: "合并",
-          onOk: () => {
-            const a = findSingle("s2"), b = findSingle("s5"); if (!a || !b) return;
-            a.used = (a.used || 0) + (b.used || 0);
-            LIB.singles.splice(LIB.singles.indexOf(b), 1);
-            S.custManual = S.custManual.map(k => k === "s:s5" ? "s:s2" : k);
-            S.gv = S.gv.filter(g => g.id !== id); renderManage(); toast("已合并，10 位顾客的标签已更新");
-          } });
+        const a = findSingle("s2"), b = findSingle("s5"); if (!a || !b) return;
+        a.used = (a.used || 0) + (b.used || 0);
+        LIB.singles.splice(LIB.singles.indexOf(b), 1);
+        S.custManual = S.custManual.map(k => k === "s:s5" ? "s:s2" : k);
+        S.gv = S.gv.filter(g => g.id !== id); renderManage(); toast("已合并，10 位顾客的标签已更新");
       }
     }
     function renderManage() {
-      const isG = S.mTab === "group", body = $("#mBody"), keep = body.scrollTop, bar = $("#mBar");
-      if (libEmpty() && !S.aiOn) {
-        body.innerHTML = `<div class="empty" style="padding-top:60px"><div class="tile">${L_TAG}</div><div class="et">还没有标签</div><div class="es">新建后即可给顾客打标</div></div>`;
+      const isG = S.mTab === "group", body = $("#mBody"), keep = body.scrollTop, bar = $("#mBar"), tools = $("#mTools");
+      tools.innerHTML = "";
+      if (!libEmpty()) S.manualEmpty = false;
+      /* 空库：AI 关闭，或用户从选标空态选「手动新建」→ 普通空库页；仅点「生成起步标签库」才进起步库 */
+      if (libEmpty() && (!S.aiOn || S.manualEmpty)) {
+        body.innerHTML = `<div class="empty" style="padding-top:60px">${EMPTY_ICON}<div class="et">还没有标签</div></div>`;
         bar.className = "fbar fab";
         bar.innerHTML = `<button type="button" class="btn" onclick="openSheet('create')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>新建标签</button>`;
         return;
@@ -864,24 +965,21 @@
       const items = isG ? LIB.groups : LIB.singles;
       const cards = items.length ? items.map(it => {
         const used = isG ? groupUsed(it) : (it.used || 0);
-        const pct = Math.min(100, Math.round(used / TOTAL_CUST * 100));
-        const ops = `<button type="button" class="ebtn" data-act="edit" data-id="${it.id}">编辑</button>
-          <button type="button" class="sw ${it.enabled ? "on" : ""}" data-act="toggle" data-id="${it.id}" role="switch" aria-checked="${it.enabled}" aria-label="${it.enabled ? "已启用，点击禁用" : "已禁用，点击启用"}"></button>`;
-        const sub = isG ? `${it.values.length} 个值 · ${used} 位顾客 · ${pct}%` : `${used} 位顾客 · ${pct}%`;
-        const cv = it.enabled ? cvars(it.c) : "--chint:#D0D0D5";
-        return `<div class="mcard ${it.enabled ? "" : "off"}" style="${cv}" data-id="${it.id}"><i class="fillb" style="width:${Math.max(pct, used ? 8 : 0)}%"></i>
+        const ops = `<button type="button" class="sw ${it.enabled ? "on" : ""}" data-act="toggle" data-id="${it.id}" role="switch" aria-checked="${it.enabled}" aria-label="${it.enabled ? "已启用，点击禁用" : "已禁用，点击启用"}"></button>`;
+        const sub = isG ? `${it.values.length} 个值 · ${used} 人` : `${used} 人`;
+        return `<div class="mcard ${it.enabled ? "" : "off"}" data-id="${it.id}">
           <div class="mc-in"><div class="mrow"><div class="handle" aria-label="拖动排序">${GRIP}</div><span class="mic">${isG ? L_FOLDER : L_TAG}</span>
             <div class="mtx"><div class="mname">${esc(it.name)}</div><div class="msub">${sub}</div></div>${ops}</div>
             ${isG ? `<div class="mchips">${it.values.map(v => `<span class="mchip ${v.enabled ? "" : "off"}">${esc(v.name)}</span>`).join("")}</div>` : ""}</div></div>`;
-      }).join("") : `<div class="empty" style="padding-top:40px"><div class="tile">${L_TAG}</div><div class="et">还没有标签</div></div>`;
-      body.innerHTML = overviewHtml() +
-        `<div class="${S.mTab === "single" ? "seg r" : "seg"}"><i></i><button type="button" class="${isG ? "on" : ""}" onclick="setManageTab('group')">分组标签</button><button type="button" class="${isG ? "" : "on"}" onclick="setManageTab('single')">独立标签</button></div>` +
-        gvHtml() + `<div id="mlist">${cards}</div>`;
+      }).join("") : `<div class="empty" style="padding-top:40px">${EMPTY_ICON}<div class="et">还没有标签</div></div>`;
+      tools.innerHTML = `<div class="${S.mTab === "single" ? "seg r" : "seg"}"><i></i><button type="button" class="${isG ? "on" : ""}" onclick="setManageTab('group')">分组标签</button><button type="button" class="${isG ? "" : "on"}" onclick="setManageTab('single')">独立标签</button></div>`;
+      body.innerHTML = overviewHtml() + gvHtml() + `<div id="mlist">${cards}</div>`;
       body.scrollTop = keep; drawDonut();
       $("#mlist").onclick = e => {
-        const b = e.target.closest("[data-act]"); if (!b) return;
-        if (b.dataset.act === "edit") openSheet("edit", b.dataset.id);
-        if (b.dataset.act === "toggle") toggleEnable(b.dataset.id);
+        const b = e.target.closest("[data-act]");
+        if (b && b.dataset.act === "toggle") return toggleEnable(b.dataset.id);
+        if (e.target.closest(".handle")) return;
+        const card = e.target.closest(".mcard"); if (card) openSheet("edit", card.dataset.id);
       };
       bar.className = "fbar fab";
       bar.innerHTML = `<button type="button" class="btn" onclick="openSheet('create')"><svg viewBox="0 0 24 24">${'<path d="M12 5v14M5 12h14"/>'}</svg>新建标签</button>`;
@@ -940,21 +1038,22 @@
     function renderSheet() {
       const sh = S.sheet; if (!sh) return;
       const isEdit = sh.mode === "edit", isG = sh.type === "group";
-      $("#sheetTitle").textContent = isEdit ? "编辑标签" : "新建标签";
+      $("#sheetTitle").textContent = isEdit ? (isG ? "编辑分组标签" : "编辑独立标签") : "新建标签";
       $("#delBtn").style.display = isEdit ? "" : "none";
       const tc = (t, label, icon, c) => `<button type="button" class="type-card ${sh.type === t ? "on" : ""} ${isEdit && sh.type !== t ? "lock" : ""}" style="${cvars(c)}" onclick="setSheetType('${t}')"><span class="tt">${icon}</span><span>${label}</span></button>`;
       $("#sheetScroll").innerHTML = `
         ${sh.note && S.aiOn ? `<div class="ai-note">${AIC("sm")}<span>${esc(sh.note)}</span></div>` : ""}
-        <div class="sec-label">标签类型</div>
-        <div class="type-grid">${tc("group", "分组标签", L_FOLDER, 0)}${tc("single", "独立标签", L_TAG, 5)}</div>
-        <div class="sec-label">标签名称</div>
-        <div class="field"><input id="sheetName" type="text" maxlength="10" placeholder="请输入标签名称" value="${esc(sh.name)}" oninput="onNameInput(this)" /><span class="cnt" id="sheetCount">${sh.name.length}/10</span></div>
+        ${isEdit ? "" : `<div class="sec-label">标签类型</div>
+        <div class="type-grid">${tc("group", "分组标签", L_FOLDER, 0)}${tc("single", "独立标签", L_TAG, 5)}</div>`}
+        ${isEdit && !isG ? "" : `<div class="sec-label">标签名称</div>`}
+        <div class="field"><input id="sheetName" type="text" maxlength="10" placeholder="请输入标签名称" value="${esc(sh.name)}" oninput="onNameInput(this)" /><span class="cnt ${sh.name.length >= 8 ? "show" : ""}" id="sheetCount">${sh.name.length}/10</span></div>
         <div id="aiName"></div>
         <div id="valuesBlock" style="${isG ? "" : "display:none"}"></div>`;
       updateAiName(); renderValuesBlock();
     }
-    function onNameInput(el) { S.sheet.name = el.value; $("#sheetCount").textContent = `${el.value.length}/10`; updateAiName(); updateAiVals(); }
-    function pickName(n) { S.sheet.name = n; const el = $("#sheetName"); el.value = n; $("#sheetCount").textContent = `${n.length}/10`; updateAiName(); updateAiVals(); }
+    function setCnt(id, n) { const c = $(id); c.textContent = `${n}/10`; c.classList.toggle("show", n >= 8); }
+    function onNameInput(el) { S.sheet.name = el.value; setCnt("#sheetCount", el.value.length); updateAiName(); updateAiVals(); }
+    function pickName(n) { S.sheet.name = n; const el = $("#sheetName"); el.value = n; setCnt("#sheetCount", n.length); updateAiName(); updateAiVals(); }
     function updateAiName() {
       const sh = S.sheet, el = $("#aiName"); if (!sh || !el) return;
       if (!S.aiOn) { el.innerHTML = ""; return; }
@@ -1029,7 +1128,7 @@
       S.vs = { id, name: v ? v.name : "", enabled: v ? v.enabled : true, used: v ? v.used || 0 : 0 };
       const isEdit = !!v;
       $("#optInner").innerHTML = `<div class="sh-title">${isEdit ? "编辑标签值" : "添加标签值"}</div>
-        <div class="field"><input id="vsName" type="text" maxlength="10" placeholder="请输入标签值名称" value="${esc(S.vs.name)}" oninput="S.vs.name=this.value;$('#vsCount').textContent=this.value.length+'/10'" /><span class="cnt" id="vsCount">${S.vs.name.length}/10</span></div>
+        <div class="field"><input id="vsName" type="text" maxlength="10" placeholder="请输入标签值名称" value="${esc(S.vs.name)}" oninput="S.vs.name=this.value;setCnt('#vsCount',this.value.length)" /><span class="cnt ${S.vs.name.length >= 8 ? "show" : ""}" id="vsCount">${S.vs.name.length}/10</span></div>
         ${isEdit ? `<div class="sw-row"><span>启用</span><button type="button" class="sw ${S.vs.enabled ? "on" : ""}" id="vsSw" role="switch" aria-checked="${S.vs.enabled}" onclick="toggleVsSw()" aria-label="启用"></button></div>` : ""}
         <div class="foot">${isEdit ? `<button type="button" class="btn ghost" onclick="deleteValue()">删除</button>` : ""}<button type="button" class="btn" onclick="saveValue()">保存</button></div>`;
       $("#optSheet").classList.add("open");
@@ -1119,17 +1218,19 @@
       const AI_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3.4C17.2583 3.4 17.4875 3.56526 17.5692 3.81026L18.2243 5.77566L20.1897 6.43079C20.4347 6.51246 20.6 6.74174 20.6 7C20.6 7.25826 20.4347 7.48754 20.1897 7.56921L18.2243 8.22434L17.5692 10.1897C17.4875 10.4347 17.2583 10.6 17 10.6C16.7417 10.6 16.5125 10.4347 16.4308 10.1897L15.7757 8.22434L13.8103 7.56921C13.5653 7.48754 13.4 7.25826 13.4 7C13.4 6.74174 13.5653 6.51246 13.8103 6.43079L15.7757 5.77566L16.4308 3.81026C16.5125 3.56526 16.7417 3.4 17 3.4Z"/><path d="M17 12C17.5523 12 18 12.4477 18 13V18C18 18.5523 17.5523 19 17 19C16.4477 19 16 18.5523 16 18V13C16 12.4477 16.4477 12 17 12Z"/><path d="M7.14885 6.72785C7.27063 6.29727 7.66364 6 8.11111 6H9.88888C10.3364 6 10.7294 6.29727 10.8511 6.72786L13.9621 17.7279C14.1124 18.2593 13.8035 18.812 13.272 18.9623C12.7406 19.1126 12.1879 18.8036 12.0376 18.2721L9.13248 8H8.86751L5.96225 18.2722C5.81195 18.8036 5.25929 19.1126 4.72785 18.9623C4.19641 18.8119 3.88744 18.2593 4.03775 17.7278L7.14885 6.72785Z"/><path d="M5 15C5 14.4477 5.44772 14 6 14H12C12.5523 14 13 14.4477 13 15C13 15.5523 12.5523 16 12 16H6C5.44772 16 5 15.5523 5 15Z"/></svg>`;
       const R = {
         "sel": () => { S.aiMode = "ready"; openSelect(); },
+        "sel-ai-open": () => { S.aiMode = "ready"; openSelect(); S.aiOpen = true; },
         "sel-single": () => { S.aiMode = "ready"; openSelect(); setSelTab("single"); },
         "sel-loading": () => { S.aiMode = "loading"; openSelect(); },
         "sel-off": () => { S.aiOn = false; openSelect(); },
+        "sel-empty": () => { setDemo("lib", "empty"); openSelect(); },
         "mg-group": () => { S.mTab = "group"; go("manage"); },
         "mg-single": () => { S.mTab = "single"; go("manage"); },
         "starter": () => { setDemo("lib", "empty"); go("manage"); },
         "sheet-create": () => { root.classList.add("cap-sheet"); demoSheet("create"); },
         "sheet-aicreate": () => { root.classList.add("cap-sheet"); demoSheet("aiCreate"); },
         "sheet-edit": () => { root.classList.add("cap-sheet"); demoSheet("editGroup"); },
-        "alert-disable": () => { root.classList.add("cap-alert"); demoSheet("disable"); },
-        "alert-merge": () => { root.classList.add("cap-alert"); S.mTab = "single"; go("manage"); applyGv("a1"); }
+        "sheet-gv": () => { root.classList.add("cap-sheet"); S.mTab = "single"; go("manage"); openGv("a1"); },
+        "alert-disable": () => { root.classList.add("cap-alert"); demoSheet("disable"); }
       };
       if (R[cap]) R[cap]();
       /* 捕获不支持 CSS mask：把 AI 图标换成同一路径的内联 SVG（保持矢量） */
